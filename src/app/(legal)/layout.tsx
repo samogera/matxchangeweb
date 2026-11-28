@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <main className="legal-main">{children}</main>
       <footer className="legal-foot">
         <span>© {new Date().getFullYear()} Matxchange Ltd · Nairobi, Kenya</span>
-        <span><a href="mailto:samuel@matxchange.co.ke">samuel@matxchange.co.ke</a> · <CookieSettingsLink /></span>
+        <span><a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a> · <CookieSettingsLink /></span>
       </footer>
     </div>
   );

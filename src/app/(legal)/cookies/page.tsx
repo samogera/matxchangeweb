@@ -27,7 +27,7 @@ export default function Cookies() {
           </table></div>) },
         { id: "third", h: "Third-party content", body: <p>Maps load tiles from Esri and OpenStreetMap, and some photos load from Unsplash. These services receive your IP address to deliver the content but don&apos;t set cookies through MatXchange. Signing in with Google takes you to Google, which applies its own cookie policy.</p> },
         { id: "control", h: "Your choices", body: <p>Necessary cookies are always on because sign-in and security depend on them. Preferences and analytics are off until you allow them. You can also block or delete cookies in your browser settings; if you block necessary cookies you won&apos;t be able to sign in.</p> },
-        { id: "contact", h: "Questions", body: <p>Email <a href="mailto:samuel@matxchange.co.ke">samuel@matxchange.co.ke</a>.</p> },
+        { id: "contact", h: "Questions", body: <p>Email <a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a>.</p> },
       ]} />
   );
 }

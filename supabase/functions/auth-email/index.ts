@@ -53,7 +53,7 @@ function build(type: string, d: Payload["email_data"], u: Payload["user"], hash:
         preheader: "Confirm the change to your sign-in email.", heading: "Confirm your new email",
         intro: `${hi}confirm that you want to use this address to sign in to MatXchange.`,
         button: { label: "Confirm email change", url },
-        footnote: "If you didn't ask to change your email, contact us right away at samuel@matxchange.co.ke.",
+        footnote: "If you didn't ask to change your email, contact us right away at hello@matxchange.co.ke.",
       }];
     case "reauthentication":
       return ["Your MatXchange security code", {

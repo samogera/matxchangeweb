@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const body = {
     registry: "Kenya National Carbon Registry (KNCR)",
     generated_at: new Date().toISOString(),
-    project_proponent: { name: "Matxchange Ltd", country: "KE", contact: "samuel@matxchange.co.ke" },
+    project_proponent: { name: "Matxchange Ltd", country: "KE", contact: "hello@matxchange.co.ke" },
     project: { id: p.id, kncr_project_id: p.kncr_project_id, name: p.name, methodology: p.methodology, standard: p.standard, market: p.market, county: p.county, sector: "Waste handling and disposal (recycling)" },
     monitoring_period: { start: i.period_start, end: i.period_end },
     quantification: {

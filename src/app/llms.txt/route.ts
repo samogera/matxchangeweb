@@ -33,7 +33,7 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 ${FAQ.map(([q, a]) => `### ${q}\n${a}`).join("\n\n")}
 
 ## Contact
-samuel@matxchange.co.ke · https://www.linkedin.com/company/matxchangeltd · https://x.com/matxchange
+hello@matxchange.co.ke · https://www.linkedin.com/company/matxchangeltd · https://x.com/matxchange
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

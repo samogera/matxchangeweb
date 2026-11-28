@@ -105,7 +105,7 @@ export default async function Profile() {
 
       <section className="card subtle">
         <h2 style={{ marginTop: 0 }}>Your data</h2>
-        <p style={{ margin: 0 }}>You can ask for a copy of your data or for your account to be deleted at any time. <a href={`mailto:samuel@matxchange.co.ke?subject=${encodeURIComponent("Data request")}&body=${encodeURIComponent(`Account: ${me.email ?? me.id}`)}`}>Email a data request</a>. Records the law requires us to keep, such as payment receipts, stay for 7 years. See our <a href="/privacy">Privacy Policy</a>.</p>
+        <p style={{ margin: 0 }}>You can ask for a copy of your data or for your account to be deleted at any time. <a href={`mailto:hello@matxchange.co.ke?subject=${encodeURIComponent("Data request")}&body=${encodeURIComponent(`Account: ${me.email ?? me.id}`)}`}>Email a data request</a>. Records the law requires us to keep, such as payment receipts, stay for 7 years. See our <a href="/privacy">Privacy Policy</a>.</p>
       </section>
     </>
   );

@@ -1,7 +1,7 @@
 // Branded MatXchange emails, sent through Resend.
 const SITE = () => Deno.env.get("SITE_URL") ?? "https://matxchangeweb.vercel.app";
 const FROM = () => Deno.env.get("RESEND_FROM") ?? "MatXchange <hello@matxchange.co.ke>";
-const REPLY_TO = () => Deno.env.get("RESEND_REPLY_TO") ?? "samuel@matxchange.co.ke";
+const REPLY_TO = () => Deno.env.get("RESEND_REPLY_TO") ?? "hello@matxchange.co.ke";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
@@ -52,14 +52,14 @@ export function render(p: EmailParts): { html: string; text: string } {
   return { html, text };
 }
 
-export async function sendEmail(to: string, subject: string, parts: EmailParts, tags: Record<string, string> = {}) {
+export async function sendEmail(to: string, subject: string, parts: EmailParts, tags: Record<string, string> = {}, replyTo?: string) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) throw new Error("RESEND_API_KEY is not set");
   const { html, text } = render(parts);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM(), to: [to], reply_to: REPLY_TO(), subject, html, text,
+    body: JSON.stringify({ from: FROM(), to: [to], reply_to: replyTo ?? REPLY_TO(), subject, html, text,
       tags: Object.entries(tags).map(([name, value]) => ({ name, value: value.replace(/[^a-zA-Z0-9_-]/g, "_") })) }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);

@@ -5,7 +5,6 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { readConsent } from "@/components/legal/CookieConsent";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import "./landing.css";
-import { FAQ } from "./faq";
 
 const SITE = "https://matxchangeweb.vercel.app";
 
@@ -45,6 +44,14 @@ const PARTNERS = [
   { k: "kawr", src: "/brand/partner-kawr.webp", alt: "KAWR", h: 50 },
   { k: "frappe", src: "/brand/partner-frappe.webp", alt: "Frappe", h: 28 },
   { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26 },
+];
+
+const SOCIAL = [
+  { label: "Instagram", href: "https://www.instagram.com/matxchange/", icon: <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="3.7" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg> },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/matxchangeltd", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.6H4.4V19.5h2.54V8.6zM5.67 4.4a1.47 1.47 0 1 0 0 2.94 1.47 1.47 0 0 0 0-2.94zM19.6 19.5h-2.53v-5.3c0-1.35-.49-2.27-1.7-2.27-.93 0-1.48.62-1.72 1.22-.09.22-.11.52-.11.82v5.53H11V8.6h2.44v1.5c.35-.55 1.2-1.75 3.03-1.75 2.2 0 3.13 1.44 3.13 3.96v7.19z" /></svg> },
+  { label: "X", href: "https://x.com/matxchange", icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.53 3h2.97l-6.48 7.4L21.75 21h-6l-4.7-6.13L5.68 21H2.7l6.94-7.93L2.25 3h6.15l4.25 5.6L17.53 3zm-1.05 16.2h1.65L7.6 4.72H5.83L16.48 19.2z" /></svg> },
+  { label: "Product Hunt", href: "https://www.producthunt.com/products/matxchange", icon: <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M10 16.5V7.5h3a2.5 2.5 0 0 1 0 5h-3" strokeLinejoin="round" /></svg> },
+  { label: "Email", href: "mailto:hello@matxchange.co.ke", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 5.5 8-5.5" /></svg> },
 ];
 
 function useReveal<T extends HTMLElement>() {
@@ -103,13 +110,12 @@ export default function Landing() {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${SITE}/#org`, name: "Matxchange Ltd", alternateName: "MatXchange", url: SITE, logo: `${SITE}/brand/mx-logo.webp`,
-        email: "samuel@matxchange.co.ke", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
-        sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/"] },
+        email: "hello@matxchange.co.ke", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+        sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/", "https://www.producthunt.com/products/matxchange", "https://peerpush.com/p/matxchange"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "MatXchange", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-KE" },
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",
         description: "Waste traceability, M-Pesa payouts, fleet tracking and EPR credits for Kenya's circular economy.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "KES" }, publisher: { "@id": `${SITE}/#org` } },
-      { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
   };
 
@@ -138,7 +144,7 @@ export default function Landing() {
                 : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A5A2E" strokeWidth="1.8" strokeLinejoin="round"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.3 6.3 0 0 0 9.5 9.5z" /></svg>}
             </button>
             <Link href="/login" className="mx-login">Log In</Link>
-            <Link href="/signup" className="mx-btn sm">Get Started <Arrow up /></Link>
+            <Link href="/signup" className="mx-btn sm"><span className="d-only">Get Started</span><span className="m-only">Join</span> <Arrow up /></Link>
           </div>
         </nav>
       </div>
@@ -164,7 +170,7 @@ export default function Landing() {
         </section>
 
         <section className="mx-partners" aria-label="Partners">
-          <p className="mx-partners-label">Part of Kenya&apos;s circular-economy ecosystem</p>
+          <p className="mx-partners-label"><span aria-hidden="true" />Part of Kenya&apos;s circular-economy ecosystem<span aria-hidden="true" /></p>
           <div className="mx-marquee">
             <div className="mx-track">
               {[0, 1].map((r) => PARTNERS.map((p) => (
@@ -190,7 +196,7 @@ export default function Landing() {
           <p className="mx-sub">Matxchange gives every player in Kenya&apos;s waste economy the tools to log, verify, and get paid. Tap a card to explore.</p>
           <div ref={solRef} className={`mx-sol reveal ${solOn ? "on" : ""}`}>
             {SOLUTIONS.map((s, i) => (
-              <button type="button" key={s.title} className={`mx-solcard ${open === i ? "open" : ""}`} onClick={() => setOpen(i)} onMouseEnter={() => setOpen(i)} aria-expanded={open === i}>
+              <button type="button" key={s.title} className={`mx-solcard ${open === i ? "open" : ""}`} onClick={() => setOpen(i)} aria-expanded={open === i}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.img} alt={s.alt} loading="lazy" />
                 <span className="shade" />
@@ -260,114 +266,186 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="mx-faq mx-wrap" aria-labelledby="faq-h">
-          <h2 id="faq-h" className="mx-h2">Questions, answered</h2>
-          <div className="mx-faq-list">
-            {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-          </div>
-        </section>
 
         <Contact />
       </main>
 
       <footer className="mx-foot">
-        <div className="mx-wrap mx-foot-grid">
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mx-logo.webp" alt="Matxchange" className="mx-foot-logo" width={46} height={28} />
-            <p>The digital backbone for Kenya&apos;s circular economy.</p>
-            <a href="mailto:samuel@matxchange.co.ke" className="mx-mail">samuel@matxchange.co.ke</a>
-            <div className="mx-social">
-              <a href="https://www.instagram.com/matxchange/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="3.7" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg></a>
-              <a href="https://www.linkedin.com/company/matxchangeltd" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.6H4.4V19.5h2.54V8.6zM5.67 4.4a1.47 1.47 0 1 0 0 2.94 1.47 1.47 0 0 0 0-2.94zM19.6 19.5h-2.53v-5.3c0-1.35-.49-2.27-1.7-2.27-.93 0-1.48.62-1.72 1.22-.09.22-.11.52-.11.82v5.53H11V8.6h2.44v1.5c.35-.55 1.2-1.75 3.03-1.75 2.2 0 3.13 1.44 3.13 3.96v7.19z" /></svg></a>
-              <a href="https://x.com/matxchange" target="_blank" rel="noopener noreferrer" aria-label="X"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.53 3h2.97l-6.48 7.4L21.75 21h-6l-4.7-6.13L5.68 21H2.7l6.94-7.93L2.25 3h6.15l4.25 5.6L17.53 3zm-1.05 16.2h1.65L7.6 4.72H5.83L16.48 19.2z" /></svg></a>
+        <div className="mx-wrap">
+          <div className="mx-foot-cta">
+            <div>
+              <h2>Every kilo, traced.</h2>
+              <p>Join the collectors, yards, recyclers and producers building Kenya&apos;s circular economy on MatXchange.</p>
+            </div>
+            <div className="mx-foot-ctas">
+              <Link href="/signup" className="mx-btn light">Get started free <Arrow /></Link>
+              <a href="#contact" className="mx-foot-ghost">Talk to our team</a>
             </div>
           </div>
-          <div className="mx-foot-cols">
-            <div><h3>Platform</h3><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/map">Network map</Link></div>
-            <div><h3>Get Started</h3><Link href="/login">Log In</Link><Link href="/signup">Sign Up</Link><a href="#contact">Contact Us</a></div>
-            <div><h3>Legal</h3><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="mx-footbtn" /></div>
+          <div className="mx-foot-grid">
+            <div className="mx-foot-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/mx-logo.webp" alt="Matxchange" className="mx-foot-logo" width={46} height={28} />
+              <p>The digital backbone for Kenya&apos;s circular economy.</p>
+              <a href="mailto:hello@matxchange.co.ke" className="mx-mail">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FC79A" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 5.5 8-5.5" /></svg>
+                hello@matxchange.co.ke
+              </a>
+              <p className="mx-foot-addr">Nairobi, Kenya</p>
+              <div className="mx-social">
+                {SOCIAL.map((x) => (
+                  <a key={x.label} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label} title={x.label}>{x.icon}</a>
+                ))}
+              </div>
+            </div>
+            <div className="mx-foot-cols">
+              <div><h3>Platform</h3><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/login">Log In</Link></div>
+              <div><h3>Solutions</h3><a href="#solutions">Collectors</a><a href="#solutions">Aggregators</a><a href="#solutions">Recyclers</a><a href="#solutions">Organizations</a></div>
+              <div><h3>Get Started</h3><Link href="/signup">Sign Up</Link><a href="#contact">Contact Us</a><a href="mailto:hello@matxchange.co.ke">Email us</a></div>
+              <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/cookies">Cookie Policy</Link><CookieSettingsLink className="mx-footbtn" /></div>
+            </div>
+          </div>
+          <div className="mx-foot-bottom">
+            <span>&copy; {new Date().getFullYear()} Matxchange Ltd. All rights reserved.</span>
+            <span className="mx-foot-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="mx-footbtn inline" /></span>
           </div>
         </div>
-        <div className="mx-wrap mx-foot-bottom"><span>&copy; {new Date().getFullYear()} Matxchange Ltd. All rights reserved.</span><span>Nairobi, Kenya</span></div>
       </footer>
 
       <nav className="mx-bottomnav" aria-label="Quick">
         <a href="#top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11.5L12 4l8 7.5" /><path d="M6 10v9h12v-9" /></svg><span>Home</span></a>
         <a href="#solutions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7" height="7" rx="1.6" /><rect x="14" y="3" width="7" height="7" rx="1.6" /><rect x="3" y="14" width="7" height="7" rx="1.6" /><rect x="14" y="14" width="7" height="7" rx="1.6" /></svg><span>Solutions</span></a>
         <Link href="/signup" className="join"><span className="fab">&#8594;</span><span>Join</span></Link>
-        <Link href="/login"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg><span>Log In</span></Link>
+        <a href="#how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M15 9l-2 5-5 2 2-5z" strokeLinejoin="round" /></svg><span>Process</span></a>
         <a href="#contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg><span>Contact</span></a>
       </nav>
     </div>
   );
 }
 
+const TOPICS: { k: string; t: string; d: string; role: string; hint: string }[] = [
+  { k: "sell", t: "Sell my waste and get paid", d: "I collect recyclables", role: "Collector", hint: "Where do you collect, and what materials?" },
+  { k: "yard", t: "Run my yard on MatXchange", d: "Weighing, payouts, stock", role: "Aggregator / yard", hint: "Tell us about your yard: location, tonnes a month, how you pay collectors today." },
+  { k: "buy", t: "Buy verified recycled material", d: "PET, HDPE, paper, metals", role: "Recycler / buyer", hint: "Which materials, how much a month, and where should it be delivered?" },
+  { k: "epr", t: "EPR compliance for my brand", d: "Credits and audit-ready data", role: "Producer / PRO", hint: "Which products and roughly how many tonnes do you place on the market?" },
+  { k: "carbon", t: "Carbon credits and impact data", d: "Verified, registry-ready", role: "Organization", hint: "What impact data or credits are you looking for?" },
+  { k: "partner", t: "Partner or invest", d: "Funders, NGOs, counties", role: "Partner / investor", hint: "Tell us about your organization and what you have in mind." },
+  { k: "press", t: "Media or speaking", d: "Interviews, events", role: "Media", hint: "What's the story or event, and your deadline?" },
+  { k: "other", t: "Something else", d: "Ask us anything", role: "Other", hint: "How can we help?" },
+];
+const TOPIC_ICON: Record<string, React.ReactNode> = {
+  sell: <path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7zM9 7V5a3 3 0 0 1 6 0v2" />,
+  yard: <path d="M3 21V9l9-5 9 5v12M7 21v-6h10v6M7 11h2M15 11h2" />,
+  buy: <path d="M7 7a5 5 0 0 1 9.3-1.5L18 4v5h-5l1.8-1.8A3 3 0 0 0 9 8M17 17a5 5 0 0 1-9.3 1.5L6 20v-5h5l-1.8 1.8A3 3 0 0 0 15 16" />,
+  epr: <path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7zM9.5 12l1.8 1.8L15 10" />,
+  carbon: <path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />,
+  partner: <path d="M8 12l3 3 5-6M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" />,
+  press: <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" />,
+  other: <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" />,
+};
+
 function Contact() {
-  const [f, setF] = useState({ name: "", email: "", company: "", role: "", message: "" });
+  const [step, setStep] = useState(1);
+  const [topic, setTopic] = useState<string | null>(null);
+  const [other, setOther] = useState("");
+  const [f, setF] = useState({ name: "", email: "", phone: "", company: "", message: "" });
   const [bad, setBad] = useState<Record<string, boolean>>({});
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const tp = TOPICS.find((x) => x.k === topic);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setF({ ...f, [k]: e.target.value }); setBad({ ...bad, [k]: false }); setErr("");
   };
+  function next() {
+    if (!tp) { setErr("Choose what you'd like to talk about."); return; }
+    if (tp.k === "other" && !other.trim()) { setErr("Tell us briefly what it's about."); return; }
+    setErr(""); setStep(2);
+  }
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !tp) return;
     const b: Record<string, boolean> = {};
     if (!f.name.trim()) b.name = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) b.email = true;
-    if (!f.role.trim()) b.role = true;
     if (!f.message.trim()) b.message = true;
     if (Object.keys(b).length) { setBad(b); return; }
     setBusy(true);
-    const { error } = await supabaseBrowser().rpc("submit_contact", { p_name: f.name, p_email: f.email, p_company: f.company, p_role: f.role, p_message: f.message });
+    const { error } = await supabaseBrowser().rpc("send_contact_message", {
+      p_topic: tp.k === "other" ? `Other: ${other.trim()}`.slice(0, 80) : tp.t, p_role: tp.role,
+      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: f.message,
+    });
     setBusy(false);
     if (error) setErr(error.message.includes("several messages") ? error.message : "Couldn't send your message. Check your connection and try again.");
     else setSent(true);
   }
+
   return (
     <section id="contact" className="mx-contact">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1600&q=70" alt="" aria-hidden="true" className="bg" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1600&q=70" alt="Forest canopy" className="bg" loading="lazy" />
       <div className="bgshade" />
-      <div className="mx-wrap rel">
+      <div className="mx-contact-inner">
         <h2 className="mx-h2 light">How can we <span className="mint">help you</span> make impact?</h2>
         <div className="mx-form-card">
           {sent ? (
             <div className="mx-sent" role="status">
               <span className="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FBF9F5" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg></span>
               <h3>Message sent</h3>
-              <p>Thanks for reaching out, the Matxchange team will be in touch shortly.</p>
+              <p>Thanks for reaching out, the Matxchange team will be in touch shortly. We&apos;ve emailed you a copy.</p>
             </div>
           ) : (
-            <form onSubmit={send} noValidate>
-              <div className="mx-fields">
-                <label className={bad.name ? "bad" : ""}><span>Name <i>*</i></span><input value={f.name} onChange={set("name")} placeholder="Your name" autoComplete="name" /></label>
-                <label className={bad.email ? "bad" : ""}><span>Email <i>*</i></span><input type="email" value={f.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
-                <label><span>Company</span><input value={f.company} onChange={set("company")} placeholder="Organization" autoComplete="organization" /></label>
-                <label className={bad.role ? "bad" : ""}><span>Role <i>*</i></span>
-                  <select value={f.role} onChange={set("role")}>
-                    <option value="">Choose one</option>
-                    {["Collector", "Aggregator or yard", "Recycler", "Buyer", "Producer or PRO", "County or regulator", "Investor or partner", "Other"].map((r) => <option key={r}>{r}</option>)}
-                  </select>
-                </label>
-                <label className={`wide ${bad.message ? "bad" : ""}`}><span>Message <i>*</i></span><textarea rows={2} value={f.message} onChange={set("message")} placeholder="Tell us how you'd like to get involved" /></label>
+            <>
+              <div className="mx-steps-head">
+                <span className="mx-stepnum">STEP {step} OF 2</span>
+                <span className="mx-steptitle">{step === 1 ? "What would you like to talk about?" : tp?.t}</span>
+                <div className="mx-stepbar" aria-hidden="true"><span style={{ width: step === 1 ? "50%" : "100%" }} /></div>
               </div>
-              {Object.values(bad).some(Boolean) && <p className="mx-formerr" role="alert">Please fill in the required fields with a valid email before sending.</p>}
-              {err && <p className="mx-formerr" role="alert">{err}</p>}
-              <div className="mx-sendrow">
-                <p className="mx-formnote">We reply within one working day. See our <Link href="/privacy">Privacy Policy</Link>.</p>
-                <button className="mx-send" aria-label="Send message" disabled={busy}>
-                  <svg viewBox="0 0 120 120" className={busy ? "spin fast" : "spin"} aria-hidden="true">
-                    <defs><path id="mxring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
-                    <text fill="rgba(255,255,255,.85)" fontSize="10.5" fontWeight="700" letterSpacing="3.5"><textPath href="#mxring">{busy ? "SENDING… · SENDING… · SENDING… · " : "SEND YOUR MESSAGE · SEND YOUR MESSAGE · "}</textPath></text>
-                  </svg>
-                  <span className="core">&#8599;</span>
-                </button>
-              </div>
-            </form>
+              {step === 1 ? (
+                <div className="mx-step-pane" key="s1">
+                  <div className="mx-topics" role="radiogroup" aria-label="Topic">
+                    {TOPICS.map((x) => (
+                      <button key={x.k} type="button" role="radio" aria-checked={topic === x.k} className="mx-topic" onClick={() => { setTopic(x.k); setErr(""); }}>
+                        <span className="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{TOPIC_ICON[x.k]}</svg></span>
+                        <span className="tx"><b>{x.t}</b><small>{x.d}</small></span>
+                        <span className="ck" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                  {topic === "other" && (
+                    <div className="mx-fields one"><label><span>WHAT&apos;S IT ABOUT? <i>*</i></span><input value={other} onChange={(e) => { setOther(e.target.value); setErr(""); }} placeholder="A few words" maxLength={60} autoFocus /></label></div>
+                  )}
+                  {err && <p className="mx-formerr" role="alert">{err}</p>}
+                  <div className="mx-sendrow">
+                    <p className="mx-formnote">We reply within one working day.</p>
+                    <button type="button" className="mx-next" onClick={next}>Continue <Arrow /></button>
+                  </div>
+                </div>
+              ) : (
+                <form className="mx-step-pane" key="s2" onSubmit={send} noValidate>
+                  <div className="mx-fields">
+                    <label className={bad.name ? "bad" : ""}><span>NAME <i>*</i></span><input value={f.name} onChange={set("name")} placeholder="Your name" autoComplete="name" autoFocus /></label>
+                    <label className={bad.email ? "bad" : ""}><span>EMAIL <i>*</i></span><input type="email" value={f.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
+                    <label><span>PHONE</span><input type="tel" value={f.phone} onChange={set("phone")} placeholder="0712 345 678" autoComplete="tel" /></label>
+                    <label><span>COMPANY</span><input value={f.company} onChange={set("company")} placeholder="Organization" autoComplete="organization" /></label>
+                    <label className={`wide ${bad.message ? "bad" : ""}`}><span>MESSAGE <i>*</i></span><textarea rows={2} value={f.message} onChange={set("message")} placeholder={tp?.hint ?? "Tell us how you'd like to get involved"} /></label>
+                  </div>
+                  {Object.values(bad).some(Boolean) && <p className="mx-formerr" role="alert">Please fill in the required fields with a valid email before sending.</p>}
+                  {err && <p className="mx-formerr" role="alert">{err}</p>}
+                  <div className="mx-sendrow">
+                    <button type="button" className="mx-back" onClick={() => setStep(1)}><span aria-hidden="true">&#8592;</span> Back</button>
+                    <p className="mx-formnote">By sending, you agree to our <Link href="/privacy">Privacy Policy</Link>.</p>
+                    <button className="mx-send" aria-label="Send message" disabled={busy}>
+                      <svg viewBox="0 0 120 120" className={busy ? "spin fast" : "spin"} aria-hidden="true">
+                        <defs><path id="mxring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
+                        <text fill="rgba(255,255,255,.85)" fontSize="10.5" fontWeight="700" letterSpacing="3.5"><textPath href="#mxring">{busy ? "SENDING… · SENDING… · SENDING… · " : "SEND YOUR MESSAGE · SEND YOUR MESSAGE · "}</textPath></text>
+                      </svg>
+                      <span className="core">&#8599;</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </>
           )}
         </div>
       </div>

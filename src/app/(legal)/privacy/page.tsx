@@ -13,7 +13,7 @@ export default function Privacy() {
     <LegalDoc title="Privacy Policy" updated="28 November 2026"
       summary={<p>Matxchange Ltd (&ldquo;MatXchange&rdquo;, &ldquo;we&rdquo;) runs a platform that records, pays for and traces recyclable material in Kenya. We collect only what we need to do that, we never sell personal data, and you can ask to see, correct or delete yours at any time. This policy follows Kenya&apos;s Data Protection Act, 2019 and its regulations.</p>}
       sections={[
-        { id: "who", h: "Who we are", body: <p>Matxchange Ltd, Nairobi, Kenya, is the data controller for personal data processed through matxchange.co.ke and the MatXchange web and mobile apps. Contact our data protection lead at <a href="mailto:samuel@matxchange.co.ke">samuel@matxchange.co.ke</a>.</p> },
+        { id: "who", h: "Who we are", body: <p>Matxchange Ltd, Nairobi, Kenya, is the data controller for personal data processed through matxchange.co.ke and the MatXchange web and mobile apps. Contact our data protection lead at <a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a>.</p> },
         { id: "collect", h: "What we collect", body: (
           <ul>
             <li><b>Account details:</b> name, email, phone number, organization, role, and how you sign in (email, phone code, Google or company single sign-on).</li>
@@ -55,7 +55,7 @@ export default function Privacy() {
         { id: "rights", h: "Your rights", body: (
           <>
             <p>Under the Data Protection Act, 2019 you can ask to be informed about how we use your data; see it; correct it; have it deleted where we no longer need it; object to or restrict its use; get a copy you can take elsewhere; and withdraw consent at any time.</p>
-            <p>Email <a href="mailto:samuel@matxchange.co.ke?subject=Data%20request">samuel@matxchange.co.ke</a>. We reply within 7 days and complete requests within 30. If you&apos;re unhappy with our answer you can complain to the <a href="https://www.odpc.go.ke" target="_blank" rel="noopener noreferrer">Office of the Data Protection Commissioner</a>.</p>
+            <p>Email <a href="mailto:hello@matxchange.co.ke?subject=Data%20request">hello@matxchange.co.ke</a>. We reply within 7 days and complete requests within 30. If you&apos;re unhappy with our answer you can complain to the <a href="https://www.odpc.go.ke" target="_blank" rel="noopener noreferrer">Office of the Data Protection Commissioner</a>.</p>
           </>) },
         { id: "security", h: "How we protect it", body: <p>Encryption in transit and at rest, row-level access rules so each organization sees only its own records, two-person approval for payouts, signed scale readings, an append-only audit log of every change, and secrets kept in an encrypted vault. If a breach puts your data at risk we notify the Data Commissioner within 72 hours and tell you without delay.</p> },
         { id: "children", h: "Children", body: <p>MatXchange is for people aged 18 and over. Yards must not register collectors under 18. If you believe a child&apos;s data is on the platform, tell us and we&apos;ll remove it.</p> },
