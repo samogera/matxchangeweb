@@ -6,7 +6,8 @@ import { normalisePhone } from "@/lib/format";
 import { BrandMark } from "@/components/BrandMark";
 
 export default function Login() {
-  const db = supabaseBrowser();
+  // created lazily so the page can be prerendered at build time without Supabase env vars
+  const db = () => supabaseBrowser();
   const router = useRouter();
   const [mode, setMode] = useState<"phone" | "email">("phone");
   const [phone, setPhone] = useState("");
@@ -62,7 +63,7 @@ export default function Login() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!normalisePhone(phone)) return setMsg("Enter a Kenyan mobile number, for example 0712 345 678.");
-                  go(() => db.auth.signInWithOtp({ phone: e164() }), () => setSent(true));
+                  go(() => db().auth.signInWithOtp({ phone: e164() }), () => setSent(true));
                 }}
               >
                 <label>Phone number
@@ -76,7 +77,7 @@ export default function Login() {
                 className="stack"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  go(() => db.auth.verifyOtp({ phone: e164(), token: code.trim(), type: "sms" }), () => router.replace("/"));
+                  go(() => db().auth.verifyOtp({ phone: e164(), token: code.trim(), type: "sms" }), () => router.replace("/"));
                 }}
               >
                 <label>6-digit code sent to {phone}
@@ -91,7 +92,7 @@ export default function Login() {
               className="stack"
               onSubmit={(e) => {
                 e.preventDefault();
-                go(() => db.auth.signInWithPassword({ email, password }), () => router.replace("/"));
+                go(() => db().auth.signInWithPassword({ email, password }), () => router.replace("/"));
               }}
             >
               <label>Email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>

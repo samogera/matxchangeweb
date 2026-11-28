@@ -38,7 +38,7 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [queued, setQueued] = useState(0);
 
-  const price = useMemo(() => new Map(materials.map((m) => [m.id, m])), [materials]);
+  const price = useMemo(() => new Map<string, PricedMaterial>(materials.map((m) => [m.id, m] as const)), [materials]);
   const estimate = lines.reduce((s, l) => s + Math.round(l.weight_kg * (price.get(l.material_id)?.buy_cents_per_kg ?? 0)), 0);
 
   // ── live scale readings

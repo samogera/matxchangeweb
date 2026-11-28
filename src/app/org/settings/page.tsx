@@ -78,7 +78,7 @@ export default async function Settings() {
     db.from("scales").select("id, name, site_id, last_seen_at, active").eq("org_id", me.org_id!).order("name"),
     db.from("profiles").select("id, full_name, phone, role, site_id").eq("org_id", me.org_id!).order("full_name"),
   ]);
-  const siteName = new Map((sites ?? []).map((s) => [s.id, s.name]));
+  const siteName = new Map<string, string>((sites ?? []).map((s: { id: string; name: string }) => [s.id, s.name] as const));
   const siteOptions = (sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>);
 
   return (
