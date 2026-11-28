@@ -46,41 +46,92 @@ const PARTNERS = [
   { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26 },
 ];
 
-// Line illustrations for mission, problem and vision (drawn for MatXchange, ink + one accent each).
+// Hand-drawn style scenes for mission, problem and vision. A turbulence filter gives the ink a sketched wobble.
+const Ink = ({ id }: { id: string }) => (
+  <defs>
+    <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="2.4" />
+    </filter>
+  </defs>
+);
 const ART = [
-  <svg key="m" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M30 138h180" />
-    <rect x="62" y="112" width="116" height="26" rx="5" />
-    <rect x="96" y="119" width="48" height="12" rx="3" fill="#F0A940" fillOpacity=".25" />
-    <path d="M104 126h4M113 126h4M122 126h4" />
-    <path d="M78 112c-2-24 6-44 24-52 6-3 10-1 14 2 6-6 16-6 22 2 14 8 22 26 22 48" />
-    <path d="M114 62c2-6 8-10 14-8" /><path d="M96 84l10 6M134 80l-6 12M112 98l14-2" />
-    <path d="M150 54l4-12 10-2" /><path d="M60 50l-8-6M58 64h-10" />
-    <circle cx="188" cy="58" r="22" fill="#5F8A5A" stroke="none" />
-    <path d="M178 58l7 7 13-14" stroke="#FBF9F5" strokeWidth="2.4" />
+  // Mission: a collector carrying a full sack, paid on M-Pesa the moment it's weighed
+  <svg key="m" viewBox="0 0 260 180" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <Ink id="ink-m" />
+    <g filter="url(#ink-m)">
+      <ellipse cx="108" cy="160" rx="70" ry="5" fill="currentColor" fillOpacity=".07" stroke="none" />
+      <path d="M22 160h214" />
+      {/* sack */}
+      <path d="M50 70c-16 12-20 44-8 64 10 16 38 14 46-4 8-20 2-48-12-60-8-6-18-6-26 0z" fill="#EFE7D8" />
+      <path d="M58 70c4-8 14-10 20-2" /><path d="M64 66l4-8 6 6" />
+      <path d="M56 98c6 4 14 4 22 0M52 116c8 5 18 5 28 0" opacity=".5" />
+      <rect x="60" y="48" width="9" height="20" rx="3" transform="rotate(-14 64 58)" fill="#FBF9F5" /><path d="M61 47l1-5h5l1 5" transform="rotate(-14 64 58)" />
+      <rect x="72" y="50" width="8" height="18" rx="3" transform="rotate(12 76 59)" fill="#8FC79A" />
+      {/* person */}
+      <circle cx="108" cy="50" r="11" fill="#FBF9F5" /><circle cx="101" cy="40" r="5.5" fill="currentColor" />
+      <path d="M104 52h.1M111 52h.1" strokeWidth="2.4" /><path d="M106 57c1.5 1.2 3.5 1.2 5 0" />
+      <path d="M86 70c6-6 14-8 22-6" />
+      <path d="M108 61c-4 10-6 24-4 44" />
+      <path d="M106 70c-10 2-18 2-24 0" />
+      <path d="M107 72l14 12 12-6" />
+      <rect x="130" y="66" width="12" height="20" rx="2.5" fill="#FBF9F5" transform="rotate(-12 136 76)" />
+      <path d="M104 105l-8 22-6 22h-8" /><path d="M104 105l14 20 4 24h9" />
+      <path d="M72 150h-10M76 142h-12" opacity=".45" />
+      {/* payment bubble */}
+      <path d="M156 28h70a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10h-52l-12 10 2-10h-8a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z" fill="#5F8A5A" stroke="currentColor" />
+      <circle cx="166" cy="50" r="8" fill="#FBF9F5" stroke="none" /><path d="M162 50l3 3 5-6" stroke="#5F8A5A" strokeWidth="2.2" />
+      <path d="M182 44h36M182 56h24" stroke="#FBF9F5" strokeWidth="2.6" />
+      <path d="M146 92c4-6 6-12 6-18" strokeDasharray="2 5" />
+      <path d="M244 30l6-4M246 44h8M240 18l2-7" opacity=".6" />
+    </g>
   </svg>,
-  <svg key="p" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M24 138h192" />
-    <path d="M44 138c4-18 20-30 40-30s34 10 44 30" />
-    <rect x="58" y="96" width="14" height="34" rx="4" transform="rotate(-24 65 113)" />
-    <path d="M58 92l2-6" transform="rotate(-24 65 113)" />
-    <rect x="96" y="104" width="12" height="30" rx="4" transform="rotate(62 102 119)" />
-    <path d="M140 132c-4-10 2-18 10-18 6 0 8 6 14 6s8-8 16-6c8 4 6 14 0 18" />
-    <path d="M120 70h24v26h-24z" transform="rotate(-10 132 83)" /><path d="M124 78h14M124 85h10" transform="rotate(-10 132 83)" />
-    <path d="M150 86c12 2 22-4 28-14" strokeDasharray="3 6" />
-    <circle cx="188" cy="58" r="22" fill="#F0A940" stroke="none" />
-    <path d="M182 52a6 6 0 1 1 8 6c-2 1-2 3-2 5M188 69v.5" stroke="#1C1A17" strokeWidth="2.4" />
+  // Problem: an unrecorded heap of waste and a records sheet with nothing on it
+  <svg key="p" viewBox="0 0 260 180" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <Ink id="ink-p" />
+    <g filter="url(#ink-p)">
+      <ellipse cx="112" cy="160" rx="96" ry="6" fill="currentColor" fillOpacity=".07" stroke="none" />
+      <path d="M14 160h232" />
+      <path d="M26 160c6-26 22-40 40-44 8-16 26-24 44-18 14-12 38-10 50 6 18 0 32 14 36 32 8 6 12 14 14 24" fill="#EFE7D8" />
+      <rect x="52" y="112" width="14" height="34" rx="5" transform="rotate(-30 59 129)" fill="#8FC79A" /><path d="M55 108l1-6h6l1 6" transform="rotate(-30 59 129)" />
+      <rect x="92" y="104" width="12" height="30" rx="4" transform="rotate(58 98 119)" fill="#FBF9F5" />
+      <path d="M126 112h18v26h-18z" fill="#FBF9F5" /><ellipse cx="135" cy="112" rx="9" ry="3" fill="#FBF9F5" /><path d="M128 122h14" opacity=".5" />
+      <path d="M152 132c4-8 14-10 20-4s4 14-4 16-18-4-16-12z" fill="#FBF9F5" /><path d="M158 132l8 4M162 128l-2 10" opacity=".6" />
+      <path d="M80 140c6-4 14-4 18 2" /><path d="M176 148c4-6 12-6 16 0" />
+      <path d="M70 96c-2-6 0-12 4-14M110 86c0-6 4-10 8-10M150 92c2-6 6-8 10-8" opacity=".5" strokeDasharray="2 4" />
+      {/* empty record sheet */}
+      <g transform="rotate(8 204 58)">
+        <rect x="178" y="22" width="52" height="70" rx="5" fill="#FBF9F5" />
+        <rect x="194" y="17" width="20" height="9" rx="3" fill="currentColor" />
+        <path d="M188 40h4M188 54h4M188 68h4" /><path d="M198 40h22M198 54h22M198 68h14" strokeDasharray="3 5" opacity=".55" />
+      </g>
+      <circle cx="232" cy="96" r="15" fill="#F0A940" />
+      <path d="M227 91a5 5 0 1 1 7 4.6c-1.4.7-2 1.8-2 3.4M232 104.5v.4" strokeWidth="2.4" />
+      <path d="M168 50l-10-4M166 64h-12" opacity=".5" />
+    </g>
   </svg>,
-  <svg key="v" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M24 138h192" />
-    <path d="M150 138a38 38 0 0 1 76 0" fill="#8FC79A" fillOpacity=".55" stroke="none" />
-    <path d="M60 104a36 36 0 0 1 62-24" /><path d="M122 80l2-12M122 80l-12-1" />
-    <path d="M124 116a36 36 0 0 1-62 20" /><path d="M62 136l-2 11M62 136l12 0" />
-    <path d="M92 138V100" />
-    <path d="M92 112c-14 0-22-8-22-20 14 0 22 8 22 20z" fill="#5F8A5A" />
-    <path d="M92 104c0-16 10-26 26-26 0 16-10 26-26 26z" fill="#5F8A5A" />
-    <path d="M150 112l14-8 14 8v26h-28z" /><path d="M160 138v-14h8v14" />
-    <path d="M196 46v10M196 66v10M186 61h-10M216 61h-10" stroke="#F0A940" />
+  // Vision: verified loads rolling to the recycler, with growth on the horizon
+  <svg key="v" viewBox="0 0 260 180" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <Ink id="ink-v" />
+    <g filter="url(#ink-v)">
+      <circle cx="196" cy="98" r="44" fill="#8FC79A" fillOpacity=".55" stroke="none" />
+      <path d="M14 160h232" /><path d="M30 170h20M70 170h20M110 170h20M150 170h20M190 170h20" opacity=".45" />
+      {/* recycler */}
+      <path d="M176 160v-50l18-10v10l18-10v10l18-10v60" fill="#FBF9F5" />
+      <path d="M220 100V70h8v28" fill="#FBF9F5" />
+      <path d="M224 70c0-14 10-22 22-20-1 12-10 20-22 20z" fill="#5F8A5A" /><path d="M224 62c-6-10-16-12-24-8 4 9 13 12 24 8z" fill="#5F8A5A" />
+      <path d="M186 160v-18h14v18" /><rect x="208" y="128" width="12" height="10" rx="1.5" />
+      {/* truck */}
+      <path d="M40 104h72v44H40z" fill="#FBF9F5" />
+      <path d="M112 118h20l14 14v16h-34z" fill="#FBF9F5" /><path d="M118 122h12l8 9h-20z" />
+      <path d="M62 126a10 10 0 0 1 17-6l2-5M90 126a10 10 0 0 1-17 6l-2 5" stroke="#5F8A5A" strokeWidth="2.2" />
+      <circle cx="62" cy="150" r="9" fill="currentColor" /><circle cx="62" cy="150" r="3" fill="#FBF9F5" stroke="none" />
+      <circle cx="128" cy="150" r="9" fill="currentColor" /><circle cx="128" cy="150" r="3" fill="#FBF9F5" stroke="none" />
+      <path d="M14 116h16M8 128h18M18 140h10" opacity=".55" />
+      <path d="M150 140l14-2" strokeDasharray="2 5" />
+      <path d="M86 70v-10M74 76l-6-6M98 76l6-6" stroke="#F0A940" strokeWidth="2" />
+      <path d="M78 96c2-10 14-10 16 0" stroke="#F0A940" strokeWidth="2" />
+    </g>
   </svg>,
 ];
 
