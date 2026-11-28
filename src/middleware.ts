@@ -1,10 +1,11 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 // Refreshes the Supabase session cookie on every request and sends signed-out users to /login.
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
-  const db = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const db = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll: (list: { name: string; value: string; options: CookieOptions }[]) => {
@@ -14,9 +15,14 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data } = await db.auth.getUser();
   const open = req.nextUrl.pathname.startsWith("/login") || req.nextUrl.pathname.startsWith("/auth");
-  if (!data.user && !open) return NextResponse.redirect(new URL("/login", req.url));
+  try {
+    const { data } = await db.auth.getUser();
+    if (!data.user && !open) return NextResponse.redirect(new URL("/login", req.url));
+  } catch (e) {
+    // Never take the whole site down if Auth is briefly unreachable: pages re-check the session themselves.
+    console.error("middleware auth check failed", e);
+  }
   return res;
 }
 
