@@ -526,7 +526,7 @@ function Contact() {
                     <label className={bad.phone ? "bad" : ""}><span>PHONE</span>
                       <span className="mx-phone">
                         <select value={cc} onChange={(e) => setCc(e.target.value)} aria-label="Country code">
-                          {DIAL.map(([c, n, flag]) => <option key={c + n} value={c}>{flag} {c} {n}</option>)}
+                          {DIAL.map(([c, n, flag]) => <option key={c + n} value={c} title={n}>{flag} {c}</option>)}
                         </select>
                         <input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder={cc === "+254" ? "712 345 678" : "Phone number"} autoComplete="tel-national" />
                       </span>
