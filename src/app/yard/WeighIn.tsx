@@ -47,7 +47,7 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
     const ch = db
       .channel(`scale-${scaleId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "scale_readings", filter: `scale_id=eq.${scaleId}` },
-        (p: { new: Reading }) => setReading(p.new))
+        (p) => setReading(p.new as Reading))
       .subscribe();
     return () => { db.removeChannel(ch); };
   }, [db, scaleId]);
