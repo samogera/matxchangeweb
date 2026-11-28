@@ -16,7 +16,7 @@ export async function middleware(req: NextRequest) {
     },
   });
   const path = req.nextUrl.pathname;
-  const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth")
+  const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/signup") || path.startsWith("/forgot-password")
     || path === "/robots.txt" || path === "/sitemap.xml" || path.startsWith("/opengraph-image");
   try {
     const { data } = await db.auth.getUser();
