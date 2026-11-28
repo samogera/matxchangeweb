@@ -361,12 +361,11 @@ function Contact() {
     const b: Record<string, boolean> = {};
     if (!f.name.trim()) b.name = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) b.email = true;
-    if (!f.message.trim()) b.message = true;
     if (Object.keys(b).length) { setBad(b); return; }
     setBusy(true);
     const { error } = await supabaseBrowser().rpc("send_contact_message", {
       p_topic: topicLabel.slice(0, 80), p_role: [...new Set(chosen.map((x) => x.role))].join(", ").slice(0, 80),
-      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: chosen.length > 1 ? `Topics: ${topicLabel}\n\n${f.message}` : f.message,
+      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: f.message.trim() || null,
     });
     setBusy(false);
     if (error) setErr(error.message.includes("several messages") ? error.message : "Couldn't send your message. Check your connection and try again.");
@@ -422,7 +421,7 @@ function Contact() {
                     <label className={bad.email ? "bad" : ""}><span>EMAIL <i>*</i></span><input type="email" value={f.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
                     <label><span>PHONE</span><input type="tel" value={f.phone} onChange={set("phone")} placeholder="0712 345 678" autoComplete="tel" /></label>
                     <label><span>COMPANY</span><input value={f.company} onChange={set("company")} placeholder="Organization" autoComplete="organization" /></label>
-                    <label className={`wide ${bad.message ? "bad" : ""}`}><span>MESSAGE <i>*</i></span><textarea rows={2} value={f.message} onChange={set("message")} placeholder={tp?.hint ?? "Tell us how you'd like to get involved"} /></label>
+                    <label className="wide"><span>ANYTHING ELSE WE SHOULD KNOW? <em>OPTIONAL</em></span><textarea rows={2} value={f.message} onChange={set("message")} placeholder={tp?.hint ?? "Anything that helps us prepare"} /></label>
                   </div>
                   {Object.values(bad).some(Boolean) && <p className="mx-formerr" role="alert">Please fill in the required fields with a valid email before sending.</p>}
                   {err && <p className="mx-formerr" role="alert">{err}</p>}
