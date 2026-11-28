@@ -374,3 +374,23 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-topic[aria-checked="true"] { background: #FBF9F5; border-color: #FBF9F5; color: #1C1A17; }
 .mx-topic[aria-checked="true"] .ck { background: #5F8A5A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBF9F5' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat; border-color: #5F8A5A; }
 @media (max-width: 640px) { .mx-topic { padding: 11px 14px 11px 16px; } .mx-topic .tx b { font-size: 14px; } }
+
+/* illustration fills follow the theme */
+.mx { --ill-paper: #FBF9F5; --ill-sack: #EFE7D8; }
+.mx.dark { --ill-paper: #2A2620; --ill-sack: #3B342A; }
+.mx-value-art .ip { fill: var(--ill-paper); }
+.mx-value-art .is { fill: var(--ill-sack); }
+.mx.dark .mx-value { box-shadow: none; }
+/* phone with country code */
+.mx-phone { display: flex; align-items: stretch; gap: 10px; }
+.mx-phone select { all: unset; box-sizing: border-box; cursor: pointer; flex: none; max-width: 112px; color: #FBF9F5; font-size: 15px; padding: 6px 18px 10px 2px;
+  border-bottom: 1px solid rgba(255,255,255,.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBF9F5' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") right 0 top 9px / 14px no-repeat; }
+.mx-phone select option { color: #1C1A17; }
+.mx-phone input { flex: 1; min-width: 0; }
+.mx-fields label.bad .mx-phone select, .mx-fields label.bad .mx-phone input { border-bottom-color: #E8896B; }
+.mx-fieldhint { grid-column: 1 / -1; margin: -12px 0 0; font-size: 12.5px; color: rgba(255,255,255,.5); }
+/* no boxy focus ring on the underline fields */
+.mx-fields input:focus, .mx-fields textarea:focus, .mx-fields select:focus, .mx-phone select:focus { border: 0; border-bottom: 1px solid #8FC79A; box-shadow: none; outline: none; }
+.mx-fields input:focus-visible, .mx-fields textarea:focus-visible, .mx-phone select:focus-visible { outline: none; }
+.mx-fields label > span.mx-phone { font-size: 15px; font-weight: 400; letter-spacing: 0; color: #FBF9F5; }

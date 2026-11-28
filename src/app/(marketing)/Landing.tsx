@@ -63,19 +63,19 @@ const ART = [
       <ellipse cx="108" cy="160" rx="70" ry="5" fill="currentColor" fillOpacity=".07" stroke="none" />
       <path d="M22 160h214" />
       {/* sack */}
-      <path d="M50 70c-16 12-20 44-8 64 10 16 38 14 46-4 8-20 2-48-12-60-8-6-18-6-26 0z" fill="#EFE7D8" />
+      <path d="M50 70c-16 12-20 44-8 64 10 16 38 14 46-4 8-20 2-48-12-60-8-6-18-6-26 0z" className="is" />
       <path d="M58 70c4-8 14-10 20-2" /><path d="M64 66l4-8 6 6" />
       <path d="M56 98c6 4 14 4 22 0M52 116c8 5 18 5 28 0" opacity=".5" />
-      <rect x="60" y="48" width="9" height="20" rx="3" transform="rotate(-14 64 58)" fill="#FBF9F5" /><path d="M61 47l1-5h5l1 5" transform="rotate(-14 64 58)" />
+      <rect x="60" y="48" width="9" height="20" rx="3" transform="rotate(-14 64 58)" className="ip" /><path d="M61 47l1-5h5l1 5" transform="rotate(-14 64 58)" />
       <rect x="72" y="50" width="8" height="18" rx="3" transform="rotate(12 76 59)" fill="#8FC79A" />
       {/* person */}
-      <circle cx="108" cy="50" r="11" fill="#FBF9F5" /><circle cx="101" cy="40" r="5.5" fill="currentColor" />
+      <circle cx="108" cy="50" r="11" className="ip" /><circle cx="101" cy="40" r="5.5" fill="currentColor" />
       <path d="M104 52h.1M111 52h.1" strokeWidth="2.4" /><path d="M106 57c1.5 1.2 3.5 1.2 5 0" />
       <path d="M86 70c6-6 14-8 22-6" />
       <path d="M108 61c-4 10-6 24-4 44" />
       <path d="M106 70c-10 2-18 2-24 0" />
       <path d="M107 72l14 12 12-6" />
-      <rect x="130" y="66" width="12" height="20" rx="2.5" fill="#FBF9F5" transform="rotate(-12 136 76)" />
+      <rect x="130" y="66" width="12" height="20" rx="2.5" className="ip" transform="rotate(-12 136 76)" />
       <path d="M104 105l-8 22-6 22h-8" /><path d="M104 105l14 20 4 24h9" />
       <path d="M72 150h-10M76 142h-12" opacity=".45" />
       {/* payment bubble */}
@@ -92,16 +92,16 @@ const ART = [
     <g filter="url(#ink-p)">
       <ellipse cx="112" cy="160" rx="96" ry="6" fill="currentColor" fillOpacity=".07" stroke="none" />
       <path d="M14 160h232" />
-      <path d="M26 160c6-26 22-40 40-44 8-16 26-24 44-18 14-12 38-10 50 6 18 0 32 14 36 32 8 6 12 14 14 24" fill="#EFE7D8" />
+      <path d="M26 160c6-26 22-40 40-44 8-16 26-24 44-18 14-12 38-10 50 6 18 0 32 14 36 32 8 6 12 14 14 24" className="is" />
       <rect x="52" y="112" width="14" height="34" rx="5" transform="rotate(-30 59 129)" fill="#8FC79A" /><path d="M55 108l1-6h6l1 6" transform="rotate(-30 59 129)" />
-      <rect x="92" y="104" width="12" height="30" rx="4" transform="rotate(58 98 119)" fill="#FBF9F5" />
-      <path d="M126 112h18v26h-18z" fill="#FBF9F5" /><ellipse cx="135" cy="112" rx="9" ry="3" fill="#FBF9F5" /><path d="M128 122h14" opacity=".5" />
-      <path d="M152 132c4-8 14-10 20-4s4 14-4 16-18-4-16-12z" fill="#FBF9F5" /><path d="M158 132l8 4M162 128l-2 10" opacity=".6" />
+      <rect x="92" y="104" width="12" height="30" rx="4" transform="rotate(58 98 119)" className="ip" />
+      <path d="M126 112h18v26h-18z" className="ip" /><ellipse cx="135" cy="112" rx="9" ry="3" className="ip" /><path d="M128 122h14" opacity=".5" />
+      <path d="M152 132c4-8 14-10 20-4s4 14-4 16-18-4-16-12z" className="ip" /><path d="M158 132l8 4M162 128l-2 10" opacity=".6" />
       <path d="M80 140c6-4 14-4 18 2" /><path d="M176 148c4-6 12-6 16 0" />
       <path d="M70 96c-2-6 0-12 4-14M110 86c0-6 4-10 8-10M150 92c2-6 6-8 10-8" opacity=".5" strokeDasharray="2 4" />
       {/* empty record sheet */}
       <g transform="rotate(8 204 58)">
-        <rect x="178" y="22" width="52" height="70" rx="5" fill="#FBF9F5" />
+        <rect x="178" y="22" width="52" height="70" rx="5" className="ip" />
         <rect x="194" y="17" width="20" height="9" rx="3" fill="currentColor" />
         <path d="M188 40h4M188 54h4M188 68h4" /><path d="M198 40h22M198 54h22M198 68h14" strokeDasharray="3 5" opacity=".55" />
       </g>
@@ -117,16 +117,16 @@ const ART = [
       <circle cx="196" cy="98" r="44" fill="#8FC79A" fillOpacity=".55" stroke="none" />
       <path d="M14 160h232" /><path d="M30 170h20M70 170h20M110 170h20M150 170h20M190 170h20" opacity=".45" />
       {/* recycler */}
-      <path d="M176 160v-50l18-10v10l18-10v10l18-10v60" fill="#FBF9F5" />
-      <path d="M220 100V70h8v28" fill="#FBF9F5" />
+      <path d="M176 160v-50l18-10v10l18-10v10l18-10v60" className="ip" />
+      <path d="M220 100V70h8v28" className="ip" />
       <path d="M224 70c0-14 10-22 22-20-1 12-10 20-22 20z" fill="#5F8A5A" /><path d="M224 62c-6-10-16-12-24-8 4 9 13 12 24 8z" fill="#5F8A5A" />
       <path d="M186 160v-18h14v18" /><rect x="208" y="128" width="12" height="10" rx="1.5" />
       {/* truck */}
-      <path d="M40 104h72v44H40z" fill="#FBF9F5" />
-      <path d="M112 118h20l14 14v16h-34z" fill="#FBF9F5" /><path d="M118 122h12l8 9h-20z" />
+      <path d="M40 104h72v44H40z" className="ip" />
+      <path d="M112 118h20l14 14v16h-34z" className="ip" /><path d="M118 122h12l8 9h-20z" />
       <path d="M62 126a10 10 0 0 1 17-6l2-5M90 126a10 10 0 0 1-17 6l-2 5" stroke="#5F8A5A" strokeWidth="2.2" />
-      <circle cx="62" cy="150" r="9" fill="currentColor" /><circle cx="62" cy="150" r="3" fill="#FBF9F5" stroke="none" />
-      <circle cx="128" cy="150" r="9" fill="currentColor" /><circle cx="128" cy="150" r="3" fill="#FBF9F5" stroke="none" />
+      <circle cx="62" cy="150" r="9" fill="currentColor" /><circle cx="62" cy="150" r="3" className="ip" stroke="none" />
+      <circle cx="128" cy="150" r="9" fill="currentColor" /><circle cx="128" cy="150" r="3" className="ip" stroke="none" />
       <path d="M14 116h16M8 128h18M18 140h10" opacity=".55" />
       <path d="M150 140l14-2" strokeDasharray="2 5" />
       <path d="M86 70v-10M74 76l-6-6M98 76l6-6" stroke="#F0A940" strokeWidth="2" />
@@ -413,6 +413,15 @@ export default function Landing() {
   );
 }
 
+const DIAL: [string, string, string][] = [
+  ["+254", "Kenya", "🇰🇪"], ["+256", "Uganda", "🇺🇬"], ["+255", "Tanzania", "🇹🇿"], ["+250", "Rwanda", "🇷🇼"], ["+257", "Burundi", "🇧🇮"],
+  ["+211", "South Sudan", "🇸🇸"], ["+251", "Ethiopia", "🇪🇹"], ["+252", "Somalia", "🇸🇴"], ["+243", "DR Congo", "🇨🇩"], ["+260", "Zambia", "🇿🇲"],
+  ["+265", "Malawi", "🇲🇼"], ["+258", "Mozambique", "🇲🇿"], ["+263", "Zimbabwe", "🇿🇼"], ["+27", "South Africa", "🇿🇦"], ["+234", "Nigeria", "🇳🇬"],
+  ["+233", "Ghana", "🇬🇭"], ["+20", "Egypt", "🇪🇬"], ["+212", "Morocco", "🇲🇦"], ["+971", "UAE", "🇦🇪"], ["+91", "India", "🇮🇳"], ["+86", "China", "🇨🇳"],
+  ["+44", "United Kingdom", "🇬🇧"], ["+49", "Germany", "🇩🇪"], ["+33", "France", "🇫🇷"], ["+31", "Netherlands", "🇳🇱"], ["+46", "Sweden", "🇸🇪"],
+  ["+1", "USA / Canada", "🇺🇸"],
+];
+
 const TOPICS: { k: string; t: string; d: string; role: string; hint: string }[] = [
   { k: "sell", t: "Sell my waste and get paid", d: "I collect recyclables", role: "Collector", hint: "Where do you collect, and what materials?" },
   { k: "yard", t: "Run my yard on MatXchange", d: "Weighing, payouts, stock", role: "Aggregator / yard", hint: "Tell us about your yard: location, tonnes a month, how you pay collectors today." },
@@ -429,6 +438,7 @@ function Contact() {
   const [picked, setPicked] = useState<string[]>([]);
   const [other, setOther] = useState("");
   const [f, setF] = useState({ name: "", email: "", phone: "", company: "", message: "" });
+  const [cc, setCc] = useState("+254");
   const [bad, setBad] = useState<Record<string, boolean>>({});
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -450,12 +460,16 @@ function Contact() {
     if (busy || !tp) return;
     const b: Record<string, boolean> = {};
     if (!f.name.trim()) b.name = true;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) b.email = true;
+    const digits = f.phone.replace(/\D/g, "").replace(/^0+/, "");
+    const hasEmail = !!f.email.trim(), hasPhone = digits.length > 0;
+    if (!hasEmail && !hasPhone) { b.email = true; b.phone = true; }
+    if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) b.email = true;
+    if (hasPhone && (digits.length < 6 || digits.length > 13)) b.phone = true;
     if (Object.keys(b).length) { setBad(b); return; }
     setBusy(true);
     const { error } = await supabaseBrowser().rpc("send_contact_message", {
       p_topic: topicLabel.slice(0, 80), p_role: [...new Set(chosen.map((x) => x.role))].join(", ").slice(0, 80),
-      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: f.message.trim() || null,
+      p_name: f.name, p_email: f.email.trim() || null, p_phone: f.phone.replace(/\D/g, "") ? cc + f.phone.replace(/\D/g, "").replace(/^0+/, "") : null, p_company: f.company || null, p_message: f.message.trim() || null,
     });
     setBusy(false);
     if (error) setErr(error.message.includes("several messages") ? error.message : "Couldn't send your message. Check your connection and try again.");
@@ -508,12 +522,20 @@ function Contact() {
                 <form className="mx-step-pane" key="s2" onSubmit={send} noValidate>
                   <div className="mx-fields">
                     <label className={bad.name ? "bad" : ""}><span>NAME <i>*</i></span><input value={f.name} onChange={set("name")} placeholder="Your name" autoComplete="name" autoFocus /></label>
-                    <label className={bad.email ? "bad" : ""}><span>EMAIL <i>*</i></span><input type="email" value={f.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
-                    <label><span>PHONE</span><input type="tel" value={f.phone} onChange={set("phone")} placeholder="0712 345 678" autoComplete="tel" /></label>
+                    <label className={bad.email ? "bad" : ""}><span>EMAIL</span><input type="email" value={f.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
+                    <label className={bad.phone ? "bad" : ""}><span>PHONE</span>
+                      <span className="mx-phone">
+                        <select value={cc} onChange={(e) => setCc(e.target.value)} aria-label="Country code">
+                          {DIAL.map(([c, n, flag]) => <option key={c + n} value={c}>{flag} {c} {n}</option>)}
+                        </select>
+                        <input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder={cc === "+254" ? "712 345 678" : "Phone number"} autoComplete="tel-national" />
+                      </span>
+                    </label>
+                    <p className="mx-fieldhint">Leave an email, a phone number or both, whichever you prefer.</p>
                     <label><span>COMPANY</span><input value={f.company} onChange={set("company")} placeholder="Organization" autoComplete="organization" /></label>
                     <label className="wide"><span>ANYTHING ELSE WE SHOULD KNOW? <em>OPTIONAL</em></span><textarea rows={2} value={f.message} onChange={set("message")} placeholder={tp?.hint ?? "Anything that helps us prepare"} /></label>
                   </div>
-                  {Object.values(bad).some(Boolean) && <p className="mx-formerr" role="alert">Please fill in the required fields with a valid email before sending.</p>}
+                  {Object.values(bad).some(Boolean) && <p className="mx-formerr" role="alert">Add your name and an email or phone number we can reach you on.</p>}
                   {err && <p className="mx-formerr" role="alert">{err}</p>}
                   <div className="mx-sendrow">
                     <button type="button" className="mx-back" onClick={() => setStep(1)}><span aria-hidden="true">&#8592;</span> Back</button>

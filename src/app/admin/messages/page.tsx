@@ -8,7 +8,7 @@ import { type ActionState } from "@/lib/actions";
 import { revalidatePath } from "next/cache";
 
 export const metadata = { title: "Inbox" };
-type M = { id: number; name: string; email: string; company: string | null; role: string; message: string; status: string; created_at: string; topic: string | null; phone: string | null; acked_at: string | null };
+type M = { id: number; name: string; email: string | null; company: string | null; role: string; message: string; status: string; created_at: string; topic: string | null; phone: string | null; acked_at: string | null };
 
 async function mark(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
@@ -43,7 +43,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
           <article key={m.id} className="card msgcard">
             <header className="row-between">
               <div>{m.topic && <div className="cell-sub" style={{ fontWeight: 700, color: "var(--copper)" }}>{m.topic}</div>}<div className="cell-main">{m.name} <span className="pill">{m.role}</span></div>
-                <div className="cell-sub">{m.company ? `${m.company} · ` : ""}<a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to MatXchange")}`}>{m.email}</a>{m.phone ? <> · <a href={`tel:${m.phone.replace(/\s/g, "")}`}>{m.phone}</a></> : null} · {when(m.created_at)}{m.acked_at ? " · thank-you sent" : ""}</div></div>
+                <div className="cell-sub">{m.company ? `${m.company} · ` : ""}{m.email ? <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to MatXchange")}`}>{m.email}</a> : "No email"}{m.phone ? <> · <a href={`tel:${m.phone.replace(/\s/g, "")}`}>{m.phone}</a></> : null} · {when(m.created_at)}{m.acked_at ? " · thank-you sent" : ""}</div></div>
               <ActionForm action={mark} submit="Update" variant="secondary">
                 <input type="hidden" name="id" value={m.id} />
                 <select name="status" defaultValue={m.status} aria-label="Status"><option value="new">New</option><option value="replied">Replied</option><option value="closed">Closed</option></select>
