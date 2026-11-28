@@ -21,8 +21,8 @@ type Stats = {
 type OrgRow = { id: string; name: string; kind: string; county: string | null; kg_30d: number; paid_cents_30d: number; collectors: number; last_intake: string | null };
 
 const PAYOUT_COLORS: Record<string, string> = {
-  paid: "var(--good)", queued: "var(--copper)", processing: "var(--glow)", pending_approval: "var(--warn)",
-  failed: "var(--bad)", cancelled: "var(--line-strong)",
+  paid: "var(--ink)", queued: "#8a8580", processing: "#a9a39e", pending_approval: "#cdc8c3",
+  failed: "var(--bad)", cancelled: "#e6e3e0",
 };
 const KIND_LABEL: Record<string, string> = {
   yard: "Yards", aggregator: "Aggregators", recycler: "Recyclers", producer: "Producers", pro: "PROs", county: "Counties",
@@ -73,7 +73,7 @@ export default async function AdminOverview() {
               </div>
               <div className="legend">
                 {Object.entries(payouts).map(([k, v]) => (
-                  <div key={k}><i style={{ background: PAYOUT_COLORS[k] }} />{k.replace("_", " ")}<b>{v.n} · {kes(v.cents)}</b></div>
+                  <div key={k}><i style={{ background: PAYOUT_COLORS[k] }} />{k.replace("_", " ")}<span className="muted" style={{ marginLeft: ".4rem" }}>{Math.round((100 * v.n) / payoutTotal)}%</span><b>{v.n} · {kes(v.cents)}</b></div>
                 ))}
               </div>
             </>

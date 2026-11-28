@@ -4,9 +4,8 @@ import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kg, when } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
-import Kpi from "@/components/Kpi";
 import ActionForm from "@/components/ActionForm";
-import PremiumCard from "@/components/wallet/PremiumCard";
+import CustodyChain from "@/components/carbon/CustodyChain";
 import { rpc, type ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Carbon credits" };
@@ -51,12 +50,29 @@ export default async function Carbon({ searchParams }: { searchParams: Promise<{
   const monthStart = today.slice(0, 8) + "01";
   const from = sp.from ?? monthStart, to = sp.to ?? today;
   const db = await supabaseServer();
-  const [{ data: est }, { data: all }, { data: projects }, { data: issuances }] = await Promise.all([
+  const toEnd = `${to}T23:59:59+03:00`, fromStart = `${from}T00:00:00+03:00`;
+  const [{ data: est }, { data: all }, { data: projects }, { data: issuances }, { data: cols }, { data: pays }, { data: geo }, { data: trips }] = await Promise.all([
     db.rpc("carbon_estimate", { p_from: from, p_to: to }),
     db.rpc("carbon_estimate", { p_from: "2020-01-01", p_to: today }),
     db.from("carbon_projects").select("*").order("created_at"),
     db.from("carbon_issuances").select("*").order("period_end", { ascending: false }),
+    db.from("collections").select("collector_id, total_kg, total_cents, org_id, collectors(gender)").eq("status", "posted").gte("posted_at", fromStart).lte("posted_at", toEnd).limit(50000),
+    db.from("payouts").select("status, mpesa_receipt").gte("created_at", fromStart).lte("created_at", toEnd).limit(50000),
+    db.from("collectors").select("lat").eq("active", true).limit(50000),
+    db.from("trips").select("load_kg").eq("status", "delivered").gte("delivered_at", fromStart).lte("delivered_at", toEnd),
   ]);
+  type Col = { collector_id: string; total_kg: number; total_cents: number; org_id: string; collectors: { gender: string | null } | null };
+  const cs = (cols ?? []) as unknown as Col[];
+  const people = new Set(cs.map((c) => c.collector_id)).size;
+  const yards = new Set(cs.map((c) => c.org_id)).size;
+  const paidOut = cs.reduce((a, c) => a + Number(c.total_cents), 0);
+  const womenCents = cs.filter((c) => c.collectors?.gender === "female").reduce((a, c) => a + Number(c.total_cents), 0);
+  const py = (pays ?? []) as { status: string; mpesa_receipt: string | null }[];
+  const verifiedPay = py.length ? Math.round((100 * py.filter((x) => x.status === "paid" && x.mpesa_receipt).length) / py.length) : 0;
+  const gs = (geo ?? []) as { lat: number | null }[];
+  const geoShare = gs.length ? Math.round((100 * gs.filter((x) => x.lat != null).length) / gs.length) : 0;
+  const deliveredKg = ((trips ?? []) as { load_kg: number }[]).reduce((a, x) => a + Number(x.load_kg), 0);
+  const kes = (c: number) => `KES ${Math.round(c / 100).toLocaleString("en-KE")}`;
   const e = (est ?? []) as Est[], everything = (all ?? []) as Est[];
   const ps = (projects ?? []) as Project[], is = (issuances ?? []) as Iss[];
   const sum = (xs: Est[], k: "kg" | "tco2e") => xs.reduce((a, x) => a + Number(x[k]), 0);
@@ -69,14 +85,64 @@ export default async function Carbon({ searchParams }: { searchParams: Promise<{
         <a className="btn" href="#period">Prepare a monitoring period</a>
       </PageHeader>
 
-      <div className="split">
-        <PremiumCard amount={t(sum(everything, "tco2e"))} label="AVOIDED, ALL TIME" title="MatXchange carbon" subtitle={`${kg(sum(everything, "kg"))} recycled`} on={issued > 0} />
-        <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 0 }}>
-          <Kpi lead label="This period" value={t(sum(e, "tco2e"))} hint={`${from} to ${to}`} />
-          <Kpi label="Material in period" value={kg(sum(e, "kg"))} />
-          <Kpi label="Issued or retired" value={t(issued)} hint={`${is.length} monitoring periods`} />
-          <Kpi label="Projects" value={ps.length} hint={`${ps.filter((p) => p.status === "registered").length} registered on KNCR`} />
+      <section className="reg">
+        <div className="reg-main">
+          <div className="reg-id">
+            <span className="reg-k">Project</span>
+            <h2>{ps[0]?.name ?? "No project yet"}</h2>
+            <p className="muted">{ps[0]?.kncr_project_id ? `KNCR project ${ps[0].kncr_project_id}` : "Not yet registered on KNCR"} · {ps[0]?.county ?? "Kenya"} · {ps[0] ? ({ voluntary: "Voluntary market", compliance: "Compliance market", article6: "Article 6" } as Record<string, string>)[ps[0].market] ?? ps[0].market : "—"}</p>
+          </div>
+          <dl className="reg-facts">
+            <div><dt>Methodology</dt><dd>{ps[0]?.methodology ?? "Recycling of waste materials"}<span>Per-material emission factors, aligned with CDM AMS-III.AJ</span></dd></div>
+            <div><dt>Host country</dt><dd>Kenya<span>Climate Change Act, Carbon Markets Regulations 2024</span></dd></div>
+            <div><dt>Registry</dt><dd>Kenya National Carbon Registry<span>Run by NEMA with the Climate Change Directorate</span></dd></div>
+            <div><dt>Evidence</dt><dd>Weighed receipts, M-Pesa payouts, GPS trips<span>Each period sealed with a SHA-256 fingerprint</span></dd></div>
+          </dl>
         </div>
+        <div className="reg-total">
+          <span className="reg-k">Emissions avoided, all time</span>
+          <b>{Number(sum(everything, "tco2e")).toLocaleString("en-KE", { maximumFractionDigits: 2 })}<small>tCO₂e</small></b>
+          <span className="muted">from {kg(sum(everything, "kg"))} recycled. Gross estimate before third-party verification.</span>
+          <div className="reg-split">
+            <div><span>This period</span><b>{t(sum(e, "tco2e"))}</b></div>
+            <div><span>Issued or retired</span><b>{t(issued)}</b></div>
+            <div><span>Periods frozen</span><b>{is.length}</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><h2>Chain of custody, {from} to {to}</h2><span className="spacer" /><span className="muted">every kilo traced from hand to registry</span></div>
+        <CustodyChain steps={[
+          { k: "collect", title: "Collected", value: `${people}`, detail: `collectors paid ${kes(paidOut)}` },
+          { k: "aggregate", title: "Weighed at yards", value: kg(sum(e, "kg")), detail: `${cs.length} receipts across ${yards} yard${yards === 1 ? "" : "s"}` },
+          { k: "move", title: "Transported", value: kg(deliveredKg), detail: "delivered with GPS trip records" },
+          { k: "recycle", title: "Recycled", value: `${e.length}`, detail: "material streams processed" },
+          { k: "certify", title: "Ready for registry", value: t(sum(e, "tco2e")), detail: "avoided, awaiting verification" },
+        ]} />
+      </section>
+
+      <div className="split even">
+        <section className="card">
+          <div className="card-head"><h2>Data quality</h2><span className="spacer" /><span className="muted">what a verifier will check</span></div>
+          <ul className="dq">
+            <li><span>Payouts confirmed by an M-Pesa receipt</span><div className="dq-bar"><i style={{ width: `${verifiedPay}%` }} /></div><b>{verifiedPay}%</b></li>
+            <li><span>Collectors with a registered location</span><div className="dq-bar"><i style={{ width: `${geoShare}%` }} /></div><b>{geoShare}%</b></li>
+            <li><span>Receipts sealed into a frozen period</span><div className="dq-bar"><i style={{ width: `${is.length ? 100 : 0}%` }} /></div><b>{is.length ? "Yes" : "Not yet"}</b></li>
+            <li><span>Emission factor set for every material</span><div className="dq-bar"><i style={{ width: `${e.length ? (100 * e.filter((x) => Number(x.factor) > 0).length) / e.length : 0}%` }} /></div><b>{e.filter((x) => Number(x.factor) > 0).length}/{e.length}</b></li>
+          </ul>
+          {is[0] && <p className="cell-sub" style={{ marginBottom: 0 }}>Latest fingerprint <span className="mono">{is[0].evidence_hash.slice(0, 24)}…</span></p>}
+        </section>
+        <section className="card">
+          <div className="card-head"><h2>Sustainable Development Goals</h2><span className="spacer" /><span className="muted">this period</span></div>
+          <ul className="sdg">
+            <li><i>1</i><div><b>No poverty</b><span>{kes(paidOut)} paid straight to {people} informal collectors</span></div></li>
+            <li><i>5</i><div><b>Gender equality</b><span>{paidOut ? Math.round((100 * womenCents) / paidOut) : 0}% of collector pay earned by women</span></div></li>
+            <li><i>8</i><div><b>Decent work</b><span>Every collector gets a receipt and a traceable digital payment</span></div></li>
+            <li><i>12</i><div><b>Responsible consumption</b><span>{kg(sum(e, "kg"))} kept out of dumpsites and back in production</span></div></li>
+            <li><i>13</i><div><b>Climate action</b><span>{t(sum(e, "tco2e"))} of emissions avoided</span></div></li>
+          </ul>
+        </section>
       </div>
 
       <section className="card">
@@ -91,7 +157,7 @@ export default async function Carbon({ searchParams }: { searchParams: Promise<{
           {e.map((x) => (
             <div key={x.material} className="b">
               <div className="row1"><span>{x.material} <span className="cell-sub">· {kg(x.kg)} × {x.factor} kg CO₂e/kg</span></span><b>{t(x.tco2e)}</b></div>
-              <div className="rail"><span style={{ width: `${(100 * Number(x.tco2e)) / maxT}%`, background: "linear-gradient(90deg,#5F8A5A,#8FC79A)" }} /></div>
+              <div className="rail"><span style={{ width: `${(100 * Number(x.tco2e)) / maxT}%`, background: "var(--ink)" }} /></div>
             </div>
           ))}
           {!e.length && <p className="muted">No weighed material in this period yet.</p>}

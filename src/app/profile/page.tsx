@@ -59,7 +59,6 @@ export default async function Profile() {
   return (
     <>
       <section className="profile-hero">
-        <div className="ph-cover" aria-hidden="true" />
         <div className="ph-body">
           <AvatarUpload userId={me.id} url={me.avatar_url} name={me.full_name} />
           <div className="ph-text">

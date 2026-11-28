@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { kg, when } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 import Kpi from "@/components/Kpi";
+import Truck from "@/components/Truck";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 
 export const metadata = { title: "Live fleet" };
@@ -28,12 +29,16 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
   const db = await supabaseServer();
   const statuses = v === "done" ? ["delivered"] : ["planned", "loading", "in_transit", "arrived"];
   const [{ data: vehicles }, { data: trips }, { count: delivered }] = await Promise.all([
-    db.from("vehicles").select("id, reg_no, kind, status, capacity_kg, last_lat, last_lng, last_ping_at, driver_name, organizations(name)").eq("active", true),
+    db.from("vehicles").select("id, reg_no, kind, make_model, status, capacity_kg, last_lat, last_lng, last_ping_at, last_speed_kmh, driver_name, driver_phone, organizations(name, county)").eq("active", true).order("status"),
     db.from("trips").select("*, organizations(name), vehicles(reg_no, driver_name, driver_phone, capacity_kg, last_lat, last_lng)")
       .in("status", statuses).order(v === "done" ? "delivered_at" : "planned_at", { ascending: false }).limit(60),
     db.from("trips").select("id", { count: "exact", head: true }).eq("status", "delivered"),
   ]);
-  type V = { id: string; reg_no: string; status: string; capacity_kg: number; last_lat: number | null; last_lng: number | null; last_ping_at: string | null; driver_name: string | null; organizations: { name: string } };
+  const { data: running } = await db.from("trips").select("id, code, vehicle_id, status, load_kg, destination_name, origin_name").in("status", ["loading", "in_transit", "arrived"]);
+  type R = { id: string; code: string; vehicle_id: string; status: string; load_kg: number; destination_name: string; origin_name: string };
+  const runBy = new Map(((running ?? []) as R[]).map((r) => [r.vehicle_id, r] as const));
+  type V = { id: string; reg_no: string; kind: string; make_model: string | null; status: string; capacity_kg: number; last_lat: number | null; last_lng: number | null; last_ping_at: string | null; last_speed_kmh: number | null; driver_name: string | null; driver_phone: string | null; organizations: { name: string; county: string | null } };
+  const fresh = (t: string | null) => !!t && Date.parse(t) > Date.now() - 15 * 60000;
   const vs = (vehicles ?? []) as unknown as V[];
   const ts = (trips ?? []) as unknown as T[];
   const sel = ts.find((x) => x.id === t) ?? ts[0];
@@ -64,7 +69,7 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
       <div className="grid">
         <Kpi lead label="Vehicles" value={vs.length} hint={`${kg(vs.reduce((a, x) => a + Number(x.capacity_kg), 0))} capacity`} />
         <Kpi label="On the road" value={vs.filter((x) => x.status === "on_trip").length} />
-        <Kpi label="Load moving" value={kg(ts.filter((x) => x.status === "in_transit").reduce((a, x) => a + Number(x.load_kg), 0))} />
+        <Kpi label="Load moving" value={kg([...runBy.values()].filter((x) => x.status === "in_transit").reduce((a, x) => a + Number(x.load_kg), 0))} />
         <Kpi label="Reporting GPS" value={vs.filter((x) => x.last_ping_at && Date.parse(x.last_ping_at) > Date.now() - 15 * 60000).length} hint="in the last 15 minutes" />
       </div>
 
@@ -85,6 +90,7 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
                     <div className="tk-sub">{x.code} · {x.vehicles?.reg_no} · {x.organizations?.name}</div>
                     {open && (
                       <>
+                        {x.vehicles && <div className="tk-truck"><Truck pct={(100 * Number(x.load_kg)) / Number(x.vehicles.capacity_kg)} kind={vs.find((y) => y.id === x.vehicle_id)?.kind} label={`${x.vehicles.reg_no} load`} /></div>}
                         <div className="tk-bar"><span style={{ width: `${pct(x)}%` }} /></div>
                         <dl className="tk-facts">
                           <div><dt>Departed</dt><dd>{x.departed_at ? when(x.departed_at) : "Not yet"}</dd></div>
@@ -124,6 +130,32 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
             </div>
           )}
         </div>
+      </div>
+
+      <div className="card-head" style={{ margin: "1.6rem 0 .8rem" }}><h2>Every vehicle on the platform</h2><span className="spacer" /><span className="muted">{vs.length} active</span></div>
+      <div className="fleet-grid">
+        {vs.map((x) => {
+          const r = runBy.get(x.id);
+          const load = r ? (100 * Number(r.load_kg)) / Number(x.capacity_kg) : 0;
+          return (
+            <article key={x.id} className={`fv ${x.status}`}>
+              <header>
+                <div><b className="fv-reg">{x.reg_no}</b><span className="cell-sub">{x.make_model ?? x.kind} · {kg(x.capacity_kg)} max</span></div>
+                <span className={`fv-state ${x.status}`}>{x.status === "on_trip" ? "On route" : x.status === "maintenance" ? "Maintenance" : "Available"}</span>
+              </header>
+              <Truck pct={load} kind={x.kind} label={`${x.reg_no} ${Math.round(load)}% loaded`} />
+              <dl>
+                <div><dt>Owner</dt><dd>{x.organizations?.name}{x.organizations?.county ? `, ${x.organizations.county}` : ""}</dd></div>
+                <div><dt>Driver</dt><dd>{x.driver_name ?? "Not assigned"}{x.driver_phone ? <> · <a href={`tel:+${x.driver_phone}`}>{x.driver_phone}</a></> : null}</dd></div>
+                <div><dt>Now</dt><dd>{r ? <Link href={`/admin/fleet?t=${r.id}`} scroll={false}>{r.code}: {r.origin_name} → {r.destination_name}</Link> : x.status === "maintenance" ? "Off the road" : "Parked, no trip"}</dd></div>
+                <div><dt>Load</dt><dd>{r ? `${kg(r.load_kg)} (${Math.round(load)}%)` : "Empty"}</dd></div>
+                <div><dt>Speed</dt><dd>{x.status === "on_trip" && fresh(x.last_ping_at) && x.last_speed_kmh != null ? `${Math.round(Number(x.last_speed_kmh))} km/h` : "—"}</dd></div>
+                <div><dt>Last GPS</dt><dd>{x.last_ping_at ? <>{when(x.last_ping_at)}{x.last_lat != null && <span className="mono"> · {Number(x.last_lat).toFixed(4)}, {Number(x.last_lng).toFixed(4)}</span>}</> : "Never"}{x.status === "on_trip" && !fresh(x.last_ping_at) ? <span className="pill bad" style={{ marginLeft: ".4rem" }}>quiet</span> : null}</dd></div>
+              </dl>
+            </article>
+          );
+        })}
+        {!vs.length && <div className="card empty">No vehicles on the platform yet.</div>}
       </div>
     </>
   );
