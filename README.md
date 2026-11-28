@@ -9,10 +9,10 @@ Design doc: https://claude.ai/artifact/A7JsTdJvyiL9qtEHWRYBLc
 ```
 src/                 Next.js app (App Router, server actions, @supabase/ssr)
 supabase/
-  migrations/        1 schema · 2 business functions · 3 RLS · 4 Vault + cron + realtime · 5 hardening
+  migrations/        1 schema · 2 functions · 3 RLS · 4 Vault/cron · 5 hardening · 6 admin · 7-8 fleet & trips · 9 wallet · 10-12 reports & map
   functions/         payouts-dispatch · mpesa-result · scale-ingest · sms-dispatch · invite-member
   seed.sql           material catalogue
-  tests/flow_test.sql  end-to-end check of every flow and role scope
+  tests/             flow_test.sql (13 checks) and logistics_test.sql (5 checks)
 bridge/              example scale-bridge signer (port to ESP32 / tablet)
 ```
 
@@ -29,16 +29,20 @@ No tokens live in env vars or in this repo. The cron and Daraja-callback tokens 
 
 ## Portals
 
-| Role | Path | What they do |
+| Role | Home | What they do |
 |---|---|---|
-| super_admin | /admin | Create orgs, switch M-Pesa payouts on per org, manage the material catalogue |
-| org_admin | /org | Dashboard, prices, sales & marketplace, EPR credits, team, sites, scales, plus yard and finance screens |
-| yard_operator | /yard | Weigh-in (live scale or manual), receipts, collectors, batches, dispatch |
-| finance | /finance | Approve payouts above the auto-limit, retry failed ones, mark invoices paid |
-| collector | /me | Receipts, M-Pesa refs, kg recovered (phone OTP login) |
-| buyer | /buyer | Marketplace bids, orders, confirm delivery |
+| super_admin | /admin | Platform overview, organizations, users & roles, collectors, live fleet, payouts, marketplace, EPR registry, materials, system health |
+| org_admin | /org | Dashboard, weigh-in, batches, fleet & trip tracking, prices, sales, EPR credits, wallet, performance report, team & sites |
+| yard_operator | /yard | Weigh-in (live scale or manual), receipts, collectors, batches, trips |
+| finance | /finance | Wallet (float, M-Pesa/bank/card methods, history), payout approvals, invoices |
+| driver | /drive | Current trip, one-tap status updates, GPS sharing from the phone |
+| collector | /me | Earnings wallet, receipts, M-Pesa refs, reports (phone OTP login) |
+| buyer | /buyer | Live inbound trucks, marketplace bids, orders, confirm delivery |
 | producer | /producer | EPR certificates with evidence, available verified supply |
+| regulator | /reports | Every waste report, network map (anonymous collector points) |
 | auditor | /audit | Trace a batch to every receipt, append-only audit log |
+
+Everyone can file a waste report at /reports/new (step-by-step, tap to answer). The public landing page is at / with SEO metadata, an Open Graph image, robots.txt and sitemap.xml.
 
 ## Rules the database enforces
 
