@@ -47,7 +47,7 @@ export async function GET(req: Request) {
       ["Receipts", new Set(ls.map((l) => l.collections.receipt_no)).size],
       ["Collectors earning", byCol.size],
       ["Share of pay to women (%)", totC ? Math.round((100 * women) / totC) : 0],
-      ["Trips delivered", ((trips ?? []) as T[]).filter((t) => t.status === "delivered").length],
+      ["Trips delivered", ((trips ?? []) as unknown as T[]).filter((t) => t.status === "delivered").length],
       ["Generated", d(new Date().toISOString())],
     ], widths: [30, 44] },
     { name: "By material", rows: [["Material", "Kilograms", "Paid (KES)", "Average KES/kg", "Share of weight (%)", "Lines"],
