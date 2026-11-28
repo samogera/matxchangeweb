@@ -333,33 +333,26 @@ const TOPICS: { k: string; t: string; d: string; role: string; hint: string }[] 
   { k: "press", t: "Media or speaking", d: "Interviews, events", role: "Media", hint: "What's the story or event, and your deadline?" },
   { k: "other", t: "Something else", d: "Ask us anything", role: "Other", hint: "How can we help?" },
 ];
-const TOPIC_ICON: Record<string, React.ReactNode> = {
-  sell: <path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7zM9 7V5a3 3 0 0 1 6 0v2" />,
-  yard: <path d="M3 21V9l9-5 9 5v12M7 21v-6h10v6M7 11h2M15 11h2" />,
-  buy: <path d="M7 7a5 5 0 0 1 9.3-1.5L18 4v5h-5l1.8-1.8A3 3 0 0 0 9 8M17 17a5 5 0 0 1-9.3 1.5L6 20v-5h5l-1.8 1.8A3 3 0 0 0 15 16" />,
-  epr: <path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7zM9.5 12l1.8 1.8L15 10" />,
-  carbon: <path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />,
-  partner: <path d="M8 12l3 3 5-6M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" />,
-  press: <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" />,
-  other: <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" />,
-};
 
 function Contact() {
   const [step, setStep] = useState(1);
-  const [topic, setTopic] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const [other, setOther] = useState("");
   const [f, setF] = useState({ name: "", email: "", phone: "", company: "", message: "" });
   const [bad, setBad] = useState<Record<string, boolean>>({});
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const tp = TOPICS.find((x) => x.k === topic);
+  const chosen = TOPICS.filter((x) => picked.includes(x.k));
+  const tp = chosen[0];
+  const toggle = (k: string) => { setPicked((xs) => (xs.includes(k) ? xs.filter((x) => x !== k) : [...xs, k])); setErr(""); };
+  const topicLabel = chosen.map((x) => (x.k === "other" ? `Other: ${other.trim()}` : x.t)).join("; ");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setF({ ...f, [k]: e.target.value }); setBad({ ...bad, [k]: false }); setErr("");
   };
   function next() {
-    if (!tp) { setErr("Choose what you'd like to talk about."); return; }
-    if (tp.k === "other" && !other.trim()) { setErr("Tell us briefly what it's about."); return; }
+    if (!chosen.length) { setErr("Choose at least one thing you'd like to talk about."); return; }
+    if (picked.includes("other") && !other.trim()) { setErr("Tell us briefly what it's about."); return; }
     setErr(""); setStep(2);
   }
   async function send(e: React.FormEvent) {
@@ -372,8 +365,8 @@ function Contact() {
     if (Object.keys(b).length) { setBad(b); return; }
     setBusy(true);
     const { error } = await supabaseBrowser().rpc("send_contact_message", {
-      p_topic: tp.k === "other" ? `Other: ${other.trim()}`.slice(0, 80) : tp.t, p_role: tp.role,
-      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: f.message,
+      p_topic: topicLabel.slice(0, 80), p_role: [...new Set(chosen.map((x) => x.role))].join(", ").slice(0, 80),
+      p_name: f.name, p_email: f.email, p_phone: f.phone || null, p_company: f.company || null, p_message: chosen.length > 1 ? `Topics: ${topicLabel}\n\n${f.message}` : f.message,
     });
     setBusy(false);
     if (error) setErr(error.message.includes("several messages") ? error.message : "Couldn't send your message. Check your connection and try again.");
@@ -398,27 +391,28 @@ function Contact() {
             <>
               <div className="mx-steps-head">
                 <span className="mx-stepnum">STEP {step} OF 2</span>
-                <span className="mx-steptitle">{step === 1 ? "What would you like to talk about?" : tp?.t}</span>
+                <span className="mx-steptitle">{step === 1 ? "What would you like to talk about?" : "Your contact details"}</span>
+                {step === 1 && <span className="mx-stephint">Choose all that apply.</span>}
+                {step === 2 && <span className="mx-chosen">{chosen.map((x) => <span key={x.k}>{x.k === "other" ? other || "Something else" : x.t}</span>)}</span>}
                 <div className="mx-stepbar" aria-hidden="true"><span style={{ width: step === 1 ? "50%" : "100%" }} /></div>
               </div>
               {step === 1 ? (
                 <div className="mx-step-pane" key="s1">
-                  <div className="mx-topics" role="radiogroup" aria-label="Topic">
+                  <div className="mx-topics" role="group" aria-label="Topics, choose all that apply">
                     {TOPICS.map((x) => (
-                      <button key={x.k} type="button" role="radio" aria-checked={topic === x.k} className="mx-topic" onClick={() => { setTopic(x.k); setErr(""); }}>
-                        <span className="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{TOPIC_ICON[x.k]}</svg></span>
+                      <button key={x.k} type="button" role="checkbox" aria-checked={picked.includes(x.k)} className="mx-topic" onClick={() => toggle(x.k)}>
                         <span className="tx"><b>{x.t}</b><small>{x.d}</small></span>
                         <span className="ck" aria-hidden="true" />
                       </button>
                     ))}
                   </div>
-                  {topic === "other" && (
+                  {picked.includes("other") && (
                     <div className="mx-fields one"><label><span>WHAT&apos;S IT ABOUT? <i>*</i></span><input value={other} onChange={(e) => { setOther(e.target.value); setErr(""); }} placeholder="A few words" maxLength={60} autoFocus /></label></div>
                   )}
                   {err && <p className="mx-formerr" role="alert">{err}</p>}
                   <div className="mx-sendrow">
                     <p className="mx-formnote">We reply within one working day.</p>
-                    <button type="button" className="mx-next" onClick={next}>Continue <Arrow /></button>
+                    <button type="button" className="mx-next" onClick={next}>Continue{picked.length > 1 ? ` with ${picked.length}` : ""} <Arrow /></button>
                   </div>
                 </div>
               ) : (
