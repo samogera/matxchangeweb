@@ -1,7 +1,8 @@
 import Shell from "@/components/Shell";
-import { requirePortal } from "@/lib/session";
+import { requirePortal, HOME } from "@/lib/session";
 
 export default async function AuditLayout({ children }: { children: React.ReactNode }) {
   const me = await requirePortal("/audit");
-  return <Shell me={me} links={[["/", "Home"], ["/audit", "Audit log"]]}>{children}</Shell>;
+  const home = HOME[me.role];
+  return <Shell me={me} links={[["/audit", "Audit log", "audit"], ...(home !== "/audit" ? [["#", "Back"], [home, "Home", "home"]] as [string, string, string?][] : [])]}>{children}</Shell>;
 }

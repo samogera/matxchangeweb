@@ -3,7 +3,7 @@ import { supabaseServer } from "./supabase/server";
 
 export type Role =
   | "super_admin" | "org_admin" | "yard_operator" | "finance"
-  | "collector" | "buyer" | "producer" | "auditor";
+  | "collector" | "buyer" | "producer" | "auditor" | "driver" | "regulator";
 
 export interface Me {
   id: string;
@@ -24,6 +24,8 @@ export const HOME: Record<Role, string> = {
   buyer: "/buyer",
   producer: "/producer",
   auditor: "/audit",
+  driver: "/drive",
+  regulator: "/reports",
 };
 
 /** Which roles may open which portal. RLS is the real guard; this keeps the UI tidy. */
@@ -36,6 +38,8 @@ export const PORTAL_ROLES: Record<string, Role[]> = {
   "/buyer": ["buyer"],
   "/producer": ["producer"],
   "/audit": ["auditor", "org_admin", "super_admin"],
+  "/fleet": ["org_admin", "yard_operator"],
+  "/drive": ["driver"],
 };
 
 export async function getMe(): Promise<Me | null> {
@@ -57,5 +61,12 @@ export async function requirePortal(portal: keyof typeof PORTAL_ROLES): Promise<
   const me = await getMe();
   if (!me) redirect("/login");
   if (!PORTAL_ROLES[portal].includes(me.role)) redirect(HOME[me.role]);
+  return me;
+}
+
+/** Any signed-in user (pages every role can open, e.g. reports). */
+export async function requireMe(): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect("/login");
   return me;
 }

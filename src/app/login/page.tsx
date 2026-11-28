@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { normalisePhone } from "@/lib/format";
-import { BrandMark } from "@/components/BrandMark";
 
 export default function Login() {
   // created lazily so the page can be prerendered at build time without Supabase env vars
@@ -32,10 +31,8 @@ export default function Login() {
   return (
     <div className="auth">
       <section className="auth-story">
-        <div className="row" style={{ gap: ".6rem" }}>
-          <BrandMark />
-          <span className="brand-name" style={{ color: "#fff" }}>MatXchange</span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="logo" src="/logo.png" alt="MatXchange" width={103} height={56} />
         <div>
           <h1>Every kilo, traced from the collector to the recycler.</h1>
           <ul className="trail">
@@ -51,6 +48,7 @@ export default function Login() {
       <section className="auth-form">
         <div className="box">
           <h2>Sign in</h2>
+          <p className="muted" style={{ margin: 0 }}>Welcome back to MatXchange.</p>
           <div className="tabs" role="group" aria-label="Sign-in method">
             <button type="button" aria-pressed={mode === "phone"} onClick={() => { setMode("phone"); setMsg(null); }}>Phone</button>
             <button type="button" aria-pressed={mode === "email"} onClick={() => { setMode("email"); setMsg(null); }}>Email</button>

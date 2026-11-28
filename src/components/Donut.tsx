@@ -1,0 +1,41 @@
+// Donut chart with a centre total; segments are drawn clockwise from 12 o'clock.
+export type Slice = { label: string; value: number; color: string };
+
+export default function Donut({ slices, total, caption, format = (n: number) => String(n) }: {
+  slices: Slice[]; total?: string; caption: string; format?: (n: number) => string;
+}) {
+  const sum = slices.reduce((a, s) => a + s.value, 0);
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  return (
+    <div className="donut">
+      <svg viewBox="0 0 140 140" role="img" aria-label={caption}>
+        <circle cx="70" cy="70" r={R} fill="none" stroke="var(--line)" strokeWidth="16" />
+        {sum > 0 && slices.map((s) => {
+          const len = (C * s.value) / sum;
+          const el = (
+            <circle key={s.label} cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="16"
+              strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)">
+              <title>{`${s.label}: ${format(s.value)}`}</title>
+            </circle>
+          );
+          acc += len;
+          return el;
+        })}
+        <text x="70" y="68" textAnchor="middle" className="donut-total">{total ?? format(sum)}</text>
+        <text x="70" y="86" textAnchor="middle" className="donut-cap">{caption}</text>
+      </svg>
+      <div className="legend">
+        {slices.map((s) => (
+          <div key={s.label}>
+            <i style={{ background: s.color }} />{s.label}
+            <b>{format(s.value)}{sum ? <span className="muted"> · {Math.round((100 * s.value) / sum)}%</span> : null}</b>
+          </div>
+        ))}
+        {!slices.length && <div className="muted">No data yet.</div>}
+      </div>
+    </div>
+  );
+}
+
+export const PALETTE = ["#9a5418", "#323033", "#c77a35", "#77727a", "#5a2c05", "#d3cdc8", "#e8a25a", "#a9a3a6"];

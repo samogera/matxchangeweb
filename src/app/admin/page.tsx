@@ -1,98 +1,145 @@
-import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
-import { day, kes, kg } from "@/lib/format";
-import ActionForm from "@/components/ActionForm";
-import type { ActionState } from "@/lib/actions";
+import { kes, kg, when } from "@/lib/format";
+import PageHeader from "@/components/PageHeader";
+import Kpi, { Delta } from "@/components/Kpi";
+import BarChart from "@/components/BarChart";
 
-async function createOrg(_: ActionState, f: FormData): Promise<ActionState> {
-  "use server";
-  const db = await supabaseServer();
-  const { data, error } = await db.from("organizations")
-    .insert({ name: f.get("name"), kind: f.get("kind"), county: f.get("county") || null, plan: f.get("plan") })
-    .select("id").single();
-  if (error) return { error: error.message };
-  if (f.get("admin_email")) {
-    const { data: r, error: e2 } = await db.functions.invoke("invite-member", {
-      body: { email: f.get("admin_email"), full_name: f.get("admin_name") || null, role: f.get("kind") === "recycler" ? "buyer" : f.get("kind") === "producer" || f.get("kind") === "pro" ? "producer" : "org_admin", org_id: data.id },
-    });
-    if (e2 || r?.error) return { error: `Org created, invite failed: ${r?.error ?? e2?.message}` };
-  }
-  revalidatePath("/admin");
-  return { ok: "Organization created" };
-}
+export const metadata = { title: "Platform overview" };
 
-async function togglePayouts(_: ActionState, f: FormData): Promise<ActionState> {
-  "use server";
-  const db = await supabaseServer();
-  const { error } = await db.from("organizations").update({ payouts_enabled: f.get("on") === "1" }).eq("id", String(f.get("id")));
-  if (error) return { error: error.message };
-  revalidatePath("/admin");
-  return { ok: "Updated" };
-}
+type Stats = {
+  orgs: number; orgs_by_kind: Record<string, number>; yards_live: number; users: number; collectors: number;
+  collectors_new_30d: number; active_collectors_30d: number; kg_30d: number; kg_prev_30d: number; receipts_30d: number;
+  paid_cents_30d: number; payouts: Record<string, { n: number; cents: number }>; sales_cents_30d: number;
+  unpaid_invoices_cents: number; listed_batches: number; listed_kg: number; open_bids: number;
+  credits_available_kg: number; credits_sold_kg: number; certificates: number; women_share_30d: number | null;
+  sms_queued: number; sms_failed: number;
+};
+type OrgRow = { id: string; name: string; kind: string; county: string | null; kg_30d: number; paid_cents_30d: number; collectors: number; last_intake: string | null };
 
-export default async function Admin() {
+const PAYOUT_COLORS: Record<string, string> = {
+  paid: "var(--good)", queued: "var(--copper)", processing: "var(--glow)", pending_approval: "var(--warn)",
+  failed: "var(--bad)", cancelled: "var(--line-strong)",
+};
+const KIND_LABEL: Record<string, string> = {
+  yard: "Yards", aggregator: "Aggregators", recycler: "Recyclers", producer: "Producers", pro: "PROs", county: "Counties",
+};
+
+export default async function AdminOverview() {
   await requirePortal("/admin");
   const db = await supabaseServer();
-  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  const [{ data: orgs }, { data: intake }] = await Promise.all([
-    db.from("organizations").select("id, name, kind, plan, county, payouts_enabled, created_at").order("created_at", { ascending: false }),
-    db.from("v_daily_intake").select("org_id, kg, cents").gte("day", since),
+  const [{ data: s }, { data: series }, { data: orgs }, { data: feed }] = await Promise.all([
+    db.rpc("admin_platform_stats"),
+    db.rpc("admin_daily_series", { p_days: 30 }),
+    db.rpc("admin_org_table"),
+    db.from("audit_log").select("id, table_name, action, at, new_row").order("at", { ascending: false }).limit(12),
   ]);
-  const byOrg = new Map<string, { kg: number; cents: number }>();
-  for (const r of intake ?? []) {
-    const cur = byOrg.get(r.org_id) ?? { kg: 0, cents: 0 };
-    byOrg.set(r.org_id, { kg: cur.kg + Number(r.kg), cents: cur.cents + Number(r.cents) });
-  }
-  const platformKg = [...byOrg.values()].reduce((s, v) => s + v.kg, 0);
+  const st = (s ?? {}) as Stats;
+  const days = ((series ?? []) as { day: string; kg: number; cents: number }[]).map((d) => ({ x: d.day, y: Number(d.kg) }));
+  const top = ((orgs ?? []) as OrgRow[]).filter((o) => ["yard", "aggregator"].includes(o.kind)).slice(0, 6);
+  const payouts = st.payouts ?? {};
+  const payoutTotal = Object.values(payouts).reduce((a, p) => a + p.n, 0);
 
   return (
     <>
-      <h1>Platform</h1>
+      <PageHeader title="Platform overview" description="Everything moving through MatXchange in the last 30 days.">
+        <Link className="btn secondary" href="/admin/system">System health</Link>
+        <Link className="btn" href="/admin/orgs#new">Add organization</Link>
+      </PageHeader>
+
       <div className="grid">
-        <div className="card stat"><div className="label">Organizations</div><div className="value">{orgs?.length ?? 0}</div></div>
-        <div className="card stat"><div className="label">Intake, last 30 days</div><div className="value">{kg(platformKg)}</div></div>
+        <Kpi lead label="Material recovered" value={kg(st.kg_30d)} hint={<Delta now={Number(st.kg_30d)} before={Number(st.kg_prev_30d)} />} />
+        <Kpi label="Paid to collectors" value={kes(st.paid_cents_30d)} hint={`${st.receipts_30d ?? 0} receipts`} />
+        <Kpi label="Active collectors" value={st.active_collectors_30d ?? 0} hint={`${st.collectors ?? 0} registered, ${st.collectors_new_30d ?? 0} new`} />
+        <Kpi label="Yards trading" value={`${st.yards_live ?? 0} / ${(st.orgs_by_kind?.yard ?? 0) + (st.orgs_by_kind?.aggregator ?? 0)}`} hint={`${st.orgs ?? 0} organizations on the platform`} />
       </div>
 
-      <h2>New organization</h2>
-      <div className="card">
-        <ActionForm action={createOrg} submit="Create">
-          <label>Name<input name="name" required /></label>
-          <label>Type
-            <select name="kind">
-              <option value="yard">Yard</option><option value="aggregator">Aggregator</option><option value="recycler">Recycler (buyer)</option>
-              <option value="producer">Producer</option><option value="pro">PRO</option><option value="county">County</option>
-            </select>
-          </label>
-          <label>Plan<select name="plan"><option>pilot</option><option>starter</option><option>growth</option><option>enterprise</option></select></label>
-          <label>County<input name="county" /></label>
-          <label>First user email<input name="admin_email" type="email" /></label>
-          <label>First user name<input name="admin_name" /></label>
-        </ActionForm>
+      <div className="split">
+        <section className="card">
+          <div className="card-head"><h2>Daily intake</h2><span className="spacer" /><span className="muted">kg, Nairobi time</span></div>
+          <BarChart data={days} format={(n) => kg(n)} label="Kilograms collected per day over the last 30 days" />
+        </section>
+        <section className="card">
+          <div className="card-head"><h2>Payouts</h2><span className="spacer" /><Link href="/admin/payouts">Open</Link></div>
+          {payoutTotal ? (
+            <>
+              <div className="meter" aria-hidden="true">
+                {Object.entries(payouts).map(([k, v]) => (
+                  <span key={k} style={{ width: `${(100 * v.n) / payoutTotal}%`, background: PAYOUT_COLORS[k] }} />
+                ))}
+              </div>
+              <div className="legend">
+                {Object.entries(payouts).map(([k, v]) => (
+                  <div key={k}><i style={{ background: PAYOUT_COLORS[k] }} />{k.replace("_", " ")}<b>{v.n} · {kes(v.cents)}</b></div>
+                ))}
+              </div>
+            </>
+          ) : <p className="muted">No payouts yet. They appear here after the first weigh-in.</p>}
+        </section>
       </div>
 
-      <h2>Organizations</h2>
-      <div className="card scroll">
-        <table>
-          <thead><tr><th>Name</th><th>Type</th><th>Plan</th><th className="num">30-day kg</th><th className="num">30-day paid</th><th>Since</th><th>M-Pesa payouts</th></tr></thead>
-          <tbody>
-            {(orgs ?? []).map((o) => (
-              <tr key={o.id}>
-                <td>{o.name}<div className="muted">{o.county}</div></td><td>{o.kind}</td><td>{o.plan}</td>
-                <td className="num">{kg(byOrg.get(o.id)?.kg ?? 0)}</td><td className="num">{kes(byOrg.get(o.id)?.cents ?? 0)}</td>
-                <td>{day(o.created_at)}</td>
-                <td>
-                  {["yard", "aggregator"].includes(o.kind) && (
-                    <ActionForm action={togglePayouts} submit={o.payouts_enabled ? "Switch off" : "Switch on"} variant={o.payouts_enabled ? "danger" : undefined}>
-                      <input type="hidden" name="id" value={o.id} /><input type="hidden" name="on" value={o.payouts_enabled ? "0" : "1"} />
-                    </ActionForm>
-                  )}
-                </td>
-              </tr>
+      <div className="grid">
+        <Kpi label="Sales invoiced, 30 days" value={kes(st.sales_cents_30d)} hint={`${kes(st.unpaid_invoices_cents)} unpaid`} />
+        <Kpi label="On the marketplace" value={kg(st.listed_kg)} hint={`${st.listed_batches ?? 0} batches, ${st.open_bids ?? 0} open bids`} />
+        <Kpi label="EPR credits available" value={kg(st.credits_available_kg)} hint={`${kg(st.credits_sold_kg)} sold, ${st.certificates ?? 0} certificates`} />
+        <Kpi label="Earnings to women" value={st.women_share_30d != null ? `${st.women_share_30d}%` : "—"} hint="share of collector pay, 30 days" />
+      </div>
+
+      <div className="split">
+        <section className="card">
+          <div className="card-head"><h2>Top yards</h2><span className="spacer" /><Link href="/admin/orgs">All organizations</Link></div>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>Yard</th><th className="num">kg, 30 days</th><th className="num">Paid</th><th className="num">Collectors</th><th>Last intake</th></tr></thead>
+              <tbody>
+                {top.map((o) => (
+                  <tr key={o.id}>
+                    <td><Link className="row-link" href={`/admin/orgs/${o.id}`}>{o.name}</Link><div className="cell-sub">{o.county ?? "—"}</div></td>
+                    <td className="num">{kg(o.kg_30d)}</td>
+                    <td className="num">{kes(o.paid_cents_30d)}</td>
+                    <td className="num">{o.collectors}</td>
+                    <td>{when(o.last_intake)}</td>
+                  </tr>
+                ))}
+                {!top.length && <tr><td colSpan={5} className="empty">No yards yet. Add your first organization to start.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section className="card">
+          <div className="card-head"><h2>Network</h2></div>
+          <dl className="facts">
+            {Object.entries(KIND_LABEL).map(([k, label]) => (
+              <><dt key={`t${k}`}>{label}</dt><dd key={`d${k}`}>{st.orgs_by_kind?.[k] ?? 0}</dd></>
             ))}
-          </tbody>
-        </table>
+            <dt>People with logins</dt><dd>{st.users ?? 0}</dd>
+            <dt>SMS waiting</dt><dd>{st.sms_queued ?? 0}{st.sms_failed ? <span className="pill bad" style={{ marginLeft: ".5rem" }}>{st.sms_failed} failed</span> : null}</dd>
+          </dl>
+          <h2>Latest activity</h2>
+          <ul className="feed">
+            {(feed ?? []).map((e: { id: number; table_name: string; action: string; at: string; new_row: Record<string, unknown> | null }) => (
+              <li key={e.id}>
+                <span>{describe(e.table_name, e.action, e.new_row)}</span>
+                <time>{when(e.at)}</time>
+              </li>
+            ))}
+            {!feed?.length && <li><span className="muted">Nothing yet.</span><time /></li>}
+          </ul>
+        </section>
       </div>
     </>
   );
+}
+
+function describe(table: string, action: string, row: Record<string, unknown> | null) {
+  const r = row ?? {};
+  const verb = action === "INSERT" ? "New" : action === "DELETE" ? "Removed" : "Updated";
+  const name: Record<string, string> = {
+    collections: `receipt ${r.receipt_no ?? ""}`, payouts: `payout (${r.status ?? ""})`, batches: `batch ${r.code ?? ""}`,
+    sales_orders: `order ${r.order_no ?? ""}`, invoices: `invoice ${r.invoice_no ?? ""}`, collectors: `collector ${r.full_name ?? ""}`,
+    epr_credits: "EPR credit", epr_certificates: `certificate ${r.cert_no ?? ""}`, profiles: `user ${r.full_name ?? ""}`,
+    price_list_items: "price", stock_movements: "stock movement", collection_lines: "receipt line",
+  };
+  return `${verb} ${name[table] ?? table}`;
 }
