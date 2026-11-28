@@ -1,0 +1,61 @@
+import { redirect } from "next/navigation";
+import { supabaseServer } from "./supabase/server";
+
+export type Role =
+  | "super_admin" | "org_admin" | "yard_operator" | "finance"
+  | "collector" | "buyer" | "producer" | "auditor";
+
+export interface Me {
+  id: string;
+  role: Role;
+  org_id: string | null;
+  site_id: string | null;
+  full_name: string | null;
+  org_name: string | null;
+}
+
+/** Home portal for each role. */
+export const HOME: Record<Role, string> = {
+  super_admin: "/admin",
+  org_admin: "/org",
+  yard_operator: "/yard",
+  finance: "/finance",
+  collector: "/me",
+  buyer: "/buyer",
+  producer: "/producer",
+  auditor: "/audit",
+};
+
+/** Which roles may open which portal. RLS is the real guard; this keeps the UI tidy. */
+export const PORTAL_ROLES: Record<string, Role[]> = {
+  "/admin": ["super_admin"],
+  "/org": ["org_admin", "super_admin"],
+  "/yard": ["yard_operator", "org_admin"],
+  "/finance": ["finance", "org_admin"],
+  "/me": ["collector"],
+  "/buyer": ["buyer"],
+  "/producer": ["producer"],
+  "/audit": ["auditor", "org_admin", "super_admin"],
+};
+
+export async function getMe(): Promise<Me | null> {
+  const db = await supabaseServer();
+  const { data: auth } = await db.auth.getUser();
+  if (!auth.user) return null;
+  const { data } = await db
+    .from("profiles")
+    .select("id, role, org_id, site_id, full_name, organizations(name)")
+    .eq("id", auth.user.id)
+    .single();
+  if (!data) return null;
+  const org = data.organizations as unknown as { name: string } | null;
+  return { ...data, org_name: org?.name ?? null } as Me;
+}
+
+/** Use at the top of every portal layout. */
+export async function requirePortal(portal: keyof typeof PORTAL_ROLES): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect("/login");
+  if (!PORTAL_ROLES[portal].includes(me.role)) redirect(HOME[me.role]);
+  return me;
+}
