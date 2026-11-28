@@ -330,3 +330,11 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
   .mx-banner-tags { gap: 6px 16px; padding: 14px; }
   .mx-banner-tags li { font-size: 12px; }
 }
+
+/* Undo app-dashboard element styles inside the public site so every section runs full width */
+.mx main { max-width: none; margin: 0; padding: 0; }
+.mx p { max-width: none; }
+.mx h1, .mx h2, .mx h3 { font-family: inherit; }
+.mx label { display: grid; color: inherit; font-weight: inherit; }
+.mx input, .mx textarea, .mx select { box-shadow: none; }
+.mx button:not(.mx-theme):not(.mx-solcard):not(.mx-topic):not(.mx-next):not(.mx-back):not(.mx-send) { font: inherit; }
