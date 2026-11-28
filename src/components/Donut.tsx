@@ -5,25 +5,25 @@ export default function Donut({ slices, total, caption, format = (n: number) => 
   slices: Slice[]; total?: string; caption: string; format?: (n: number) => string;
 }) {
   const sum = slices.reduce((a, s) => a + s.value, 0);
-  const R = 52, C = 2 * Math.PI * R;
+  const R = 54, C = 2 * Math.PI * R, gap = slices.filter((s) => s.value > 0).length > 1 ? 3 : 0;
   let acc = 0;
   return (
     <div className="donut">
       <svg viewBox="0 0 140 140" role="img" aria-label={caption}>
-        <circle cx="70" cy="70" r={R} fill="none" stroke="var(--line)" strokeWidth="16" />
+        <circle cx="70" cy="70" r={R} fill="none" stroke="#f2ece5" strokeWidth="13" />
         {sum > 0 && slices.map((s) => {
           const len = (C * s.value) / sum;
           const el = (
-            <circle key={s.label} cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="16"
-              strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)">
-              <title>{`${s.label}: ${format(s.value)}`}</title>
+            <circle key={s.label} className="donut-seg" cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="13" strokeLinecap="round"
+              strokeDasharray={`${Math.max(0.01, len - gap - 6)} ${C}`} strokeDashoffset={-(acc + 3)} transform="rotate(-90 70 70)">
+              <title>{`${s.label}: ${format(s.value)} (${Math.round((100 * s.value) / sum)}%)`}</title>
             </circle>
           );
           acc += len;
           return el;
         })}
-        <text x="70" y="68" textAnchor="middle" className="donut-total">{total ?? format(sum)}</text>
-        <text x="70" y="86" textAnchor="middle" className="donut-cap">{caption}</text>
+        <text x="70" y="69" textAnchor="middle" className="donut-total">{total ?? format(sum)}</text>
+        <text x="70" y="85" textAnchor="middle" className="donut-cap">{caption}</text>
       </svg>
       <div className="legend">
         {slices.map((s) => (

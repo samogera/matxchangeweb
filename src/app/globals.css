@@ -1186,3 +1186,22 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .err-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
 .err-foot { margin: 0; font-size: .8rem; color: var(--muted); text-align: center; }
 .err-foot a { color: inherit; }
+
+/* Donuts, ranked bars and trend lines */
+.donut { display: grid; grid-template-columns: minmax(130px, 170px) minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+.donut svg { width: 100%; height: auto; overflow: visible; }
+.donut-seg { transition: stroke-width .2s, opacity .2s; cursor: default; }
+.donut svg:hover .donut-seg { opacity: .55; } .donut svg .donut-seg:hover { opacity: 1; stroke-width: 16; }
+.donut-total { font-size: 15px; font-weight: 800; letter-spacing: -.03em; font-family: inherit; fill: var(--ink); }
+.donut-cap { font-size: 8.5px; fill: var(--muted); }
+.donut .legend { display: grid; gap: .5rem; font-family: inherit; font-size: .82rem; }
+.donut .legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: .55rem; }
+.donut .legend i { width: 10px; height: 10px; border-radius: 3px; }
+.donut .legend b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .8rem; }
+@media (max-width: 520px) { .donut { grid-template-columns: 1fr; justify-items: center; } .donut svg { max-width: 170px; } .donut .legend { width: 100%; } }
+.bars .b .rail { height: 7px; background: #f2ece5; }
+.bars .b .rail span { background: linear-gradient(90deg, #c98a4f, #6b3609); }
+.bars .b:first-child .rail span { background: linear-gradient(90deg, #f0a556, #9a5418); }
+.bars .b .row1 b { font-variant-numeric: tabular-nums; }
+.flow-v { font-size: 12px; font-weight: 800; fill: #6b3609; }
+.flow-x span.on { background: #6b3609; }

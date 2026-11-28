@@ -8,7 +8,7 @@ import Status from "@/components/Status";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 import type { ActionState } from "@/lib/actions";
-import { docState, per100, type Fuel } from "@/lib/fleet";
+import { docState, per100, type Fuel, type Trip } from "@/lib/fleet";
 
 export const metadata = { title: "Fleet" };
 

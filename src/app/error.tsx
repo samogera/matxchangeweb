@@ -4,7 +4,7 @@ import Link from "next/link";
 import ErrorScreen from "@/components/errors/ErrorScreen";
 
 // Shown when a page fails to load. Nothing the person entered was lost unless they were mid-way through a form.
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => { console.error(error); }, [error]);
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
   return (

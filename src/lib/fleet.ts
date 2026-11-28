@@ -17,5 +17,5 @@ export function per100(logs: Fuel[]): number | null {
   const dist = Number(xs[xs.length - 1].odometer_km) - Number(xs[0].odometer_km);
   return dist > 0 ? (100 * xs.slice(1).reduce((a, l) => a + Number(l.litres), 0)) / dist : null;
 }
-type Trip = { id: string; vehicle_id: string; code: string; status: string; load_kg: number; destination_name: string };
+export type Trip = { id: string; vehicle_id: string; code: string; status: string; load_kg: number; destination_name: string };
 
