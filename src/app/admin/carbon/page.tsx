@@ -5,7 +5,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { kg, when } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 import ActionForm from "@/components/ActionForm";
-import CustodyChain from "@/components/carbon/CustodyChain";
+import PremiumCard from "@/components/wallet/PremiumCard";
+import Kpi from "@/components/Kpi";
 import { rpc, type ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Carbon credits" };
@@ -85,42 +86,15 @@ export default async function Carbon({ searchParams }: { searchParams: Promise<{
         <a className="btn" href="#period">Prepare a monitoring period</a>
       </PageHeader>
 
-      <section className="reg">
-        <div className="reg-main">
-          <div className="reg-id">
-            <span className="reg-k">Project</span>
-            <h2>{ps[0]?.name ?? "No project yet"}</h2>
-            <p className="muted">{ps[0]?.kncr_project_id ? `KNCR project ${ps[0].kncr_project_id}` : "Not yet registered on KNCR"} · {ps[0]?.county ?? "Kenya"} · {ps[0] ? ({ voluntary: "Voluntary market", compliance: "Compliance market", article6: "Article 6" } as Record<string, string>)[ps[0].market] ?? ps[0].market : "—"}</p>
-          </div>
-          <dl className="reg-facts">
-            <div><dt>Methodology</dt><dd>{ps[0]?.methodology ?? "Recycling of waste materials"}<span>Per-material emission factors, aligned with CDM AMS-III.AJ</span></dd></div>
-            <div><dt>Host country</dt><dd>Kenya<span>Climate Change Act, Carbon Markets Regulations 2024</span></dd></div>
-            <div><dt>Registry</dt><dd>Kenya National Carbon Registry<span>Run by NEMA with the Climate Change Directorate</span></dd></div>
-            <div><dt>Evidence</dt><dd>Weighed receipts, M-Pesa payouts, GPS trips<span>Each period sealed with a SHA-256 fingerprint</span></dd></div>
-          </dl>
+      <div className="split">
+        <PremiumCard amount={t(sum(everything, "tco2e"))} label="AVOIDED, ALL TIME" title="MatXchange carbon" subtitle={`${kg(sum(everything, "kg"))} recycled`} on={issued > 0} />
+        <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 0 }}>
+          <Kpi lead label="This period" value={t(sum(e, "tco2e"))} hint={`${from} to ${to}`} />
+          <Kpi label="Material in period" value={kg(sum(e, "kg"))} />
+          <Kpi label="Issued or retired" value={t(issued)} hint={`${is.length} monitoring periods`} />
+          <Kpi label="Projects" value={ps.length} hint={`${ps.filter((p) => p.status === "registered").length} registered on KNCR`} />
         </div>
-        <div className="reg-total">
-          <span className="reg-k">Emissions avoided, all time</span>
-          <b>{Number(sum(everything, "tco2e")).toLocaleString("en-KE", { maximumFractionDigits: 2 })}<small>tCO₂e</small></b>
-          <span className="muted">from {kg(sum(everything, "kg"))} recycled. Gross estimate before third-party verification.</span>
-          <div className="reg-split">
-            <div><span>This period</span><b>{t(sum(e, "tco2e"))}</b></div>
-            <div><span>Issued or retired</span><b>{t(issued)}</b></div>
-            <div><span>Periods frozen</span><b>{is.length}</b></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="card-head"><h2>Chain of custody, {from} to {to}</h2><span className="spacer" /><span className="muted">every kilo traced from hand to registry</span></div>
-        <CustodyChain steps={[
-          { k: "collect", title: "Collected", value: `${people}`, detail: `collectors paid ${kes(paidOut)}` },
-          { k: "aggregate", title: "Weighed at yards", value: kg(sum(e, "kg")), detail: `${cs.length} receipts across ${yards} yard${yards === 1 ? "" : "s"}` },
-          { k: "move", title: "Transported", value: kg(deliveredKg), detail: "delivered with GPS trip records" },
-          { k: "recycle", title: "Recycled", value: `${e.length}`, detail: "material streams processed" },
-          { k: "certify", title: "Ready for registry", value: t(sum(e, "tco2e")), detail: "avoided, awaiting verification" },
-        ]} />
-      </section>
+      </div>
 
       <div className="split even">
         <section className="card">

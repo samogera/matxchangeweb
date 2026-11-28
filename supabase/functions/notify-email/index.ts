@@ -41,10 +41,10 @@ Deno.serve(async (req) => {
     try {
       if (!m.forwarded_at) {
         const topics = (m.topic ?? "General enquiry").split("; ").filter(Boolean);
-        const chips = topics.map((t) => `<span style="display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;background:#EEF4EC;border:1px solid #CFE3D2;color:#2F5A33;font:600 12.5px/1.2 Helvetica,Arial,sans-serif">${esc(t)}</span>`).join("");
-        const row = (k: string, v: string | null, href?: string) => v ? `<tr><td style="padding:10px 0;border-bottom:1px solid #F0ECE5;color:#8A8477;font:600 12px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;width:110px;vertical-align:top">${k}</td><td style="padding:10px 0;border-bottom:1px solid #F0ECE5;color:#1C1A17;font:500 15px/1.5 Helvetica,Arial,sans-serif">${href ? `<a href="${esc(href)}" style="color:#1C1A17">${esc(v)}</a>` : esc(v)}</td></tr>` : "";
+        const chips = `<span style="color:#8A8477">Interested in:</span> ${topics.map((t) => esc(t)).join(", ")}`;
+        const row = (k: string, v: string | null, href?: string) => v ? `<tr><td style="padding:10px 0;border-bottom:1px solid #F0ECE5;color:#8A8477;font:400 14px/1.5 Helvetica,Arial,sans-serif;width:100px;vertical-align:top">${k}</td><td style="padding:10px 0;border-bottom:1px solid #F0ECE5;color:#1C1A17;font:500 15px/1.5 Helvetica,Arial,sans-serif">${href ? `<a href="${esc(href)}" style="color:#1C1A17">${esc(v)}</a>` : esc(v)}</td></tr>` : "";
         const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${row("Name", m.name)}${row("Role", m.role)}${row("Company", m.company)}${row("Email", m.email, m.email ? `mailto:${m.email}` : undefined)}${row("Phone", m.phone, m.phone ? `tel:${m.phone}` : undefined)}</table>`;
-        const msg = m.message && m.message !== m.topic ? `<div style="margin-top:18px;padding:16px 18px;border-radius:14px;background:#F7F4EE;border:1px solid #EAE4D8;color:#1C1A17;font:400 15px/1.65 Helvetica,Arial,sans-serif">${esc(m.message).replace(/\n/g, "<br>")}</div>` : "";
+        const msg = m.message && m.message !== m.topic ? `<div style="margin-top:18px;padding:2px 0 2px 14px;border-left:3px solid #E2DDD4;color:#1C1A17;font:400 15px/1.65 Helvetica,Arial,sans-serif">${esc(m.message).replace(/\n/g, "<br>")}</div>` : "";
         const reply = m.email ? `mailto:${m.email}?subject=${encodeURIComponent("Re: your message to MatXchange")}` : m.phone ? `tel:${m.phone}` : `${siteUrl()}/admin/messages`;
         await sendEmail(inbox, `New enquiry: ${topics[0]}${topics.length > 1 ? ` +${topics.length - 1}` : ""} · ${m.name}`, {
           preheader: `${m.name}${m.company ? `, ${m.company}` : ""} · ${topics.join(", ")}`,

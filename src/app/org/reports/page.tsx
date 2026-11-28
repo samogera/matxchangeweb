@@ -55,6 +55,7 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
         <nav className="seg no-print" style={{ margin: 0 }} aria-label="Period">
           {RANGES.map(([k, l]) => <Link key={k} href={`/org/reports?r=${k}`} aria-current={k === range[0] ? "page" : undefined}>{l}</Link>)}
         </nav>
+        <a className="btn secondary no-print" href={`/org/reports/export?r=${range[2]}`} download>Download Excel</a>
         <span className="no-print"><PrintButton /></span>
       </PageHeader>
 

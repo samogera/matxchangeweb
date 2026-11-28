@@ -21,8 +21,8 @@ type Stats = {
 type OrgRow = { id: string; name: string; kind: string; county: string | null; kg_30d: number; paid_cents_30d: number; collectors: number; last_intake: string | null };
 
 const PAYOUT_COLORS: Record<string, string> = {
-  paid: "var(--ink)", queued: "#8a8580", processing: "#a9a39e", pending_approval: "#cdc8c3",
-  failed: "var(--bad)", cancelled: "#e6e3e0",
+  paid: "#5F8A5A", queued: "#c98a4f", processing: "#f0a556", pending_approval: "#e9c79f",
+  failed: "#b3261e", cancelled: "#e6e3e0",
 };
 const KIND_LABEL: Record<string, string> = {
   yard: "Yards", aggregator: "Aggregators", recycler: "Recyclers", producer: "Producers", pro: "PROs", county: "Counties",
