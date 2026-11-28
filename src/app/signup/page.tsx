@@ -75,7 +75,8 @@ export default function Signup() {
         </div>
       ) : (
         <div className="stack">
-          <OAuthButtons next={`/welcome?as=${who}`} onError={setMsg} />
+          <OAuthButtons next={`/welcome?as=${who}`} onError={setMsg} label="Sign up with Google" />
+          <div className="or"><span>or</span></div>
           <div className="tabs three" role="group" aria-label="Sign-up method">
             <button type="button" aria-pressed={mode === "link"} onClick={() => { setMode("link"); setMsg(null); }}>Email link</button>
             <button type="button" aria-pressed={mode === "password"} onClick={() => { setMode("password"); setMsg(null); }}>Password</button>

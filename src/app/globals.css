@@ -821,3 +821,24 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .kncr ol { padding-left: 1.2rem; line-height: 1.6; } .kncr li { margin: .35rem 0; }
 .rolechips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .rolechips span { font-size: var(--step--2); padding: .15rem .5rem; border-radius: 99px; background: var(--sunken); border: 1px solid var(--line); white-space: nowrap; }
+
+/* auth, minimal (Cal-style) */
+.authx { background: #f5f4f2; }
+.authx-main { max-width: 440px; }
+.authx-main h1 { font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 800; letter-spacing: -.035em; margin-bottom: 1.6rem; }
+.authx-sub { margin-top: -1rem; }
+.authx-card { border-radius: 16px; border: 1px solid #e7e4e0; box-shadow: 0 1px 2px rgba(35,33,37,.04); padding: 1.75rem; }
+.authx-card .stack { gap: 1.05rem; }
+.authx-field > .authx-labelrow { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; color: #3a383d; }
+.authx-labelrow a { font-weight: 500; color: var(--graphite-2); text-decoration: none; }
+.authx-labelrow a:hover { color: var(--ink); text-decoration: underline; }
+.authx-input input { border-radius: 10px; border: 1px solid #dcd8d4; background: #fff; padding: .72rem .85rem; }
+.authx-input input:focus { border-color: #232125; box-shadow: 0 0 0 3px rgba(35,33,37,.1); }
+.authx-card button.big { border-radius: 10px; font-size: 1rem; padding: .85rem 1rem; background: #1c1a1d; border-color: #1c1a1d; }
+.authx-card button.big:hover { background: #3a383d; }
+.authx-card .or { margin: 1.4rem 0 1.1rem; }
+.authx-alt { display: grid; gap: .6rem; }
+.oauth-btn { border-radius: 10px; border-color: #dcd8d4; font-weight: 600; padding: .72rem 1rem; color: #232125; }
+.oauth-btn svg { color: #232125; }
+.authx-foot { font-size: .95rem; }
+.authx-foot a { font-weight: 700; color: var(--ink); }

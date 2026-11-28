@@ -46,6 +46,44 @@ const PARTNERS = [
   { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26 },
 ];
 
+// Line illustrations for mission, problem and vision (drawn for MatXchange, ink + one accent each).
+const ART = [
+  <svg key="m" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M30 138h180" />
+    <rect x="62" y="112" width="116" height="26" rx="5" />
+    <rect x="96" y="119" width="48" height="12" rx="3" fill="#F0A940" fillOpacity=".25" />
+    <path d="M104 126h4M113 126h4M122 126h4" />
+    <path d="M78 112c-2-24 6-44 24-52 6-3 10-1 14 2 6-6 16-6 22 2 14 8 22 26 22 48" />
+    <path d="M114 62c2-6 8-10 14-8" /><path d="M96 84l10 6M134 80l-6 12M112 98l14-2" />
+    <path d="M150 54l4-12 10-2" /><path d="M60 50l-8-6M58 64h-10" />
+    <circle cx="188" cy="58" r="22" fill="#5F8A5A" stroke="none" />
+    <path d="M178 58l7 7 13-14" stroke="#FBF9F5" strokeWidth="2.4" />
+  </svg>,
+  <svg key="p" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M24 138h192" />
+    <path d="M44 138c4-18 20-30 40-30s34 10 44 30" />
+    <rect x="58" y="96" width="14" height="34" rx="4" transform="rotate(-24 65 113)" />
+    <path d="M58 92l2-6" transform="rotate(-24 65 113)" />
+    <rect x="96" y="104" width="12" height="30" rx="4" transform="rotate(62 102 119)" />
+    <path d="M140 132c-4-10 2-18 10-18 6 0 8 6 14 6s8-8 16-6c8 4 6 14 0 18" />
+    <path d="M120 70h24v26h-24z" transform="rotate(-10 132 83)" /><path d="M124 78h14M124 85h10" transform="rotate(-10 132 83)" />
+    <path d="M150 86c12 2 22-4 28-14" strokeDasharray="3 6" />
+    <circle cx="188" cy="58" r="22" fill="#F0A940" stroke="none" />
+    <path d="M182 52a6 6 0 1 1 8 6c-2 1-2 3-2 5M188 69v.5" stroke="#1C1A17" strokeWidth="2.4" />
+  </svg>,
+  <svg key="v" viewBox="0 0 240 160" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M24 138h192" />
+    <path d="M150 138a38 38 0 0 1 76 0" fill="#8FC79A" fillOpacity=".55" stroke="none" />
+    <path d="M60 104a36 36 0 0 1 62-24" /><path d="M122 80l2-12M122 80l-12-1" />
+    <path d="M124 116a36 36 0 0 1-62 20" /><path d="M62 136l-2 11M62 136l12 0" />
+    <path d="M92 138V100" />
+    <path d="M92 112c-14 0-22-8-22-20 14 0 22 8 22 20z" fill="#5F8A5A" />
+    <path d="M92 104c0-16 10-26 26-26 0 16-10 26-26 26z" fill="#5F8A5A" />
+    <path d="M150 112l14-8 14 8v26h-28z" /><path d="M160 138v-14h8v14" />
+    <path d="M196 46v10M196 66v10M186 61h-10M216 61h-10" stroke="#F0A940" />
+  </svg>,
+];
+
 const SOCIAL = [
   { label: "Instagram", href: "https://www.instagram.com/matxchange/", icon: <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="3.7" /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg> },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/matxchangeltd", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.6H4.4V19.5h2.54V8.6zM5.67 4.4a1.47 1.47 0 1 0 0 2.94 1.47 1.47 0 0 0 0-2.94zM19.6 19.5h-2.53v-5.3c0-1.35-.49-2.27-1.7-2.27-.93 0-1.48.62-1.72 1.22-.09.22-.11.52-.11.82v5.53H11V8.6h2.44v1.5c.35-.55 1.2-1.75 3.03-1.75 2.2 0 3.13 1.44 3.13 3.96v7.19z" /></svg> },
@@ -249,18 +287,19 @@ export default function Landing() {
         </section>
 
         <section id="about" className="mx-about">
-          <div ref={aboutRef} className={`mx-wrap mx-about-grid reveal ${aboutOn ? "on" : ""}`}>
-            <div className="lead">
+          <div ref={aboutRef} className={`mx-wrap reveal ${aboutOn ? "on" : ""}`}>
+            <div className="mx-about-head">
               <h2>Built for Kenya&apos;s circular economy</h2>
               <p>We&apos;re formalizing, digitizing, and verifying Kenya&apos;s waste sector, turning informal, invisible work into recognized, rewarded, and provable impact.</p>
               <a href="#contact" className="mx-textlink">Talk to our team <Arrow /></a>
             </div>
-            <div className="cards">
+            <div className="mx-values">
               {ABOUT.map(([t, d, tone], i) => (
-                <div key={t} className={`mx-aboutcard ${tone}`}>
-                  <span className="n">0{i + 1}</span>
-                  <div><h3><span className="dot" />{t}</h3><p>{d}</p></div>
-                </div>
+                <article key={t} className={`mx-value ${tone}`}>
+                  <div className="mx-value-art">{ART[i]}</div>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </article>
               ))}
             </div>
           </div>

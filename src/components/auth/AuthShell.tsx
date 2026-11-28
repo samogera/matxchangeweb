@@ -12,7 +12,7 @@ export default function AuthShell({ title, subtitle, children, footer }: {
           <img src="/logo.png" alt="" width={44} height={24} />
           <span>Mat<b>X</b>change</span>
         </Link>
-        <Link href="/" className="authx-back">Back to home</Link>
+        <Link href="/" className="authx-back">← Back to home</Link>
       </header>
       <main className="authx-main">
         <h1>{title}</h1>
