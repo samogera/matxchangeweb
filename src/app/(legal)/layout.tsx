@@ -8,10 +8,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <Link href="/" className="authx-brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={44} height={24} />
-          <span>Mat<b>X</b>change</span>
-        </Link>
+                  </Link>
         <nav aria-label="Legal">
-          <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>
+          <Link href="/help/roles">Help</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>
         </nav>
       </header>
       <main className="legal-main">{children}</main>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { normalisePhone } from "@/lib/format";
-import { ROLE_CHOICES } from "@/lib/roles";
+import { ROLE_CHOICES, ROLE_ICON } from "@/lib/roles";
 import AuthShell from "@/components/auth/AuthShell";
 import Field from "@/components/auth/Field";
 import OAuthButtons from "@/components/auth/OAuthButtons";
@@ -67,7 +67,7 @@ export default function Signup() {
           <div className="rolegrid" role="radiogroup" aria-label="What best describes you?">
             {ROLE_CHOICES.map((r) => (
               <button key={r.key} type="button" role="radio" aria-checked={who === r.key} className="rolecard" onClick={() => setWho(r.key)}>
-                <b>{r.label}</b><span>{r.blurb}</span>
+                <span className="rc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ROLE_ICON[r.key]} /></svg></span><b>{r.label}</b><span>{r.blurb}</span><span className="rc-ck" aria-hidden="true" />
               </button>
             ))}
           </div>

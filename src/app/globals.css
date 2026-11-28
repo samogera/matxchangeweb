@@ -842,3 +842,68 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .oauth-btn svg { color: #232125; }
 .authx-foot { font-size: .95rem; }
 .authx-foot a { font-weight: 700; color: var(--ink); }
+
+/* auth v3: refined card, eye toggle, role cards, help */
+.authx-brand img { height: 30px; }
+.authx-main { padding-top: 1.5rem; }
+.authx-card { border-radius: 22px; border: 1px solid #ebe7e2; padding: 2rem; box-shadow: 0 1px 2px rgba(35,33,37,.04), 0 24px 48px -32px rgba(35,33,37,.22); }
+.authx-input input { height: 50px; border-radius: 12px; font-size: 1rem; background: #fcfbfa; }
+.authx-input input:hover { border-color: #c9c4bf; }
+.authx-input input:focus { background: #fff; }
+.authx-input.pw input { padding-right: 3rem; }
+.authx-eye { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; display: grid; place-items: center; color: #8a8586; }
+.authx-eye:hover { background: #f1efec; color: #232125; border: 0; }
+.authx-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.authx-eye:focus-visible { outline: 2px solid #232125; outline-offset: 1px; }
+.authx-card button.big { height: 50px; border-radius: 12px; font-weight: 700; }
+.oauth-btn { height: 48px; border-radius: 12px; }
+.authx-legalnote { margin-top: 1.25rem; }
+.rolegrid { gap: .65rem; }
+.rolecard { position: relative; grid-template-columns: 1fr; gap: .25rem; padding: .95rem .95rem .9rem; border-radius: 16px; border: 1.5px solid #ebe7e2; background: #fcfbfa; transition: border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+.rolecard:hover { transform: translateY(-1px); border-color: #cfc9c3; background: #fff; }
+.rolecard[aria-checked="true"] { border-color: #232125; background: #fff; box-shadow: 0 10px 22px -16px rgba(35,33,37,.45); }
+.rolecard[aria-checked="true"] b::after { content: none; }
+.rc-ic { width: 34px; height: 34px; border-radius: 10px; background: #f1ede8; color: #5a2c05; display: grid; place-items: center; margin-bottom: .35rem; }
+.rc-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rc-ic.lg { width: 46px; height: 46px; border-radius: 14px; } .rc-ic.lg svg { width: 22px; height: 22px; }
+.rolecard[aria-checked="true"] .rc-ic { background: #232125; color: #f0a556; }
+.rc-ck { position: absolute; top: .8rem; right: .8rem; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #d8d3ce; transition: all .2s; }
+.rolecard[aria-checked="true"] .rc-ck { border-color: #232125; background: #232125 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat; }
+/* help button */
+.help-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 900; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 0; background: #1c1a1d; color: #fff;
+  font-size: 1.35rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 12px 28px -10px rgba(0,0,0,.45); transition: transform .2s, background .2s; }
+.help-fab:hover { transform: translateY(-2px); background: #3a383d; }
+.help-fab.on { background: #f0a556; color: #1c1a1d; }
+.help-hint { position: fixed; right: 1.25rem; bottom: 5.1rem; z-index: 900; display: flex; align-items: center; gap: .6rem; max-width: 260px; background: #fff; color: var(--ink);
+  border-radius: 14px 14px 4px 14px; padding: .7rem .8rem .7rem 1rem; font-size: var(--step--1); font-weight: 600; box-shadow: 0 14px 34px -14px rgba(0,0,0,.35); animation: rise .4s ease both; }
+.help-hint-x { padding: 0; width: 24px; height: 24px; border-radius: 50%; background: #f1efec; color: var(--ink); border: 0; font-size: 1rem; line-height: 1; flex: none; }
+.help-hint-x:hover { background: #e7e3df; color: var(--ink); }
+.help-panel { position: fixed; right: 1.25rem; bottom: 5.1rem; z-index: 901; width: min(390px, calc(100vw - 2rem)); max-height: min(620px, calc(100dvh - 7rem)); display: flex; flex-direction: column;
+  background: #fff; border-radius: 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.45); overflow: hidden; animation: rise .3s ease both; }
+.help-panel > header { padding: 1.1rem 1.2rem .9rem; border-bottom: 1px solid var(--line); display: grid; gap: .2rem; }
+.help-panel > header span { color: var(--muted); font-size: var(--step--1); }
+.help-panel > ul { list-style: none; margin: 0; padding: .4rem; overflow: auto; }
+.help-panel > ul > li > button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0,1fr) 16px; gap: .75rem; align-items: center; width: 100%; padding: .65rem .7rem; border-radius: 12px; }
+.help-panel > ul > li > button:hover, .help-panel > ul > li.on > button { background: #f7f5f2; }
+.help-panel > ul > li > button:focus-visible { outline: 2px solid #232125; }
+.help-panel .rc-ic { margin: 0; }
+.help-t { display: grid; gap: .1rem; min-width: 0; } .help-t b { font-size: .95rem; } .help-t small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.help-chev { font-size: 1.3rem; color: var(--muted); transition: transform .2s; }
+.help-panel li.on .help-chev { transform: rotate(90deg); }
+.help-body { padding: .2rem .8rem .8rem 3.55rem; font-size: .85rem; color: var(--graphite-2); }
+.help-body ul { margin: 0 0 .5rem; padding-left: 1rem; } .help-body li { margin: .2rem 0; } .help-body p { margin: .3rem 0 0; }
+.help-panel > footer { display: flex; justify-content: space-between; padding: .85rem 1.2rem; border-top: 1px solid var(--line); font-weight: 700; font-size: var(--step--1); }
+.help-panel > footer a { color: var(--ink); }
+/* help page */
+.help-doc { max-width: none; }
+.legal-main:has(.help-doc) { max-width: 1040px; }
+.help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; }
+.help-card { border: 1px solid var(--line); border-radius: 20px; padding: 1.4rem; scroll-margin-top: 1rem; display: grid; align-content: start; gap: .2rem; }
+.help-card h2 { margin: .6rem 0 .2rem; font-size: 1.15rem; }
+.help-who { color: var(--graphite-2); margin: 0 0 .4rem; font-size: .92rem; }
+.help-card ul { padding-left: 1.1rem; margin: .2rem 0 .6rem; font-size: .92rem; }
+.help-card dl { margin: 0 0 1rem; display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; font-size: .85rem; }
+.help-card dt { color: var(--muted); } .help-card dd { margin: 0; font-weight: 600; }
+.help-cta { justify-self: start; font-weight: 700; font-size: .9rem; color: var(--ink); text-decoration: none; padding: .55rem .95rem; border-radius: 99px; border: 1px solid var(--line-strong); }
+.help-cta:hover { background: var(--sunken); color: var(--ink); }
+@media (max-width: 560px) { .authx-card { padding: 1.35rem; border-radius: 18px; } .help-fab { right: 1rem; bottom: 1rem; } .help-panel, .help-hint { right: 1rem; } }

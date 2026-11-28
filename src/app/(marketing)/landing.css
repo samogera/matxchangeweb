@@ -394,3 +394,9 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-fields input:focus, .mx-fields textarea:focus, .mx-fields select:focus, .mx-phone select:focus { border: 0; border-bottom: 1px solid #8FC79A; box-shadow: none; outline: none; }
 .mx-fields input:focus-visible, .mx-fields textarea:focus-visible, .mx-phone select:focus-visible { outline: none; }
 .mx-fields label > span.mx-phone { font-size: 15px; font-weight: 400; letter-spacing: 0; color: #FBF9F5; }
+/* footer CTA buttons on phones: full-width, one line each */
+.mx-foot-ctas .mx-btn, .mx-foot-ghost { white-space: nowrap; }
+@media (max-width: 640px) {
+  .mx-foot-ctas { flex-direction: column; align-items: stretch; }
+  .mx-foot-ctas > * { width: 100%; justify-content: center; text-align: center; padding-top: 15px; padding-bottom: 15px; }
+}

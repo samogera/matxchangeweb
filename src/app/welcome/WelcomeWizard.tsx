@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import Field from "@/components/auth/Field";
-import { ROLE_CHOICES } from "@/lib/roles";
+import { ROLE_CHOICES, ROLE_ICON } from "@/lib/roles";
 
 export default function WelcomeWizard({ name: initial, preset }: { name: string; preset?: string }) {
   const valid = ROLE_CHOICES.some((r) => r.key === preset);
@@ -35,7 +35,7 @@ export default function WelcomeWizard({ name: initial, preset }: { name: string;
           <div className="rolegrid" role="radiogroup" aria-label="What best describes you?">
             {ROLE_CHOICES.map((r) => (
               <button key={r.key} type="button" role="radio" aria-checked={who === r.key} className="rolecard" onClick={() => setWho(r.key)}>
-                <b>{r.label}</b><span>{r.blurb}</span>
+                <span className="rc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ROLE_ICON[r.key]} /></svg></span><b>{r.label}</b><span>{r.blurb}</span><span className="rc-ck" aria-hidden="true" />
               </button>
             ))}
           </div>

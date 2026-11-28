@@ -7,3 +7,23 @@ export const ROLE_CHOICES: { key: string; label: string; blurb: string; needsOrg
   { key: "regulator", label: "County or NEMA", blurb: "I oversee waste in my area", needsOrg: true, orgLabel: "County or office", orgPlaceholder: "e.g. Nairobi City County, Environment", after: "We verify every regulator account before it can see reports and the network map." },
   { key: "driver", label: "Driver", blurb: "I drive a truck for a yard or recycler", needsOrg: true, orgLabel: "Who do you drive for?", after: "Your yard can also add you directly. Once linked, you'll get the driver app." },
 ];
+
+/** Small line icons for the role cards (24×24 paths). */
+export const ROLE_ICON: Record<string, string> = {
+  collector: "M8 7V5a4 4 0 0 1 8 0v2M5 7h14l-1.4 12.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z",
+  yard: "M3 21V9l9-5 9 5v12M7 21v-6h10v6M8 11h2M14 11h2",
+  recycler: "M7 7a5 5 0 0 1 9.3-1.5L18 4v5h-5l1.8-1.8A3 3 0 0 0 9 8M17 17a5 5 0 0 1-9.3 1.5L6 20v-5h5l-1.8 1.8A3 3 0 0 0 15 16",
+  producer: "M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7zM9.5 12l1.8 1.8L15 10",
+  regulator: "M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18M12 3l9 5H3z",
+  driver: "M2 7h11v8H2zM13 10h4.5l3.5 3.5V15h-8M6 18a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 6 18M17 18a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6",
+};
+
+/** Longer explanations for the help centre. */
+export const ROLE_GUIDE: Record<string, { who: string; get: string[]; need: string; approval: string }> = {
+  collector: { who: "Waste pickers and anyone who collects recyclables to sell.", get: ["Get paid on M-Pesa or by bank the moment a yard weighs your material", "Log pickups from your phone and build a verified earnings record", "See every receipt from every yard you sell to"], need: "A phone number. Email is optional.", approval: "Instant. You can start right away." },
+  yard: { who: "Scrap yards, aggregation centres and buy-back points that buy from collectors.", get: ["Weigh-ins with receipts, including offline", "Pay collectors on M-Pesa with two-person approval", "Stock, batches, sales to recyclers and live truck tracking"], need: "Your yard or company name, and who will run the account.", approval: "We check your yard, usually within one working day." },
+  recycler: { who: "Recyclers and manufacturers that buy sorted material.", get: ["Bid on verified batches with a full source trail", "Follow every inbound truck to your gate", "Invoices and delivery confirmation in one place"], need: "Your company name.", approval: "We check your company, usually within one working day." },
+  producer: { who: "Brands, importers and Producer Responsibility Organisations (PROs) with EPR obligations.", get: ["Buy EPR credits backed by weighed, delivered tonnage", "Certificates with evidence anyone can verify", "Impact and carbon data for reporting"], need: "Your company or PRO name.", approval: "We check your company, usually within one working day." },
+  regulator: { who: "County environment offices and NEMA officers.", get: ["Waste reports from the public, with locations and photos", "An anonymous map of the collection network", "Audit trails and impact figures for your area"], need: "Your county or office.", approval: "Every regulator account is verified before it can see reports." },
+  driver: { who: "Drivers who move material for a yard or recycler.", get: ["One-tap trip updates: loading, departed, arrived", "Share live GPS so the yard and buyer can follow the load", "Your trips in one list"], need: "Who you drive for. Your yard can also add you directly.", approval: "Your yard links you to its truck." },
+};

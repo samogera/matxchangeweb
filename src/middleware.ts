@@ -17,7 +17,7 @@ export async function middleware(req: NextRequest) {
   });
   const path = req.nextUrl.pathname;
   const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/signup") || path.startsWith("/forgot-password")
-    || path.startsWith("/privacy") || path.startsWith("/terms") || path.startsWith("/cookies")
+    || path.startsWith("/privacy") || path.startsWith("/help") || path.startsWith("/terms") || path.startsWith("/cookies")
     || path === "/robots.txt" || path === "/sitemap.xml" || path === "/llms.txt" || path.startsWith("/opengraph-image");
   try {
     const { data } = await db.auth.getUser();
