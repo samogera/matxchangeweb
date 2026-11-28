@@ -67,7 +67,7 @@ async function changeRole(_: ActionState, f: FormData): Promise<ActionState> {
   return rpc("set_member_role", { p_user: f.get("id"), p_role: f.get("role"), p_site: f.get("site_id") || null }, "Role updated", "/org/settings");
 }
 
-const ROLES = ["org_admin", "yard_operator", "finance", "auditor", "driver"];
+const ROLES = ["org_admin", "yard_operator", "fleet_manager", "finance", "auditor", "driver"];
 
 export default async function Settings() {
   const me = await requirePortal("/org");

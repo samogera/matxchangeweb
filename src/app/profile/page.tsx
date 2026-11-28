@@ -10,7 +10,7 @@ import AccountSecurity from "./AccountSecurity";
 export const metadata = { title: "My profile" };
 
 const ROLE_LABEL: Record<string, string> = { super_admin: "Platform admin", org_admin: "Organization admin", yard_operator: "Yard operator", finance: "Finance",
-  collector: "Collector", buyer: "Recycler", producer: "Producer", auditor: "Auditor", driver: "Driver", regulator: "Regulator" };
+  collector: "Collector", buyer: "Recycler", producer: "Producer", auditor: "Auditor", driver: "Driver", regulator: "Regulator", fleet_manager: "Fleet manager" };
 const CATS: [string, string, string][] = [
   ["payouts", "Payments", "Payouts sent, failed or waiting for approval"],
   ["trips", "Trucks and deliveries", "Trucks on the way, arrived and delivered"],

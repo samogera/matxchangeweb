@@ -18,8 +18,8 @@ export function render(p: EmailParts): { html: string; text: string } {
       <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#1C1A17">
         <a href="${esc(p.button.url)}" style="display:inline-block;padding:15px 30px;font:700 15px/1 'Plus Jakarta Sans',Helvetica,Arial,sans-serif;color:#FBF9F5;text-decoration:none;border-radius:999px">${esc(p.button.label)} &rarr;</a>
       </td></tr></table>
-    </td></tr>
-    <tr><td style="padding:14px 40px 0;font:400 12.5px/1.6 Helvetica,Arial,sans-serif;color:#8A8477">Button not working? Paste this link into your browser:<br><a href="${esc(p.button.url)}" style="color:#8A5A2E;word-break:break-all">${esc(p.button.url)}</a></td></tr>` : "";
+    </td></tr>${/^https?:/.test(p.button.url) ? `
+    <tr><td style="padding:14px 40px 0;font:400 12.5px/1.6 Helvetica,Arial,sans-serif;color:#8A8477">Button not working? Paste this link into your browser:<br><a href="${esc(p.button.url)}" style="color:#8A5A2E;word-break:break-all">${esc(p.button.url)}</a></td></tr>` : ""}` : "";
   const code = p.code ? `
     <tr><td style="padding:10px 40px 6px">
       <div style="display:inline-block;padding:14px 22px;border-radius:14px;background:#F7F4EE;border:1px solid #EAE4D8;font:800 28px/1 'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:8px;color:#1C1A17">${esc(p.code)}</div>

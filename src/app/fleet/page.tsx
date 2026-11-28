@@ -3,11 +3,10 @@ import { revalidatePath } from "next/cache";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kg, normalisePhone, when } from "@/lib/format";
-import PageHeader from "@/components/PageHeader";
-import Kpi from "@/components/Kpi";
 import Truck from "@/components/Truck";
 import Status from "@/components/Status";
 import ActionForm from "@/components/ActionForm";
+import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 import type { ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Fleet" };
@@ -15,6 +14,7 @@ export const metadata = { title: "Fleet" };
 type Vehicle = {
   id: string; reg_no: string; kind: string; make_model: string | null; capacity_kg: number; driver_name: string | null;
   driver_phone: string | null; driver_user_id: string | null; status: string; last_ping_at: string | null; active: boolean;
+  last_lat: number | null; last_lng: number | null; last_speed_kmh: number | null;
 };
 type Trip = { id: string; vehicle_id: string; code: string; status: string; load_kg: number; destination_name: string };
 
@@ -43,39 +43,243 @@ async function updateVehicle(_: ActionState, f: FormData): Promise<ActionState> 
   return { ok: "Saved" };
 }
 
-export default async function Fleet() {
-  const me = await requirePortal("/fleet");
+async function retireVehicle(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
   const db = await supabaseServer();
-  const [{ data: vehicles }, { data: live }, { data: drivers }] = await Promise.all([
+  const { error } = await db.from("vehicles").update({ active: false, status: "maintenance" }).eq("id", String(f.get("id")));
+  if (error) return { error: error.message };
+  revalidatePath("/fleet");
+  return { ok: "Vehicle removed from the fleet" };
+}
+
+const km = (a: [number, number], b: [number, number]) => {
+  const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+};
+const initials = (n: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+const STATUS_LABEL: Record<string, string> = { planned: "Planned", loading: "Loading", in_transit: "On route", arrived: "At the gate", delivered: "Delivered" };
+
+type LiveTrip = Trip & {
+  origin_name: string; origin_lat: number | null; origin_lng: number | null; destination_lat: number | null; destination_lng: number | null;
+  material_summary: string | null; departed_at: string | null; eta: string | null; planned_at: string;
+};
+
+export default async function Fleet({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
+  const me = await requirePortal("/fleet");
+  const { v: pick } = await searchParams;
+  const db = await supabaseServer();
+  const since = new Date(Date.now() - 7 * 864e5);
+  since.setHours(0, 0, 0, 0);
+  const [{ data: vehicles }, { data: live }, { data: drivers }, { data: sites }, { data: week }, { data: events }] = await Promise.all([
     db.from("vehicles").select("*").eq("org_id", me.org_id!).eq("active", true).order("reg_no"),
-    db.from("trips").select("id, vehicle_id, code, status, load_kg, destination_name").eq("org_id", me.org_id!)
-      .in("status", ["planned", "loading", "in_transit", "arrived"]),
-    db.from("profiles").select("id, full_name, phone").eq("org_id", me.org_id!).eq("role", "driver").order("full_name"),
+    db.from("trips").select("id, vehicle_id, code, status, load_kg, destination_name, origin_name, origin_lat, origin_lng, destination_lat, destination_lng, material_summary, departed_at, eta, planned_at")
+      .eq("org_id", me.org_id!).in("status", ["planned", "loading", "in_transit", "arrived"]).order("planned_at"),
+    db.from("profiles").select("id, full_name, phone, avatar_url").eq("org_id", me.org_id!).eq("role", "driver").order("full_name"),
+    db.from("sites").select("name, lat, lng").eq("org_id", me.org_id!),
+    db.from("trips").select("planned_at, status, load_kg").eq("org_id", me.org_id!).gte("planned_at", since.toISOString()),
+    db.from("trip_events").select("id, kind, label, at").eq("org_id", me.org_id!).order("at", { ascending: false }).limit(4),
   ]);
   const vs = (vehicles ?? []) as Vehicle[];
-  const tripBy = new Map<string, Trip>(((live ?? []) as Trip[]).map((t) => [t.vehicle_id, t] as const));
-  const onRoad = vs.filter((v) => v.status === "on_trip").length;
+  const trips = (live ?? []) as LiveTrip[];
+  // One live trip per truck; if a truck has a running trip and a planned one, the running one wins.
+  const rank = (s: string) => ["in_transit", "arrived", "loading", "planned"].indexOf(s);
+  const tripBy = new Map<string, LiveTrip>();
+  for (const t of [...trips].sort((a, b) => rank(a.status) - rank(b.status))) if (!tripBy.has(t.vehicle_id)) tripBy.set(t.vehicle_id, t);
+  const onRoad = vs.filter((v) => v.status === "on_trip");
   const capacity = vs.reduce((a, v) => a + Number(v.capacity_kg), 0);
-  const loaded = [...tripBy.values()].reduce((a, t) => a + Number(t.load_kg), 0);
-  const isAdmin = me.role === "org_admin";
-  const driverOptions = (drivers ?? []).map((d: { id: string; full_name: string | null; phone: string | null }) => (
-    <option key={d.id} value={d.id}>{d.full_name ?? d.phone ?? "Driver"}</option>
-  ));
+  const moving = [...tripBy.values()].filter((t) => t.status === "in_transit");
+  const loaded = moving.reduce((a, t) => a + Number(t.load_kg), 0);
+  const roadCap = moving.reduce((a, t) => a + Number(vs.find((v) => v.id === t.vehicle_id)?.capacity_kg ?? 0), 0);
+  const isAdmin = me.role === "org_admin" || me.role === "fleet_manager";
+  const stale = (t: string | null) => !t || Date.now() - new Date(t).getTime() > 15 * 60_000;
+  type Driver = { id: string; full_name: string | null; phone: string | null; avatar_url: string | null };
+  const driverOptions = (drivers ?? []).map((d: Driver) => <option key={d.id} value={d.id}>{d.full_name ?? d.phone ?? "Driver"}</option>);
+
+  // The truck in focus: the one picked, else the first on the road, else the first truck.
+  const sel = vs.find((v) => v.id === pick) ?? onRoad[0] ?? vs[0];
+  const st = sel ? tripBy.get(sel.id) : undefined;
+  const { data: pings } = st ? await db.from("vehicle_pings").select("lat, lng").eq("trip_id", st.id).order("at").limit(800) : { data: [] };
+  const route = ((pings ?? []) as { lat: number; lng: number }[]).map((p) => [Number(p.lat), Number(p.lng)] as [number, number]);
+  const o: [number, number] | null = st?.origin_lat != null ? [Number(st.origin_lat), Number(st.origin_lng)] : null;
+  const d: [number, number] | null = st?.destination_lat != null ? [Number(st.destination_lat), Number(st.destination_lng)] : null;
+  const here: [number, number] | null = route.length ? route[route.length - 1] : sel?.last_lat != null ? [Number(sel.last_lat), Number(sel.last_lng)] : o;
+  const left = here && d ? km(here, d) : null;
+  const total = o && d ? km(o, d) : null;
+  const progress = st?.status === "in_transit" && left != null && total ? Math.max(5, Math.min(95, 100 * (1 - left / total))) : st?.status === "arrived" ? 100 : 0;
+  const mins = st?.eta ? Math.max(0, Math.round((Date.parse(st.eta) - Date.now()) / 60000)) : left != null ? Math.round((left / 35) * 60) : null;
+
+  const mapVehicles: MapVehicle[] = vs.map((v) => ({ id: v.id, reg_no: v.reg_no, status: v.status, lat: v.last_lat, lng: v.last_lng, label: `${v.reg_no}${v.driver_name ? ` · ${v.driver_name}` : ""}` }));
+  const places: MapPlace[] = ((sites ?? []) as { name: string; lat: number | null; lng: number | null }[])
+    .filter((x) => x.lat != null && x.lng != null).map((x) => ({ lat: Number(x.lat), lng: Number(x.lng), label: x.name, kind: "yard" }));
+  if (d && st) places.push({ lat: d[0], lng: d[1], label: st.destination_name, kind: "destination" });
+  const planned: [number, number][] = here && d && st?.status === "in_transit" ? [here, d] : [];
+
+  // Alerts: trucks on a trip that stopped sending GPS, then the latest trip events.
+  const alerts = [
+    ...onRoad.filter((v) => stale(v.last_ping_at)).map((v) => ({ key: `gps-${v.id}`, title: "GPS gone quiet", text: `${v.reg_no} hasn't reported a location since ${when(v.last_ping_at)}.`, at: v.last_ping_at, bad: true })),
+    ...((events ?? []) as { id: number; kind: string; label: string; at: string }[]).map((e) => ({ key: `e-${e.id}`, title: e.kind === "issue" ? "Issue reported" : e.kind === "checkpoint" ? "Checkpoint" : STATUS_LABEL[e.kind] ?? "Trip update", text: e.label, at: e.at, bad: e.kind === "issue" })),
+  ].slice(0, 3);
+
+  // Trips per day, last 7 days
+  const days = Array.from({ length: 7 }, (_, i) => { const x = new Date(since); x.setDate(x.getDate() + i + 1); return x; });
+  const perDay = days.map((x) => ((week ?? []) as { planned_at: string }[]).filter((t) => new Date(t.planned_at).toDateString() === x.toDateString()).length);
+  const peak = Math.max(1, ...perDay);
+  const fill = roadCap ? Math.round((100 * loaded) / roadCap) : 0;
+
+  const driverOf = (v: Vehicle | undefined) => (v?.driver_user_id ? (drivers ?? []).find((x: Driver) => x.id === v.driver_user_id) as Driver | undefined : undefined);
+  const roster = [
+    ...(drivers ?? []).map((x: Driver) => ({ key: x.id, name: x.full_name ?? x.phone ?? "Driver", phone: x.phone, avatar: x.avatar_url, v: vs.find((v) => v.driver_user_id === x.id) })),
+    ...vs.filter((v) => !v.driver_user_id && v.driver_name && v.driver_name !== "Not assigned").map((v) => ({ key: v.id, name: v.driver_name!, phone: v.driver_phone, avatar: null as string | null, v })),
+  ];
+  const selDriver = driverOf(sel);
 
   return (
-    <>
-      <PageHeader title="Fleet" description="Your trucks, their drivers and how full they are right now.">
-        <Link className="btn secondary" href="/fleet/trips">Live tracking</Link>
-        <Link className="btn" href="/fleet/trips#new">Plan a trip</Link>
-      </PageHeader>
+    <div className="fx">
+      <header className="fx-head">
+        <div>
+          <h1>Fleet</h1>
+          <p className="muted">{vs.length} vehicles · {onRoad.length} on the road · {kg(capacity)} total capacity</p>
+        </div>
+        <nav className="fx-trucks" aria-label="Choose a truck">
+          {vs.map((v) => (
+            <Link key={v.id} href={`/fleet?v=${v.id}`} scroll={false} aria-current={v.id === sel?.id ? "true" : undefined}>
+              <i className={v.status} aria-hidden="true" />{v.reg_no}
+            </Link>
+          ))}
+        </nav>
+        <div className="fx-actions">
+          <Link className="btn secondary" href="/fleet/trips">All trips</Link>
+          <Link className="btn" href="/fleet/trips#new">Plan a trip</Link>
+        </div>
+      </header>
 
-      <div className="grid">
-        <Kpi lead label="Vehicles" value={vs.length} hint={`${kg(capacity)} total capacity`} />
-        <Kpi label="On the road" value={onRoad} hint={`${vs.length - onRoad} available or parked`} />
-        <Kpi label="Loaded now" value={kg(loaded)} hint={capacity ? `${Math.round((100 * loaded) / capacity)}% of fleet capacity` : "—"} />
-        <Kpi label="Drivers" value={drivers?.length ?? 0} hint="with the driver app" />
+      <section className="fx-card fx-map">
+        <LiveMap vehicles={mapVehicles} places={places} route={route} planned={planned} focusId={st ? sel?.id : undefined} height="100%" flush />
+        <div className="fx-float fx-eta">
+          <div className="fx-chips"><span className="on">Tracking</span><span>{sel?.reg_no ?? "No truck"}</span></div>
+          {st ? (
+            <>
+              <span className="fx-k">{st.status === "in_transit" ? "Distance to arrival" : STATUS_LABEL[st.status]}</span>
+              <b className="fx-big">{left != null && st.status === "in_transit" ? <>{left.toFixed(1)}<small>km</small>{mins != null && <> / {mins >= 60 ? <>{Math.floor(mins / 60)}<small>h</small>{mins % 60}<small>min</small></> : <>{mins}<small>min</small></>}</>}</> : st.code}</b>
+              <span className="fx-k">To {st.destination_name}</span>
+              <div className="fx-prog"><span style={{ width: `${progress}%` }} /></div>
+              <Link className="fx-link" href={`/fleet/trips/${st.id}`}>Open trip</Link>
+            </>
+          ) : (
+            <>
+              <span className="fx-k">Status</span>
+              <b className="fx-big fx-mid">{sel ? (sel.status === "maintenance" ? "In maintenance" : "At the yard") : "No trucks yet"}</b>
+              {sel && sel.status !== "maintenance" && <Link className="fx-link" href="/fleet/trips#new">Send it on a trip</Link>}
+            </>
+          )}
+        </div>
+        <div className="fx-float fx-alerts">
+          <span className="fx-k">Alerts and updates</span>
+          {alerts.map((a) => (
+            <div key={a.key} className={a.bad ? "fx-alert bad" : "fx-alert"}>
+              <div><b>{a.title}</b><time>{when(a.at)}</time></div>
+              <p>{a.text}</p>
+            </div>
+          ))}
+          {!alerts.length && <p className="muted" style={{ margin: ".3rem 0 0" }}>All quiet. Trip updates show up here.</p>}
+        </div>
+      </section>
+
+      <div className="fx-row fx-row-2">
+        <section className="fx-card">
+          <div className="fx-title"><h2>Trip details</h2>{st && <Link href={`/fleet/trips/${st.id}`}>Open</Link>}</div>
+          <div className="fx-person">
+            <span className="avatar">{selDriver?.avatar_url
+              ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={selDriver.avatar_url} alt="" width={34} height={34} />
+              : initials(selDriver?.full_name ?? sel?.driver_name ?? null)}</span>
+            <div><b>{selDriver?.full_name ?? sel?.driver_name ?? "No driver assigned"}</b><span className="cell-sub">{sel ? `${sel.reg_no} · ${sel.make_model ?? sel.kind}` : "—"}</span></div>
+            <span className="spacer" />
+            {(selDriver?.phone ?? sel?.driver_phone) && <a className="fx-round" href={`tel:+${selDriver?.phone ?? sel?.driver_phone}`} aria-label="Call the driver"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></a>}
+          </div>
+          {st ? (
+            <div className="fx-facts">
+              <div><span className="fx-k">Load</span><b className="fx-num">{kg(st.load_kg)}</b><span className="cell-sub">{st.material_summary ?? "Mixed material"}</span></div>
+              <div>
+                <span className="fx-k">Route</span>
+                <div className="fx-route"><span>{st.origin_name}</span><span>{st.destination_name}</span></div>
+                <div className="fx-prog thin"><span style={{ width: `${progress}%` }} /></div>
+                <span className="fx-k" style={{ marginTop: ".7rem" }}>{st.status === "in_transit" ? "Expected" : "Planned for"}</span>
+                <b className="fx-num">{st.status === "in_transit" ? (st.eta ? when(st.eta) : mins != null ? `in ${mins} min` : "—") : when(st.planned_at)}</b>
+              </div>
+              <div><span className="fx-k">Status</span><span className={`tk-badge ${st.status}`}>{STATUS_LABEL[st.status]}</span><span className="fx-k" style={{ marginTop: ".9rem" }}>Trip</span><b>{st.code}</b></div>
+            </div>
+          ) : <p className="muted">This truck has no trip right now.</p>}
+        </section>
+
+        <section className="fx-card">
+          <div className="fx-title"><h2>Current truck capacity</h2></div>
+          {sel ? (
+            <>
+              <Truck pct={st ? (100 * Number(st.load_kg)) / Number(sel.capacity_kg) : 0} kind={sel.kind} label={`${sel.reg_no} load`} />
+              <dl className="fx-dl">
+                <div><dt>{sel.reg_no}</dt><dd className={`fx-state ${sel.status}`}>{sel.status === "on_trip" ? "On route" : sel.status === "maintenance" ? "Maintenance" : "Available"}</dd></div>
+                <div><dt>Max load</dt><dd>{kg(sel.capacity_kg)}</dd></div>
+                <div><dt>Speed</dt><dd>{sel.status === "on_trip" && sel.last_speed_kmh != null && !stale(sel.last_ping_at) ? `${Math.round(Number(sel.last_speed_kmh))} km/h` : "—"}</dd></div>
+                <div><dt>Last GPS</dt><dd>{when(sel.last_ping_at)}</dd></div>
+              </dl>
+            </>
+          ) : <p className="muted">Add your first truck below.</p>}
+        </section>
       </div>
 
+      <div className="fx-row fx-row-3">
+        <section className="fx-card">
+          <div className="fx-title"><h2>Trips this week</h2><span className="muted">{perDay.reduce((a, b) => a + b, 0)} trips</span></div>
+          <svg className="fx-lolli" viewBox="0 0 280 130" role="img" aria-label={`Trips per day: ${perDay.join(", ")}`}>
+            {perDay.map((n, i) => {
+              const x = 20 + i * 40, y = 108 - (n / peak) * 86, top = n === peak && n > 0;
+              return (
+                <g key={i} className={top ? "top" : ""}>
+                  <line x1={x} x2={x} y1={108} y2={n ? y : 106} />
+                  {n > 0 && <circle cx={x} cy={y} r={top ? 5.5 : 3.5} />}
+                  {top && <text x={x} y={y - 11} textAnchor="middle" className="lbl">{n} trips</text>}
+                  <text x={x} y={126} textAnchor="middle">{days[i].toLocaleDateString("en-KE", { weekday: "short" }).slice(0, 2)}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </section>
+
+        <section className="fx-card fx-accent">
+          <div className="fx-title"><h2>Load on the road</h2></div>
+          <div className="fx-hero"><b>{fill}</b><span>%</span></div>
+          <svg className="fx-wave" viewBox="0 0 200 60" aria-hidden="true">
+            <path d={`M0 50 C 30 50, 40 ${50 - fill * 0.3}, 70 ${46 - fill * 0.35} S 120 20, 140 ${54 - fill * 0.45} S 180 30, 200 ${40 - fill * 0.2}`} />
+          </svg>
+          <p>{moving.length ? `${kg(loaded)} moving in ${moving.length} truck${moving.length === 1 ? "" : "s"} right now.` : "No trucks moving right now."}</p>
+        </section>
+
+        <section className="fx-card">
+          <div className="fx-title"><h2>Drivers</h2><span className="muted">{roster.length}</span></div>
+          <ul className="fx-drivers">
+            {roster.map((x) => {
+              const t = x.v ? tripBy.get(x.v.id) : undefined;
+              return (
+                <li key={x.key}>
+                  <span className="avatar sm">{x.avatar
+                    ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={x.avatar} alt="" width={28} height={28} />
+                    : initials(x.name)}</span>
+                  <div>
+                    <b>{x.name}</b>
+                    <span className="cell-sub">{x.v ? x.v.reg_no : "No truck"} · {t ? `${t.code}, ${STATUS_LABEL[t.status].toLowerCase()}` : x.v?.status === "maintenance" ? "maintenance" : "at the yard"}</span>
+                  </div>
+                  {x.v && <Link className="fx-round sm" href={`/fleet?v=${x.v.id}`} scroll={false} aria-label={`Track ${x.name}`}><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4" /></svg></Link>}
+                  {x.phone && <a className="fx-round sm" href={`tel:+${x.phone}`} aria-label={`Call ${x.name}`}><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></a>}
+                </li>
+              );
+            })}
+            {!roster.length && <li className="muted">No drivers yet. Invite them under Team & sites with the role Driver.</li>}
+          </ul>
+        </section>
+      </div>
+
+      <h2 className="fx-section">Your vehicles</h2>
       <div className="vgrid">
         {vs.map((v) => {
           const t = tripBy.get(v.id);
@@ -84,7 +288,7 @@ export default async function Fleet() {
             <section key={v.id} className="card" style={{ marginBottom: 0 }}>
               <div className="row">
                 <div>
-                  <div className="cell-main">{v.reg_no}</div>
+                  <div className="cell-main"><Link href={`/fleet?v=${v.id}`} scroll={false}>{v.reg_no}</Link></div>
                   <div className="cell-sub">{v.make_model ?? v.kind} · {kg(v.capacity_kg)}</div>
                 </div>
                 <span className="spacer" />
@@ -101,7 +305,7 @@ export default async function Fleet() {
                 Driver: {v.driver_name ?? "not set"}{v.driver_phone ? `, ${v.driver_phone}` : ""} · last GPS {when(v.last_ping_at)}
               </p>
               {isAdmin && (
-                <div style={{ marginTop: ".8rem" }}>
+                <div style={{ marginTop: ".8rem", display: "flex", flexWrap: "wrap", gap: ".5rem" }}>
                   <ActionForm action={updateVehicle} submit="Save" variant="secondary">
                     <input type="hidden" name="id" value={v.id} />
                     <select name="status" defaultValue={v.status} aria-label="Status">
@@ -110,6 +314,9 @@ export default async function Fleet() {
                     <select name="driver_user_id" defaultValue={v.driver_user_id ?? ""} aria-label="Driver app login">
                       <option value="">No driver login</option>{driverOptions}
                     </select>
+                  </ActionForm>
+                  <ActionForm action={retireVehicle} submit="Remove" variant="secondary" confirm={`Remove ${v.reg_no} from the fleet? Its trip history stays.`}>
+                    <input type="hidden" name="id" value={v.id} />
                   </ActionForm>
                 </div>
               )}
@@ -140,10 +347,10 @@ export default async function Fleet() {
             </label>
           </ActionForm>
           <p className="muted" style={{ marginBottom: 0 }}>
-            To give a driver the phone app, invite them under Team & sites with the role Driver, then pick them here.
+            To give a driver the phone app, ask your admin to invite them under Team & sites with the role Driver, then pick them here.
           </p>
         </section>
       )}
-    </>
+    </div>
   );
 }

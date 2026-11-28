@@ -9,9 +9,9 @@ import { rpc, type ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Users & roles" };
 
-const ROLES = ["super_admin", "org_admin", "yard_operator", "finance", "auditor", "driver", "collector", "buyer", "producer", "regulator"];
+const ROLES = ["super_admin", "org_admin", "yard_operator", "finance", "auditor", "driver", "collector", "buyer", "producer", "regulator", "fleet_manager"];
 const ROLE_LABEL: Record<string, string> = { super_admin: "Platform admin", org_admin: "Yard / org admin", yard_operator: "Yard operator", finance: "Finance",
-  auditor: "Auditor", driver: "Driver", collector: "Collector", buyer: "Recycler", producer: "Producer", regulator: "Regulator" };
+  auditor: "Auditor", driver: "Driver", collector: "Collector", buyer: "Recycler", producer: "Producer", regulator: "Regulator", fleet_manager: "Fleet manager" };
 const PROVIDER: Record<string, string> = { google: "Google", phone: "Phone", email: "Email", sso: "Company SSO" };
 type U = { id: string; email: string | null; phone: string | null; full_name: string | null; role: string; org_id: string | null; org_name: string | null;
   active: boolean; created_at: string; last_sign_in_at: string | null; requested_role: string | null; requested_org: string | null; requested_at: string | null; provider: string };

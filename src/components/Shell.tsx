@@ -7,7 +7,7 @@ import NotificationBell from "./NotificationBell";
 
 const ROLE_LABEL: Record<string, string> = {
   super_admin: "Platform admin", org_admin: "Admin", yard_operator: "Yard operator", finance: "Finance",
-  collector: "Collector", buyer: "Recycler", producer: "Producer", auditor: "Auditor", driver: "Driver", regulator: "Regulator",
+  collector: "Collector", buyer: "Recycler", producer: "Producer", auditor: "Auditor", driver: "Driver", regulator: "Regulator", fleet_manager: "Fleet manager",
 };
 
 const initials = (name: string | null) =>

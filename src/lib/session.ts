@@ -3,7 +3,7 @@ import { supabaseServer } from "./supabase/server";
 
 export type Role =
   | "super_admin" | "org_admin" | "yard_operator" | "finance"
-  | "collector" | "buyer" | "producer" | "auditor" | "driver" | "regulator";
+  | "collector" | "buyer" | "producer" | "auditor" | "driver" | "regulator" | "fleet_manager";
 
 export interface Me {
   id: string;
@@ -33,6 +33,7 @@ export const HOME: Record<Role, string> = {
   auditor: "/audit",
   driver: "/drive",
   regulator: "/reports",
+  fleet_manager: "/fleet",
 };
 
 /** Which roles may open which portal. RLS is the real guard; this keeps the UI tidy. */
@@ -45,7 +46,7 @@ export const PORTAL_ROLES: Record<string, Role[]> = {
   "/buyer": ["buyer"],
   "/producer": ["producer"],
   "/audit": ["auditor", "org_admin", "super_admin"],
-  "/fleet": ["org_admin", "yard_operator"],
+  "/fleet": ["org_admin", "yard_operator", "fleet_manager"],
   "/drive": ["driver"],
 };
 

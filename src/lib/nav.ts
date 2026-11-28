@@ -49,9 +49,10 @@ export function fullNav(role: Role): NavItem[] {
     case "collector": return [["/me", "My earnings", "earnings"], ["/reports", "My reports", "epr"]];
     case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ...REPORTS];
     case "producer": return [["/producer", "EPR credits", "epr"], ...REPORTS];
+    case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet & drivers", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ...REPORTS, ["/map", "Network map", "orgs"]];
     case "driver": return [["/drive", "My trip", "orders"], ["/reports", "Reports", "epr"]];
     default: return [["/audit", "Audit log", "audit"], ...REPORTS];
   }
 }
 
-export const navFor = (role: Role): NavItem[] => (role === "org_admin" ? ORG_NAV : role === "super_admin" ? ADMIN_NAV : YARD_NAV);
+export const navFor = (role: Role): NavItem[] => (role === "org_admin" ? ORG_NAV : role === "super_admin" ? ADMIN_NAV : role === "fleet_manager" ? fullNav(role) : YARD_NAV);
