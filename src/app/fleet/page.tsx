@@ -8,6 +8,7 @@ import Status from "@/components/Status";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 import type { ActionState } from "@/lib/actions";
+import { docState, per100, type Fuel } from "@/lib/fleet";
 
 export const metadata = { title: "Fleet" };
 
@@ -15,16 +16,18 @@ type Vehicle = {
   id: string; reg_no: string; kind: string; make_model: string | null; capacity_kg: number; driver_name: string | null;
   driver_phone: string | null; driver_user_id: string | null; status: string; last_ping_at: string | null; active: boolean;
   last_lat: number | null; last_lng: number | null; last_speed_kmh: number | null;
+  make: string | null; model: string | null; year: number | null; insurer: string | null; insurance_expiry: string | null; inspection_expiry: string | null; odometer_km: number | null;
 };
-type Trip = { id: string; vehicle_id: string; code: string; status: string; load_kg: number; destination_name: string };
-
 async function addVehicle(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const db = await supabaseServer();
   const phone = f.get("driver_phone") ? normalisePhone(String(f.get("driver_phone"))) : null;
   const { error } = await db.from("vehicles").insert({
     org_id: f.get("org_id"), reg_no: String(f.get("reg_no")).toUpperCase().trim(), kind: f.get("kind"),
-    make_model: f.get("make_model") || null, capacity_kg: Number(f.get("capacity_kg")),
+    make: f.get("make") || null, model: f.get("model") || null, make_model: [f.get("make"), f.get("model")].filter(Boolean).join(" ") || null,
+    year: f.get("year") ? Number(f.get("year")) : null, insurer: f.get("insurer") || null,
+    insurance_expiry: f.get("insurance_expiry") || null, inspection_expiry: f.get("inspection_expiry") || null,
+    capacity_kg: Number(f.get("capacity_kg")),
     driver_name: f.get("driver_name") || null, driver_phone: phone, driver_user_id: f.get("driver_user_id") || null,
   });
   if (error) return { error: error.code === "23505" ? "A vehicle with that registration is already in your fleet." : error.message };
@@ -80,6 +83,10 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
     db.from("trips").select("planned_at, status, load_kg").eq("org_id", me.org_id!).gte("planned_at", since.toISOString()),
     db.from("trip_events").select("id, kind, label, at").eq("org_id", me.org_id!).order("at", { ascending: false }).limit(4),
   ]);
+  const { data: fuelRows } = await db.from("fuel_logs").select("vehicle_id, litres, cost_cents, odometer_km, filled_at").eq("org_id", me.org_id!).gte("filled_at", new Date(Date.now() - 90 * 864e5).toISOString());
+  const fuel = (fuelRows ?? []) as Fuel[];
+  const fuelOf = (id: string) => fuel.filter((f) => f.vehicle_id === id);
+  const month = Date.now() - 30 * 864e5;
   const vs = (vehicles ?? []) as Vehicle[];
   const trips = (live ?? []) as LiveTrip[];
   // One live trip per truck; if a truck has a running trip and a planned one, the running one wins.
@@ -117,6 +124,9 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
 
   // Alerts: trucks on a trip that stopped sending GPS, then the latest trip events.
   const alerts = [
+    ...vs.flatMap((v) => ([["Insurance", v.insurance_expiry], ["Inspection", v.inspection_expiry]] as const)
+      .filter(([, d]) => ["bad", "soon"].includes(docState(d).k))
+      .map(([what, d]) => ({ key: `${what}-${v.id}`, title: `${what} ${docState(d).k === "bad" ? "expired" : "due soon"}`, text: `${v.reg_no}: ${docState(d).label.toLowerCase()}.`, at: null as string | null, bad: docState(d).k === "bad" }))),
     ...onRoad.filter((v) => stale(v.last_ping_at)).map((v) => ({ key: `gps-${v.id}`, title: "GPS gone quiet", text: `${v.reg_no} hasn't reported a location since ${when(v.last_ping_at)}.`, at: v.last_ping_at, bad: true })),
     ...((events ?? []) as { id: number; kind: string; label: string; at: string }[]).map((e) => ({ key: `e-${e.id}`, title: e.kind === "issue" ? "Issue reported" : e.kind === "checkpoint" ? "Checkpoint" : STATUS_LABEL[e.kind] ?? "Trip update", text: e.label, at: e.at, bad: e.kind === "issue" })),
   ].slice(0, 3);
@@ -178,7 +188,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           <span className="fx-k">Alerts and updates</span>
           {alerts.map((a) => (
             <div key={a.key} className={a.bad ? "fx-alert bad" : "fx-alert"}>
-              <div><b>{a.title}</b><time>{when(a.at)}</time></div>
+              <div><b>{a.title}</b>{a.at && <time>{when(a.at)}</time>}</div>
               <p>{a.text}</p>
             </div>
           ))}
@@ -222,6 +232,8 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
                 <div><dt>Max load</dt><dd>{kg(sel.capacity_kg)}</dd></div>
                 <div><dt>Speed</dt><dd>{sel.status === "on_trip" && sel.last_speed_kmh != null && !stale(sel.last_ping_at) ? `${Math.round(Number(sel.last_speed_kmh))} km/h` : "—"}</dd></div>
                 <div><dt>Last GPS</dt><dd>{when(sel.last_ping_at)}</dd></div>
+                <div><dt>Insurance</dt><dd className={`doc ${docState(sel.insurance_expiry).k}`}>{docState(sel.insurance_expiry).k === "ok" ? "Valid" : docState(sel.insurance_expiry).label}</dd></div>
+                <div><dt>Fuel use</dt><dd>{per100(fuelOf(sel.id)) != null ? `${per100(fuelOf(sel.id))!.toFixed(1)} L/100 km` : "—"}</dd></div>
               </dl>
             </>
           ) : <p className="muted">Add your first truck below.</p>}
@@ -288,8 +300,8 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             <section key={v.id} className="card" style={{ marginBottom: 0 }}>
               <div className="row">
                 <div>
-                  <div className="cell-main"><Link href={`/fleet?v=${v.id}`} scroll={false}>{v.reg_no}</Link></div>
-                  <div className="cell-sub">{v.make_model ?? v.kind} · {kg(v.capacity_kg)}</div>
+                  <Link className="plate" href={`/fleet/vehicles/${v.id}`}>{v.reg_no}</Link>
+                  <div className="cell-sub" style={{ marginTop: ".3rem" }}>{[v.make, v.model].filter(Boolean).join(" ") || v.make_model || v.kind}{v.year ? `, ${v.year}` : ""} · {kg(v.capacity_kg)}</div>
                 </div>
                 <span className="spacer" />
                 <Status s={v.status === "on_trip" ? "in_transit" : v.status} />
@@ -304,6 +316,14 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
               <p className="cell-sub" style={{ margin: ".4rem 0 0" }}>
                 Driver: {v.driver_name ?? "not set"}{v.driver_phone ? `, ${v.driver_phone}` : ""} · last GPS {when(v.last_ping_at)}
               </p>
+              <dl className="vdocs">
+                <div><dt>Insurance</dt><dd className={`doc ${docState(v.insurance_expiry).k}`}>{docState(v.insurance_expiry).label}</dd></div>
+                <div><dt>Inspection</dt><dd className={`doc ${docState(v.inspection_expiry).k}`}>{docState(v.inspection_expiry).label}</dd></div>
+                <div><dt>Fuel, 30 days</dt><dd>{(() => { const f = fuelOf(v.id).filter((x) => Date.parse(x.filled_at) > month); return f.length ? `${Math.round(f.reduce((a, x) => a + Number(x.litres), 0))} L · KES ${Math.round(f.reduce((a, x) => a + Number(x.cost_cents), 0) / 100).toLocaleString("en-KE")}` : "No fill-ups"; })()}</dd></div>
+                <div><dt>Consumption</dt><dd>{per100(fuelOf(v.id)) != null ? `${per100(fuelOf(v.id))!.toFixed(1)} L/100 km` : "—"}</dd></div>
+                <div><dt>Odometer</dt><dd>{v.odometer_km != null ? `${Math.round(Number(v.odometer_km)).toLocaleString("en-KE")} km` : "—"}</dd></div>
+              </dl>
+              <Link className="btn secondary" href={`/fleet/vehicles/${v.id}`} style={{ marginTop: ".7rem" }}>Records and fuel</Link>
               {isAdmin && (
                 <div style={{ marginTop: ".8rem", display: "flex", flexWrap: "wrap", gap: ".5rem" }}>
                   <ActionForm action={updateVehicle} submit="Save" variant="secondary">
@@ -338,7 +358,12 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
                 <option value="van">Van</option><option value="tuktuk">Tuk-tuk</option><option value="handcart">Handcart</option>
               </select>
             </label>
-            <label>Make and model<input name="make_model" placeholder="Isuzu FRR" /></label>
+            <label>Make<input name="make" placeholder="Isuzu" /></label>
+            <label>Model<input name="model" placeholder="FRR" /></label>
+            <label>Year<input name="year" inputMode="numeric" placeholder="2021" /></label>
+            <label>Insurer<input name="insurer" placeholder="e.g. Jubilee Allianz" /></label>
+            <label>Insurance valid to<input type="date" name="insurance_expiry" /></label>
+            <label>Inspection valid to<input type="date" name="inspection_expiry" /></label>
             <label>Capacity (kg)<input name="capacity_kg" inputMode="numeric" required placeholder="5000" /></label>
             <label>Driver name<input name="driver_name" /></label>
             <label>Driver phone<input name="driver_phone" placeholder="07…" /></label>

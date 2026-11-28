@@ -72,6 +72,10 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
     ? await db.from("vehicle_pings").select("lat, lng").eq("trip_id", sel.id).order("at").limit(500)
     : { data: [] };
   const route = ((pings ?? []) as { lat: number; lng: number }[]).map((p) => [Number(p.lat), Number(p.lng)] as [number, number]);
+  const selV = vs.find((v) => v.id === sel?.vehicle_id);
+  const here: [number, number] | null = route.length ? route[route.length - 1] : selV?.last_lat != null ? [Number(selV.last_lat), Number(selV.last_lng)] : null;
+  const planned: [number, number][] = sel && ["in_transit", "loading"].includes(sel.status) && here && sel.destination_lat != null
+    ? [here, [Number(sel.destination_lat), Number(sel.destination_lng)]] : [];
 
   return (
     <>
@@ -118,7 +122,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
                 <Link className="btn secondary" href={`/fleet/trips/${sel.id}`}>Open trip</Link>
               </div>
             ) : <h2 style={{ marginTop: 0 }}>Live map</h2>}
-            <LiveMap vehicles={mapVehicles} places={places} route={route} height={520} focusId={sel?.vehicle_id} />
+            <LiveMap vehicles={mapVehicles} places={places} route={route} planned={planned} height={520} focusId={sel?.vehicle_id} />
             <p className="muted" style={{ margin: ".6rem 0 0", fontSize: "var(--step--1)" }}>
               Trucks move on the map as drivers share GPS from the driver app.
             </p>

@@ -17,6 +17,16 @@ async function saveOrg(_: ActionState, f: FormData): Promise<ActionState> {
   return { ok: "Saved" };
 }
 
+async function setFleet(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
+  const db = await supabaseServer();
+  const on = f.get("has_fleet") === "true";
+  const { error } = await db.from("organizations").update({ has_fleet: on }).eq("id", String(f.get("org_id")));
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: on ? "Fleet turned on. Trucks, drivers and tracking are in the menu." : "Fleet turned off." };
+}
+
 async function addSite(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const db = await supabaseServer();
@@ -98,6 +108,17 @@ export default async function Settings() {
           Receipts up to {kes(org?.payout_auto_limit_cents)} are paid automatically; above that finance approves.
           M-Pesa payouts are {org?.payouts_enabled ? "switched on" : "switched off until MatXchange activates your B2C shortcode"}.
         </p>
+      </div>
+
+      <h2 id="fleet">Fleet</h2>
+      <div className="card">
+        <p style={{ marginTop: 0 }}>{org?.has_fleet
+          ? "Your organization runs its own vehicles. Fleet, trips and live tracking are switched on."
+          : "Do you run your own trucks or pickups? Turn this on to add vehicles and drivers, plan trips and track them live."}</p>
+        <ActionForm action={setFleet} submit={org?.has_fleet ? "We no longer run vehicles" : "Yes, we have vehicles"} variant={org?.has_fleet ? "secondary" : undefined}>
+          <input type="hidden" name="org_id" value={me.org_id!} />
+          <input type="hidden" name="has_fleet" value={org?.has_fleet ? "false" : "true"} />
+        </ActionForm>
       </div>
 
       <h2>Team</h2>

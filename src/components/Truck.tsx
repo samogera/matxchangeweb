@@ -5,7 +5,7 @@ const ART = {
   pickup: { src: "/vehicles/pickup-side.webp", w: 458, h: 155, box: { l: 60.5, t: 27, w: 36.5, h: 38 } },
 };
 
-export default function Truck({ pct, kind = "truck", label }: { pct: number; kind?: string; label?: string }) {
+export default function Truck({ pct, kind = "truck", label, bare }: { pct: number; kind?: string; label?: string; bare?: boolean }) {
   const p = Math.max(0, Math.min(100, Math.round(pct)));
   const art = kind === "pickup" || kind === "van" || kind === "tuktuk" || kind === "handcart" ? ART.pickup : ART.truck;
   const b = art.box;
@@ -13,10 +13,10 @@ export default function Truck({ pct, kind = "truck", label }: { pct: number; kin
     <figure className="vehicle" role="img" aria-label={label ?? `${p}% loaded`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={art.src} alt="" width={art.w} height={art.h} />
-      <div className="load" style={{ left: `${b.l}%`, top: `${b.t}%`, width: `${b.w}%`, height: `${b.h}%` }}>
+      {!bare && <div className="load" style={{ left: `${b.l}%`, top: `${b.t}%`, width: `${b.w}%`, height: `${b.h}%` }}>
         <span className="fill" style={{ width: `${p}%` }} />
         <span className={p >= 50 ? "pct" : "pct dark"}>{p}%</span>
-      </div>
+      </div>}
     </figure>
   );
 }

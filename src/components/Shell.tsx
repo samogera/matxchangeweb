@@ -13,6 +13,12 @@ const ROLE_LABEL: Record<string, string> = {
 const initials = (name: string | null) =>
   (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
+/** Drop the fleet pages, and any section heading left with nothing under it. */
+function withoutFleet(links: NavItem[]): NavItem[] {
+  const kept = links.filter(([href]) => !href.startsWith("/fleet"));
+  return kept.filter(([href], i) => href !== "#" || (kept[i + 1] && kept[i + 1][0] !== "#"));
+}
+
 export default function Shell({ me, links, children }: { me: Me; links: NavItem[]; children: React.ReactNode }) {
   return (
     <div className="app">
@@ -22,7 +28,7 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
           <img src="/logo.png" alt="" width={55} height={30} />
           <span className="brand-name">Mat<span>X</span>change</span>
         </Link>
-        <SideNav links={links} />
+        <SideNav links={me.has_fleet || me.role === "super_admin" ? links : withoutFleet(links)} />
         <div className="side-foot">
           <div className="who">
             <Link href="/profile" className="who-link" aria-label="My profile">

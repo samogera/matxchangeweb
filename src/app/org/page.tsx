@@ -5,7 +5,6 @@ import { kes, kg, when } from "@/lib/format";
 import Greeting from "@/components/Greeting";
 import Kpi, { Delta } from "@/components/Kpi";
 import BarChart from "@/components/BarChart";
-import Donut, { PALETTE } from "@/components/Donut";
 import Truck from "@/components/Truck";
 import TripProgress from "@/components/TripProgress";
 import Status from "@/components/Status";
@@ -37,7 +36,7 @@ export default async function OrgDashboard() {
   const kg30 = sum(days, (x) => x.kg), kgPrev = sum(prevDays, (x) => x.kg);
   const cents30 = sum(days, (x) => x.cents), centsPrev = sum(prevDays, (x) => x.cents);
   const rec30 = sum(days, (x) => x.receipts);
-  const stockSlices = (stock ?? []).slice(0, 6).map((s: { material: string; on_hand_kg: number }, i: number) => ({ label: s.material, value: Number(s.on_hand_kg), color: PALETTE[i] }));
+  const stockRows = (stock ?? []).slice(0, 7).map((s: { material: string; on_hand_kg: number }) => ({ label: s.material, value: Number(s.on_hand_kg) }));
   const stockTotal = (stock ?? []).reduce((a: number, s: { on_hand_kg: number }) => a + Number(s.on_hand_kg), 0);
   type T = { id: string; code: string; status: string; origin_name: string; destination_name: string; load_kg: number; vehicles: { reg_no: string; kind: string; capacity_kg: number } };
   const ts = (trips ?? []) as unknown as T[];
@@ -46,7 +45,7 @@ export default async function OrgDashboard() {
   return (
     <>
       <Greeting name={me.full_name} description={`Here's what's happening at ${me.org_name ?? "your yard"} today.`}>
-        <Link className="btn secondary" href="/fleet/trips">Track trucks</Link>
+        {me.has_fleet && <Link className="btn secondary" href="/fleet/trips">Track trucks</Link>}
         <Link className="btn" href="/yard">New weigh-in</Link>
       </Greeting>
 
@@ -64,17 +63,28 @@ export default async function OrgDashboard() {
         </section>
         <section className="card">
           <div className="card-head"><h2>Stock on hand</h2><span className="spacer" /><Link href="/yard/batches">Batches</Link></div>
-          <Donut slices={stockSlices} total={kg(stockTotal)} caption="in the yard" format={(n) => kg(n)} />
+          <div className="stock-total"><b>{kg(stockTotal)}</b><span>in the yard across {(stock ?? []).length} materials</span></div>
+          <ul className="stock-list">
+            {stockRows.map((r) => (
+              <li key={r.label}>
+                <span className="sl-name">{r.label}</span>
+                <span className="sl-bar"><i style={{ width: `${stockTotal ? (100 * r.value) / stockRows[0].value : 0}%` }} /></span>
+                <span className="sl-kg">{kg(r.value)}</span>
+                <span className="sl-pct">{stockTotal ? Math.round((100 * r.value) / stockTotal) : 0}%</span>
+              </li>
+            ))}
+            {!stockRows.length && <li className="muted">Nothing in stock. Weigh-ins add to it.</li>}
+          </ul>
         </section>
       </div>
 
       <div className="split">
-        <section className="card">
+        {me.has_fleet ? <section className="card">
           <div className="card-head"><h2>On the road</h2><span className="spacer" /><Link href="/fleet/trips">All trips</Link></div>
           {lead ? (
             <>
               <div className="row"><b>{lead.vehicles?.reg_no}</b><span className="muted">{lead.code}</span><span className="spacer" /><Status s={lead.status} /></div>
-              <div style={{ margin: ".75rem 0" }}><Truck pct={(100 * Number(lead.load_kg)) / Number(lead.vehicles?.capacity_kg || 1)} kind={lead.vehicles?.kind} /></div>
+              <div style={{ margin: ".75rem auto", maxWidth: 340 }}><Truck pct={(100 * Number(lead.load_kg)) / Number(lead.vehicles?.capacity_kg || 1)} kind={lead.vehicles?.kind} /></div>
               <TripProgress status={lead.status} from={lead.origin_name} to={lead.destination_name} />
               {ts.length > 1 && (
                 <ul className="feed" style={{ marginTop: ".75rem" }}>
@@ -85,7 +95,13 @@ export default async function OrgDashboard() {
               )}
             </>
           ) : <p className="muted">No trucks out. <Link href="/fleet/trips#new">Plan a trip</Link> when a batch is ready to go.</p>}
-        </section>
+        </section> : (
+          <section className="card">
+            <div className="card-head"><h2>Moving material</h2></div>
+            <p className="muted" style={{ marginTop: 0 }}>Recyclers collect from you, or you hire transport. If you run your own trucks or pickups, turn on fleet to add vehicles and drivers and track every load live.</p>
+            <Link className="btn secondary" href="/org/settings#fleet">We have vehicles</Link>
+          </section>
+        )}
         <section className="card">
           <div className="card-head"><h2>Latest receipts</h2><span className="spacer" /><Link href="/yard/receipts">All</Link></div>
           <ul className="feed">

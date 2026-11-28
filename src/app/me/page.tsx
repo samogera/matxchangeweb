@@ -5,7 +5,8 @@ import { kes, kg, when } from "@/lib/format";
 import Greeting from "@/components/Greeting";
 import Status from "@/components/Status";
 import PayCard from "@/components/PayCard";
-import PremiumCard from "@/components/wallet/PremiumCard";
+import Pocket from "@/components/wallet/Pocket";
+import type { Method } from "@/components/PayCard";
 import LogPickup from "./LogPickup";
 
 export const metadata = { title: "My earnings" };
@@ -18,7 +19,7 @@ export default async function MyEarnings() {
     db.from("collections")
       .select("id, receipt_no, posted_at, total_kg, total_cents, status, organizations(name), payouts(status, mpesa_receipt), collection_lines(weight_kg, amount_cents, materials(name))")
       .order("posted_at", { ascending: false }).limit(100),
-    db.from("collectors").select("payout_method, mpesa_phone, phone, bank_name, bank_account_last4").limit(1).maybeSingle(),
+    db.from("collectors").select("id, payout_method, mpesa_phone, phone, bank_name, bank_account_last4, card_brand, organizations(name)").eq("active", true).limit(10),
     db.from("materials").select("id, name").eq("active", true).order("name"),
     db.from("organizations").select("id, name").in("kind", ["yard", "aggregator"]).order("name"),
     db.from("pickups").select("id, material_text, est_kg, location_name, status, collected_at, organizations(name)").order("collected_at", { ascending: false }).limit(30),
@@ -40,7 +41,19 @@ export default async function MyEarnings() {
   const mats = [...byMat.entries()].sort((a, b) => b[1].cents - a[1].cents);
   const maxC = Math.max(1, ...mats.map(([, v]) => v.cents));
   const totalKg = posted.reduce((a, r) => a + Number(r.total_kg), 0);
-  const whole = Math.trunc(paid / 100).toLocaleString("en-KE");
+  type CP = { id: string; payout_method: string; mpesa_phone: string | null; phone: string; bank_name: string | null; bank_account_last4: string | null; card_brand: string | null };
+  // One card per distinct way the collector is paid, across every yard they sell to.
+  const seen = new Set<string>();
+  const methods: Method[] = ((profile ?? []) as unknown as CP[]).flatMap((c, i) => {
+    const kind = (["mpesa", "airtel", "bank", "card"].includes(c.payout_method) ? c.payout_method : "mpesa") as Method["kind"];
+    const key = kind === "mpesa" || kind === "airtel" ? `${kind}:${c.mpesa_phone ?? c.phone}` : `${kind}:${c.bank_account_last4}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ id: c.id, kind, label: me.full_name ?? "My account", holder_name: me.full_name,
+      provider: kind === "card" ? c.card_brand : kind === "bank" ? c.bank_name : null, issuer: kind === "card" ? c.bank_name : null,
+      last4: c.bank_account_last4, shortcode: kind === "mpesa" || kind === "airtel" ? c.mpesa_phone ?? c.phone : null,
+      branch: null, expiry: null, is_default: i === 0 }];
+  });
 
   return (
     <>
@@ -49,15 +62,18 @@ export default async function MyEarnings() {
       </Greeting>
       <div className="split">
         <div className="wallet-side">
-          <PremiumCard amount={`KES ${whole}`} label="PAID TO YOU" title="Collector wallet" subtitle={`${kg(totalKg)} recovered`} on={waiting > 0} />
+          {methods.length > 1 ? (
+            <Pocket label="Paid to you" amountCents={paid} caption={`${kg(totalKg)} recovered · ${methods.length} ways to get paid`} methods={methods} />
+          ) : (
+            <>
+              <div className="wallet-balance"><span>Paid to you</span><b><small>KES</small> {Math.trunc(paid / 100).toLocaleString("en-KE")}</b><em>{kg(totalKg)} recovered</em></div>
+              {methods[0] && <PayCard m={methods[0]} />}
+            </>
+          )}
           <div className="wallet-meta">
             <div><span>This month</span><b className="up">{kes(month.reduce((a, r) => a + Number(r.total_cents), 0))}</b></div>
             <div><span>On the way</span><b>{kes(waiting)}</b></div>
           </div>
-          <PayCard compact m={{ id: "payout", kind: profile?.payout_method === "bank" ? "bank" : "mpesa", label: me.full_name ?? "My account",
-            provider: profile?.payout_method === "bank" ? profile?.bank_name ?? "Bank" : "Safaricom", holder_name: me.full_name,
-            last4: profile?.bank_account_last4 ?? null, shortcode: profile?.payout_method === "bank" ? null : (profile?.mpesa_phone ?? profile?.phone ?? null),
-            branch: null, expiry: null, is_default: true }} />
         </div>
         <section className="card">
           <h2 style={{ marginTop: 0 }}>What earns you the most</h2>

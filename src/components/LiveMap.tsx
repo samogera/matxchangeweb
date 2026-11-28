@@ -76,21 +76,59 @@ export default function LiveMap({
 
       const truckIcon = (v: MapVehicle, focus: boolean) => L.divIcon({
         className: "",
-        html: `<div class="mt ${v.status} ${focus ? "focus" : ""}" style="--h:0deg"><span class="mt-pulse"></span><span class="mt-dir"></span><span class="mt-body"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v8H2zM13 10h4.5l3.5 3.5V15h-8M6 18a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 6 18M17 18a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6"/></svg></span><span class="mt-tag">${v.reg_no}</span></div>`,
-        iconSize: [40, 40], iconAnchor: [20, 20],
+        // A truck seen from above, nose up; it turns with the heading (--h).
+        html: `<div class="mt ${v.status} ${focus ? "focus" : ""}" style="--h:0deg"><span class="mt-pulse"></span><svg class="mt-truck" viewBox="0 0 24 44" aria-hidden="true">
+          <rect x="1" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/><rect x="20.6" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/>
+          <rect x="3.5" y="2" width="17" height="11.5" rx="3.6" class="mt-cab"/><rect x="5.5" y="4" width="13" height="3.6" rx="1.4" class="mt-glass"/>
+          <rect x="3" y="14.6" width="18" height="27.4" rx="1.8" class="mt-box"/><path d="M6 19h12M6 24h12M6 29h12M6 34h12" class="mt-rib"/></svg><span class="mt-tag">${v.reg_no}</span></div>`,
+        iconSize: [44, 44], iconAnchor: [22, 22],
       });
       const placeIcon = (kind: string) => L.divIcon({ className: "", html: `<div class="map-pin ${kind}"><span></span></div>`, iconSize: [28, 36], iconAnchor: [14, 34] });
 
       const bounds: [number, number][] = [];
+      // Road snapping and routing through the public OSRM service (OpenStreetMap roads). If it can't be reached,
+      // the raw GPS trail and a straight dashed line stay on the map.
+      const osrm = async (path: string) => {
+        try {
+          const r = await fetch(`https://router.project-osrm.org/${path}`, { signal: AbortSignal.timeout(7000) });
+          return r.ok ? await r.json() : null;
+        } catch { return null; }
+      };
+      const ll = (p: [number, number]) => `${p[1].toFixed(6)},${p[0].toFixed(6)}`;
+      const flip = (c: [number, number][]) => c.map(([lng, lat]) => [lat, lng] as [number, number]);
       if (route.length > 1) {
-        L.polyline(route, { color: "#ffffff", weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(map);
-        L.polyline(route, { color: "#1a73e8", weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
+        // Where the truck has been: grey, like a completed leg in Google Maps.
+        const casing = L.polyline(route, { color: "#ffffff", weight: 8, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
+        const done = L.polyline(route, { color: "#80868b", weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
         bounds.push(...route);
+        const step = Math.max(1, Math.ceil(route.length / 90));
+        const sample = route.filter((_, i) => i % step === 0 || i === route.length - 1);
+        osrm(`match/v1/driving/${sample.map(ll).join(";")}?overview=full&geometries=geojson&gaps=ignore&tidy=true`).then((m) => {
+          const pts = (m?.matchings ?? []).flatMap((x: { geometry: { coordinates: [number, number][] } }) => flip(x.geometry.coordinates));
+          if (!cancelled && pts.length > 1) { casing.setLatLngs(pts); done.setLatLngs(pts); }
+        });
       }
       if (planned.length > 1) {
-        // the road still ahead: dashed, like a navigation preview
-        L.polyline(planned, { color: "#232125", weight: 3.5, opacity: 0.85, dashArray: "2 9", lineCap: "round" }).addTo(map);
+        // The road still ahead: blue with a white casing, plus distance and time by road.
+        const ahead = L.polyline(planned, { color: "#1a73e8", weight: 3.5, opacity: 0.85, dashArray: "2 9", lineCap: "round" }).addTo(map);
         bounds.push(...planned);
+        osrm(`route/v1/driving/${ll(planned[0])};${ll(planned[planned.length - 1])}?overview=full&geometries=geojson`).then((r) => {
+          const best = r?.routes?.[0];
+          if (cancelled || !best) return;
+          const pts = flip(best.geometry.coordinates);
+          map.removeLayer(ahead);
+          L.polyline(pts, { color: "#ffffff", weight: 9, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(map);
+          L.polyline(pts, { color: "#1a73e8", weight: 6, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(map);
+          const Eta = L.Control.extend({
+            onAdd() {
+              const box = L.DomUtil.create("div", "map-eta");
+              const min = Math.round(best.duration / 60);
+              box.innerHTML = `<b>${min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`}</b><span>${(best.distance / 1000).toFixed(1)} km by road to drop-off</span>`;
+              return box;
+            },
+          });
+          new Eta({ position: "bottomleft" }).addTo(map);
+        });
       }
       dots.forEach(([lat, lng]) => {
         L.circleMarker([lat, lng], { radius: 4.5, color: "#fff", weight: 1.5, fillColor: "#9a5418", fillOpacity: 0.85 }).addTo(map);

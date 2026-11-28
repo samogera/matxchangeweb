@@ -19,6 +19,8 @@ export interface Me {
   avatar_url: string | null;
   title: string | null;
   notify: { email?: Record<string, boolean>; digest?: boolean } | null;
+  /** The organization runs its own trucks (fleet pages are shown only then). */
+  has_fleet: boolean;
 }
 
 /** Home portal for each role. */
@@ -56,17 +58,17 @@ export async function getMe(): Promise<Me | null> {
   if (!auth.user) return null;
   const { data } = await db
     .from("profiles")
-    .select("id, role, org_id, site_id, full_name, onboarded, requested_role, requested_org, avatar_url, title, notify, phone, organizations(name)")
+    .select("id, role, org_id, site_id, full_name, onboarded, requested_role, requested_org, avatar_url, title, notify, phone, organizations(name, has_fleet)")
     .eq("id", auth.user.id)
     .single();
   if (!data) return null;
-  const org = data.organizations as unknown as { name: string } | null;
+  const org = data.organizations as unknown as { name: string; has_fleet: boolean } | null;
   const meta = (auth.user.user_metadata ?? {}) as { full_name?: string; name?: string };
   const email = auth.user.email ?? null;
   // Greet people by name even before they fill in their profile (Google gives us one; otherwise use the email).
   const fromEmail = email ? email.split("@")[0].split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ") : null;
   const full_name = data.full_name || meta.full_name || meta.name || fromEmail;
-  return { ...data, full_name, email, org_name: org?.name ?? null } as Me;
+  return { ...data, full_name, email, org_name: org?.name ?? null, has_fleet: data.role === "fleet_manager" || data.role === "driver" || !!org?.has_fleet } as Me;
 }
 
 /** Use at the top of every portal layout. */

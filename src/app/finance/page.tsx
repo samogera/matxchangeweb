@@ -7,6 +7,7 @@ import Greeting from "@/components/Greeting";
 import { type Method } from "@/components/PayCard";
 import WalletStack from "@/components/wallet/WalletStack";
 import Pocket from "@/components/wallet/Pocket";
+import MethodFields from "@/components/wallet/MethodFields";
 import FlowChart from "@/components/wallet/FlowChart";
 import TxIcon from "@/components/wallet/TxIcon";
 import ActionForm from "@/components/ActionForm";
@@ -19,13 +20,17 @@ type Entry = { id: number; kind: string; amount_cents: number; description: stri
 async function addMethod(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const kind = String(f.get("kind"));
-  const digits = String(f.get("number") ?? "").replace(/\D/g, "");
-  if (kind !== "mpesa" && digits.length < 4) return { error: "Enter at least the last 4 digits." };
+  const mobile = kind === "mpesa" || kind === "airtel";
+  let digits = String(f.get("number") ?? "").replace(/\D/g, "");
+  if (mobile && digits.length >= 9) digits = "254" + digits.replace(/^(254|0)/, "");
+  if (mobile ? digits.length < 5 : digits.length < 4) return { error: mobile ? "Enter the phone number, paybill or till." : "Enter the account or card number." };
+  if (kind === "card" && !f.get("provider")) return { error: "We couldn't recognise that card. Check the number." };
   const db = await supabaseServer();
   const { error } = await db.from("payment_methods").insert({
-    org_id: f.get("org_id"), kind, label: String(f.get("label") || (kind === "mpesa" ? "M-Pesa float" : kind === "bank" ? "Bank account" : "Card")),
-    provider: f.get("provider") || (kind === "mpesa" ? "Safaricom" : null), holder_name: f.get("holder_name") || null,
-    last4: kind === "mpesa" ? null : digits.slice(-4), shortcode: kind === "mpesa" ? digits || null : null,
+    org_id: f.get("org_id"), kind,
+    label: String(f.get("label") || (kind === "mpesa" ? "M-Pesa" : kind === "airtel" ? "Airtel Money" : kind === "bank" ? `${f.get("provider") ?? "Bank"} account` : `${f.get("issuer") || f.get("provider")} card`)),
+    provider: f.get("provider") || (kind === "mpesa" ? "Safaricom" : kind === "airtel" ? "Airtel" : null), issuer: f.get("issuer") || null, holder_name: f.get("holder_name") || null,
+    last4: mobile ? null : digits.slice(-4), shortcode: mobile ? digits : null,
     branch: f.get("branch") || null, expiry: f.get("expiry") || null,
   });
   if (error) return { error: error.message.includes("expiry") ? "Expiry must look like 08/28." : error.message };
@@ -86,7 +91,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
 
       <div className="wallet-grid">
         <div className="wallet-side">
-          <Pocket label="Payout float" amountCents={bal} caption={`${kes(Number(w?.committed_cents ?? 0))} committed to collectors`} cards={["card", "bank", "mpesa"]} />
+          <Pocket label="Payout float" amountCents={bal} caption={`${kes(Number(w?.committed_cents ?? 0))} committed to collectors`} methods={ms} />
           <div className="wallet-meta">
             <div><span>Money in, 30 days</span><b className="up">↑ {kes(inC)}</b></div>
             <div><span>Money out, 30 days</span><b className="down">↓ {kes(outC)}</b></div>
@@ -129,7 +134,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
                       <TxIcon kind={m?.kind ?? (e.amount_cents > 0 ? "in" : "out")} />
                       <div style={{ minWidth: 0 }}>
                         <div className="tx-t">{e.description}</div>
-                        <div className="tx-s">{when(e.at)}{m ? ` · ${m.kind === "mpesa" ? "M-Pesa" : `•••• ${m.last4}`}` : ""}{e.reference ? ` · ${e.reference}` : ""}</div>
+                        <div className="tx-s">{when(e.at)}{m ? ` · ${m.kind === "mpesa" ? "M-Pesa" : m.kind === "airtel" ? "Airtel Money" : `•••• ${m.last4}`}` : ""}{e.reference ? ` · ${e.reference}` : ""}</div>
                       </div>
                       <div className={`tx-a ${e.amount_cents > 0 ? "in" : ""}`}>{e.amount_cents > 0 ? "+ " : "− "}{kes(Math.abs(e.amount_cents))}<small>{e.kind.replace("_", " ")}</small></div>
                     </li>
@@ -190,20 +195,11 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
         </section>
         <section className="card" id="add-method">
           <h2 style={{ marginTop: 0 }}>Add a payment method</h2>
-          <ActionForm action={addMethod} submit="Add method" className="grid-form">
+          <ActionForm action={addMethod} submit="Add method" className="mf-form">
             <input type="hidden" name="org_id" value={me.org_id!} />
-            <label>Type
-              <select name="kind" defaultValue="mpesa"><option value="mpesa">M-Pesa (B2C float)</option><option value="bank">Bank account</option><option value="card">Card</option></select>
-            </label>
-            <label>Name it<input name="label" placeholder="e.g. Equity payroll account" /></label>
-            <label>Bank or card brand<input name="provider" placeholder="Equity, KCB, Visa…" /></label>
-            <label>Account or card holder<input name="holder_name" /></label>
-            <label>Shortcode, or last 4 digits<input name="number" inputMode="numeric" placeholder="600000 or 4349" /></label>
-            <label>Branch (bank)<input name="branch" /></label>
-            <label>Expiry (card)<input name="expiry" placeholder="08/28" /></label>
+            <MethodFields holder={me.org_name} allowFloat />
           </ActionForm>
-          <p className="muted" style={{ marginBottom: 0 }}>MatXchange keeps only the last 4 digits of any account or card.</p>
-        </section>
+                  </section>
       </div>
     </>
   );

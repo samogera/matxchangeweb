@@ -46,6 +46,8 @@ export default async function TripDetail({ params }: { params: Promise<{ id: str
   const places: MapPlace[] = [];
   if (t.origin_lat != null) places.push({ lat: Number(t.origin_lat), lng: Number(t.origin_lng), label: t.origin_name, kind: "origin" });
   if (t.destination_lat != null) places.push({ lat: Number(t.destination_lat), lng: Number(t.destination_lng), label: t.destination_name, kind: "destination" });
+  const here: [number, number] | null = route.length ? route[route.length - 1] : v.last_lat != null ? [Number(v.last_lat), Number(v.last_lng)] : null;
+  const planned: [number, number][] = t.status === "in_transit" && here && t.destination_lat != null ? [here, [Number(t.destination_lat), Number(t.destination_lng)]] : [];
   const minutes = t.departed_at ? Math.round(((t.delivered_at ? Date.parse(t.delivered_at) : Date.now()) - Date.parse(t.departed_at)) / 60000) : null;
 
   return (
@@ -76,7 +78,7 @@ export default async function TripDetail({ params }: { params: Promise<{ id: str
           <Truck pct={pct} kind={v.kind} />
           <TripProgress status={t.status} from={t.origin_name} to={t.destination_name} />
           <h2>Route</h2>
-          <LiveMap vehicles={[{ id: v.id, reg_no: v.reg_no, status: t.status === "in_transit" ? "in_transit" : v.status, lat: v.last_lat, lng: v.last_lng }]} places={places} route={route} height={380} focusId={v.id} />
+          <LiveMap vehicles={[{ id: v.id, reg_no: v.reg_no, status: t.status === "in_transit" ? "in_transit" : v.status, lat: v.last_lat, lng: v.last_lng }]} places={places} route={route} planned={planned} height={380} focusId={v.id} />
         </section>
         <section className="card">
           <h2 style={{ marginTop: 0 }}>Driver</h2>

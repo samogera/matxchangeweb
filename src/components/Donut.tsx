@@ -38,4 +38,4 @@ export default function Donut({ slices, total, caption, format = (n: number) => 
   );
 }
 
-export const PALETTE = ["#9a5418", "#323033", "#c77a35", "#77727a", "#5a2c05", "#d3cdc8", "#e8a25a", "#a9a3a6"];
+export const PALETTE = ["#232125", "#5f5a5e", "#8a8580", "#a9a39e", "#c8c3be", "#9a5418", "#e2dfdc", "#d6d1cc"];

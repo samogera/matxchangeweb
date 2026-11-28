@@ -1,43 +1,57 @@
 /* ===== Payment cards ===== */
-.xcard { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.586; width: 100%; border-radius: 18px; padding: 1.05rem 1.2rem 1rem;
-  color: #fff; display: flex; flex-direction: column; font-variant-numeric: tabular-nums;
-  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 -1px 0 rgba(0,0,0,.4) inset, 0 18px 36px -18px rgba(28,26,23,.65), 0 4px 10px -4px rgba(28,26,23,.35);
+.xcard { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.586; width: 100%; border-radius: 16px; padding: 1.1rem 1.25rem 1rem;
+  color: #fff; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; container-type: inline-size;
+  box-shadow: 0 1px 0 rgba(255,255,255,.16) inset, 0 18px 36px -18px rgba(10,12,20,.7), 0 4px 10px -4px rgba(10,12,20,.35);
   transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-.xcard.card { background: radial-gradient(120% 90% at 100% 0%, #3b3638 0%, transparent 55%), linear-gradient(150deg, #2a272b 0%, #161417 60%, #0e0c0f 100%); }
-.xcard.bank { background: radial-gradient(90% 120% at 0% 0%, rgba(240,165,86,.55) 0%, transparent 55%), linear-gradient(140deg, #b2662a 0%, #8a4614 45%, #5a2c05 100%); }
-.xcard.mpesa { background: radial-gradient(100% 120% at 100% 0%, rgba(143,199,154,.35) 0%, transparent 55%), linear-gradient(145deg, #2f5a33 0%, #1f3f24 55%, #14291a 100%); }
-.xcard::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.xc-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+/* Visa: deep navy with fine diagonal lines and a lighter slanted panel */
+.xcard.card.visa { background: linear-gradient(135deg, #0b1630 0%, #13254d 55%, #0d1a38 100%); }
+.xcard.card.visa .xc-stripes { position: absolute; inset: 0 55% 0 0; z-index: -1; opacity: .35;
+  background: repeating-linear-gradient(135deg, rgba(120,150,220,.35) 0 1px, transparent 1px 7px); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+.xcard.card.visa .xc-slant { position: absolute; z-index: -1; top: 26%; bottom: -10%; left: 58%; right: -30%; transform: skewX(-32deg);
+  background: linear-gradient(160deg, #1f5fb0 0%, #13305f 70%); border-left: 2px solid #c8925a; opacity: .9; }
+/* Mastercard and others: black with soft arcs */
+.xcard.card.mastercard, .xcard.card.plain, .xcard.card.amex, .xcard.card.unionpay, .xcard.card.discover { background: radial-gradient(120% 90% at 100% 0%, #3a3a3c 0%, transparent 55%), linear-gradient(150deg, #1d1d1f 0%, #0b0b0c 100%); }
+.xcard.card.mastercard .xc-slant { position: absolute; z-index: -1; right: -18%; top: -30%; width: 75%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), rgba(255,255,255,.02) 60%, transparent 61%); box-shadow: -40px 60px 0 -10px rgba(255,255,255,.03); }
+.xcard.bank { background: linear-gradient(150deg, #2b2a2e 0%, #18171a 100%); }
+.xcard.mpesa { background: linear-gradient(150deg, #ffffff 0%, #f3f8f2 100%); color: #14361b; box-shadow: 0 0 0 1px #dfe9dc inset, 0 18px 36px -18px rgba(20,54,27,.45); }
+.xcard.airtel { background: linear-gradient(150deg, #ffffff 0%, #fff4f4 100%); color: #5a0a0a; box-shadow: 0 0 0 1px #f1dede inset, 0 18px 36px -18px rgba(90,10,10,.4); }
+.xcard.mpesa::before, .xcard.airtel::before { content: ""; position: absolute; z-index: -1; right: -12%; bottom: -40%; width: 70%; aspect-ratio: 1; border-radius: 50%; }
+.xcard.mpesa::before { background: radial-gradient(circle, rgba(76,175,80,.16), transparent 65%); }
+.xcard.airtel::before { background: radial-gradient(circle, rgba(228,0,0,.12), transparent 65%); }
 .xc-sheen { position: absolute; inset: -60% -20%; z-index: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.14) 48%, rgba(255,255,255,.04) 54%, transparent 62%); transform: translateX(-30%); transition: transform .9s ease; }
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.12) 48%, rgba(255,255,255,.03) 54%, transparent 62%); transform: translateX(-30%); transition: transform .9s ease; }
 .xcard:hover .xc-sheen { transform: translateX(25%); }
 .xcard.selected { box-shadow: 0 0 0 3px var(--canvas, #f2f2f1), 0 0 0 5.5px #c87a32, 0 18px 36px -18px rgba(28,26,23,.65); }
-.xc-top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.xc-brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .92rem; letter-spacing: .01em; }
-.xc-brand img { height: 15px; width: auto; filter: brightness(0) invert(1); opacity: .95; }
-.xc-brand span { padding-left: .5rem; border-left: 1px solid rgba(255,255,255,.35); }
-.xc-default, .xc-kind { font-size: .68rem; font-weight: 700; padding: .2rem .55rem; border-radius: 99px; background: rgba(255,255,255,.16); backdrop-filter: blur(4px); }
-.xc-kind { background: transparent; opacity: .7; font-weight: 600; }
-.xc-mid { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: .85rem; }
+.xc-top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 30px; }
+.xc-bank { font-weight: 700; font-size: .98rem; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: .55rem; }
+.xc-bank em { font-style: normal; font-weight: 500; font-size: .82rem; opacity: .75; padding-left: .55rem; border-left: 1px solid currentColor; }
+.xc-logo { display: inline-flex; align-items: center; height: 34px; }
+.xc-logo img { height: 100%; width: auto; max-width: 130px; object-fit: contain; }
+.xcard.airtel .xc-logo { height: 44px; margin-top: -4px; }
+.xc-default, .xc-kind { font-size: .66rem; font-weight: 700; padding: .2rem .55rem; border-radius: 99px; background: rgba(255,255,255,.16); }
+.xcard.mpesa .xc-default, .xcard.airtel .xc-default { background: rgba(0,0,0,.06); }
+.xc-kind { background: transparent; opacity: .65; font-weight: 600; }
+.xc-mid { position: relative; display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
 .xc-chip { width: 44px; height: 33px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .xc-nfc { width: 24px; height: 24px; } .xc-nfc path { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.8; stroke-linecap: round; }
-.xc-mpesa { font-weight: 800; font-size: 1.25rem; letter-spacing: .04em; color: #fff; }
-.xc-mpesa b { color: #8FC79A; padding: 0 .1rem; }
-.xc-number { position: relative; margin-top: auto; font-size: clamp(1rem, 2.6vw, 1.2rem); letter-spacing: .14em; font-weight: 600;
-  font-family: var(--font-mono), ui-monospace, monospace; text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 -1px 0 rgba(255,255,255,.12); white-space: nowrap; }
-.xc-bottom { position: relative; display: flex; align-items: flex-end; gap: 1.3rem; margin-top: .55rem; }
+.xc-number { position: relative; margin-top: auto; font-size: clamp(.95rem, 7.2cqi, 1.35rem); letter-spacing: .12em; font-weight: 500;
+  font-family: var(--font-mono), ui-monospace, monospace; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0,0,0,.5), 0 -1px 0 rgba(255,255,255,.15); color: #e9ebef; }
+.xcard.mpesa .xc-number, .xcard.airtel .xc-number { color: inherit; text-shadow: none; font-weight: 600; letter-spacing: .08em; }
+.xc-bottom { position: relative; display: flex; align-items: flex-end; gap: 1.2rem; margin-top: .6rem; }
 .xc-bottom div { min-width: 0; }
-.xc-bottom span { display: block; font-size: .58rem; letter-spacing: .06em; opacity: .65; text-transform: uppercase; }
-.xc-bottom b { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.xc-bottom span { display: block; font-size: .56rem; letter-spacing: .07em; opacity: .62; text-transform: uppercase; }
+.xc-bottom b { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .07em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.xc-op { margin-left: auto; font-size: .7rem !important; font-weight: 700; opacity: .7 !important; text-transform: none !important; letter-spacing: 0 !important; }
 .xc-net { margin-left: auto; flex: none; }
-.xc-net.mc { width: 44px; height: 28px; }
-.xc-net.visa { font-weight: 900; font-style: italic; font-size: 1.35rem; letter-spacing: -.02em; color: #fff; }
-.xc-net.amex, .xc-net.plain { font-weight: 800; font-size: .85rem; letter-spacing: .08em; padding: .2rem .45rem; border: 1.5px solid rgba(255,255,255,.7); border-radius: 4px; }
-.xcard.compact { padding: .8rem .95rem; border-radius: 14px; }
-.xcard.compact .xc-number { font-size: .95rem; }
+.xc-net.mcw { display: grid; justify-items: center; line-height: 1; }
+.xc-net.mcw svg { width: 46px; height: 29px; } .xc-net.mcw i { font-style: normal; font-size: .58rem; font-weight: 600; letter-spacing: .01em; margin-top: .1rem; }
+.xc-net.visa { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-style: italic; font-size: 1.6rem; letter-spacing: -.04em; color: #fff; line-height: 1; }
+.xc-net.plain { font-weight: 800; font-size: .8rem; letter-spacing: .08em; padding: .2rem .45rem; border: 1.5px solid rgba(255,255,255,.7); border-radius: 4px; }
+.xcard.compact { padding: .85rem 1rem .8rem; border-radius: 14px; }
 @media (prefers-reduced-motion: no-preference) {
-  .xcard:hover { transform: perspective(900px) rotateX(5deg) rotateY(-7deg) translateY(-4px); }
+  .xcard:hover { transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-3px); }
 }
 
 /* ===== Stacked wallet ===== */
@@ -50,17 +64,19 @@
 .wstack-item:not([aria-pressed="true"]):hover { transform: translateY(calc(var(--p) * 22px + 6px)) scale(calc(1 - var(--p) * .06)); }
 
 /* ===== Pocket ===== */
-.pocket { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1.15; }
+.pocket { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1.08; }
 .pocket-back { position: absolute; inset: 0 0 0 0; border-radius: 34px; background: #232125; box-shadow: 0 30px 60px -30px rgba(28,26,23,.7); overflow: hidden; }
 .pocket-title { position: absolute; top: 1.1rem; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.45); font-weight: 700; font-size: 1.35rem; letter-spacing: -.01em; }
-.pocket-card { position: absolute; left: 8%; right: 8%; height: 46%; border-radius: 18px; border: 2px solid rgba(255,255,255,.85);
+.pocket-card { position: absolute; left: 8%; right: 8%; border-radius: 16px; outline: 2px solid rgba(255,255,255,.9); outline-offset: -1px;
   transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pocket-card .xcard { box-shadow: none; }
+.pocket-card .xcard:hover { transform: none; }
 .pocket-card.card { background: linear-gradient(135deg, #2a272b, #0e0c0f); }
 .pocket-card.bank { background: linear-gradient(120deg, #f7ece2 0%, #f0a556 60%, #c87a32 100%); }
 .pocket-card.mpesa { background: linear-gradient(120deg, #8FC79A 0%, #2f5a33 100%); }
-.pocket-card.c0 { top: 16%; transform: rotate(-6deg) translateX(-4%); }
-.pocket-card.c1 { top: 22%; transform: rotate(3deg) translateX(3%); }
-.pocket-card.c2 { top: 30%; transform: rotate(-1deg); }
+.pocket-card.c0 { top: 13%; transform: rotate(-6deg) translateX(-4%); }
+.pocket-card.c1 { top: 21%; transform: rotate(3deg) translateX(3%); }
+.pocket-card.c2 { top: 29%; transform: rotate(-1deg); }
 .pocket:hover .pocket-card.c0 { transform: rotate(-9deg) translate(-6%, -8%); }
 .pocket:hover .pocket-card.c1 { transform: rotate(5deg) translate(4%, -6%); }
 .pocket:hover .pocket-card.c2 { transform: rotate(-1deg) translateY(-4%); }
@@ -134,3 +150,20 @@
 .runway svg { width: 120px; height: 120px; flex: none; }
 .pickup .choice { display: flex; flex-wrap: wrap; gap: .45rem; }
 .pickup .kg-in { width: 90px; padding: .45rem .7rem; border-radius: 99px; }
+
+/* Add a payout method */
+.mf { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.mf-preview { position: sticky; top: 1rem; }
+.mf-kinds { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.mf-kinds legend { font-size: var(--step--1); font-weight: 600; margin-bottom: .4rem; }
+.mf-kinds button { padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--graphite); font-weight: 600; font-size: .82rem; }
+.mf-kinds button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.mf-hint { display: block; font-size: .74rem; color: var(--muted); margin-top: .25rem; font-weight: 500; }
+.mf-hint.ok { color: var(--good); } .mf-hint.bad { color: var(--bad); }
+@media (max-width: 760px) { .mf { grid-template-columns: 1fr; } .mf-preview { position: static; max-width: 340px; } }
+.mf-form { display: block; } .mf-form > button { margin-top: 1rem; }
+.wallet-balance { background: var(--panel, #fff); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.25rem; display: grid; gap: .15rem; }
+.wallet-balance span { font-family: var(--font-mono), ui-monospace, monospace; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.wallet-balance b { font-family: var(--font-mono), ui-monospace, monospace; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; }
+.wallet-balance b small { font-size: .9rem; font-weight: 500; color: var(--muted); }
+.wallet-balance em { font-style: normal; font-size: .8rem; color: var(--muted); }

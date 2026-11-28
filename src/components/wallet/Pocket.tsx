@@ -1,8 +1,9 @@
 import "./wallet.css";
+import PayCard, { type Method } from "../PayCard";
 
-/** A dark wallet pocket with cards peeking out and a frosted-glass balance front. */
-export default function Pocket({ label, amountCents, caption, cards = ["card", "bank", "mpesa"] }: {
-  label: string; amountCents: number; caption?: React.ReactNode; cards?: ("card" | "bank" | "mpesa")[];
+/** A dark wallet with the real payment cards peeking out and a frosted-glass balance front. */
+export default function Pocket({ label, amountCents, caption, methods = [] }: {
+  label: string; amountCents: number; caption?: React.ReactNode; methods?: Method[];
 }) {
   const neg = amountCents < 0;
   const abs = Math.abs(amountCents);
@@ -12,7 +13,7 @@ export default function Pocket({ label, amountCents, caption, cards = ["card", "
     <div className="pocket">
       <div className="pocket-back" aria-hidden="true">
         <span className="pocket-title">Wallet</span>
-        {cards.slice(0, 3).map((k, i) => <span key={i} className={`pocket-card ${k} c${i}`} />)}
+        {methods.slice(0, 3).map((m, i) => <div key={m.id} className={`pocket-card c${i}`}><PayCard m={m} compact /></div>)}
       </div>
       <div className="pocket-front">
         <span className="l">{label}</span>

@@ -1,5 +1,6 @@
 /** Small coloured tile for a transaction row. */
-export default function TxIcon({ kind }: { kind: "mpesa" | "bank" | "card" | "in" | "out" }) {
+export default function TxIcon({ kind: k }: { kind: "mpesa" | "airtel" | "bank" | "card" | "in" | "out" }) {
+  const kind = k === "airtel" ? "mpesa" : k;
   return (
     <span className={`tx-ic ${kind}`} aria-hidden="true">
       {kind === "mpesa" ? <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10 18h4M9 8l3 3 3-3" /></svg>
