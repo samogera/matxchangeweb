@@ -12,6 +12,9 @@ export interface Me {
   site_id: string | null;
   full_name: string | null;
   org_name: string | null;
+  onboarded: boolean;
+  requested_role: Role | null;
+  requested_org: string | null;
 }
 
 /** Home portal for each role. */
@@ -48,7 +51,7 @@ export async function getMe(): Promise<Me | null> {
   if (!auth.user) return null;
   const { data } = await db
     .from("profiles")
-    .select("id, role, org_id, site_id, full_name, organizations(name)")
+    .select("id, role, org_id, site_id, full_name, onboarded, requested_role, requested_org, organizations(name)")
     .eq("id", auth.user.id)
     .single();
   if (!data) return null;

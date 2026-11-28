@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import CookieConsent from "@/components/legal/CookieConsent";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: ["400", "500"] });
 
 const SITE = "https://matxchangeweb.vercel.app";
 const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: M-Pesa payouts to collectors in minutes, live truck tracking and verified EPR credits for producers.";
@@ -27,8 +29,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
-      <body>{children}</body>
+    <html lang="en" className={`${jakarta.variable} ${mono.variable}`}>
+      <body>{children}<CookieConsent /></body>
     </html>
   );
 }

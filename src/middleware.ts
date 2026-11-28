@@ -17,7 +17,8 @@ export async function middleware(req: NextRequest) {
   });
   const path = req.nextUrl.pathname;
   const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/signup") || path.startsWith("/forgot-password")
-    || path === "/robots.txt" || path === "/sitemap.xml" || path.startsWith("/opengraph-image");
+    || path.startsWith("/privacy") || path.startsWith("/terms") || path.startsWith("/cookies")
+    || path === "/robots.txt" || path === "/sitemap.xml" || path === "/llms.txt" || path.startsWith("/opengraph-image");
   try {
     const { data } = await db.auth.getUser();
     if (!data.user && !open) return NextResponse.redirect(new URL("/login", req.url));
@@ -29,5 +30,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|svg|jpg|ico|webmanifest)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:png|svg|jpg|jpeg|webp|avif|ico|webmanifest|woff2?)$).*)"],
 };

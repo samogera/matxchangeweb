@@ -27,7 +27,7 @@ export const YARD_NAV: NavItem[] = [
 export const ADMIN_NAV: NavItem[] = [
   ["/admin", "Overview", "overview"],
   ["#", "Network"],
-  ["/admin/orgs", "Organizations", "orgs"], ["/admin/users", "Users & roles", "users"], ["/admin/collectors", "Collectors", "collectors"],
+  ["/admin/orgs", "Organizations", "orgs"], ["/admin/users", "Users & roles", "users"], ["/admin/messages", "Inbox", "invoices"], ["/admin/collectors", "Collectors", "collectors"],
   ["#", "Flows"],
   ["/admin/fleet", "Live fleet", "market"], ["/admin/payouts", "Payouts", "payouts"],
   ["/admin/marketplace", "Marketplace", "sales"], ["/admin/epr", "EPR registry", "epr"],

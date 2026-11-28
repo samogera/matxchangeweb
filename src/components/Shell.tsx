@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Me } from "@/lib/session";
 import { signOut } from "@/lib/actions";
+import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import SideNav, { type NavItem } from "./SideNav";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -32,6 +33,7 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
               <button type="submit" className="secondary">Sign out</button>
             </form>
           </div>
+          <nav className="side-legal" aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><CookieSettingsLink /></nav>
         </div>
       </aside>
       <div className="content">

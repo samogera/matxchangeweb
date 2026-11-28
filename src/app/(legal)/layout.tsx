@@ -1,0 +1,24 @@
+import Link from "next/link";
+import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
+
+export default function LegalLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="legal">
+      <header className="legal-top">
+        <Link href="/" className="authx-brand" aria-label="MatXchange home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={44} height={24} />
+          <span>Mat<b>X</b>change</span>
+        </Link>
+        <nav aria-label="Legal">
+          <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>
+        </nav>
+      </header>
+      <main className="legal-main">{children}</main>
+      <footer className="legal-foot">
+        <span>© {new Date().getFullYear()} Matxchange Ltd · Nairobi, Kenya</span>
+        <span><a href="mailto:samuel@matxchange.co.ke">samuel@matxchange.co.ke</a> · <CookieSettingsLink /></span>
+      </footer>
+    </div>
+  );
+}
