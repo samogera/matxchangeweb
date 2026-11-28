@@ -1,55 +1,105 @@
+import Link from "next/link";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
-import { day, kes, kg } from "@/lib/format";
+import { kes, kg, when } from "@/lib/format";
+import Greeting from "@/components/Greeting";
+import Kpi, { Delta } from "@/components/Kpi";
+import BarChart from "@/components/BarChart";
+import Donut, { PALETTE } from "@/components/Donut";
+import Truck from "@/components/Truck";
+import TripProgress from "@/components/TripProgress";
+import Status from "@/components/Status";
+
+export const metadata = { title: "Dashboard" };
 
 export default async function OrgDashboard() {
   const me = await requirePortal("/org");
   const db = await supabaseServer();
-  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  const [{ data: daily }, { data: impact }, { data: pending }, { data: credits }, { data: unpaid }] = await Promise.all([
-    db.from("v_daily_intake").select("day, receipts, collectors, kg, cents").eq("org_id", me.org_id!).gte("day", since).order("day", { ascending: false }),
-    db.from("v_impact").select("gender, kg, collectors, paid_to_collectors_cents").eq("org_id", me.org_id!),
-    db.from("payouts").select("amount_cents").eq("org_id", me.org_id!).eq("status", "pending_approval"),
-    db.from("epr_credits").select("kg").eq("org_id", me.org_id!).eq("status", "available"),
-    db.from("invoices").select("amount_cents").eq("org_id", me.org_id!).eq("status", "unpaid"),
+  const org = me.org_id!;
+  const since60 = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+  const [{ data: daily }, { data: stock }, { data: pending }, { data: wallet }, { data: trips }, { data: receipts }, { data: credits }, { data: reports }] = await Promise.all([
+    db.from("v_daily_intake").select("day, receipts, collectors, kg, cents").eq("org_id", org).gte("day", since60).order("day"),
+    db.from("v_stock").select("material, on_hand_kg").eq("org_id", org).gt("on_hand_kg", 0).order("on_hand_kg", { ascending: false }),
+    db.from("payouts").select("amount_cents").eq("org_id", org).eq("status", "pending_approval"),
+    db.from("v_wallet").select("balance_cents, committed_cents").eq("org_id", org).maybeSingle(),
+    db.from("trips").select("id, code, status, origin_name, destination_name, load_kg, vehicles(reg_no, kind, capacity_kg)").eq("org_id", org).in("status", ["planned", "loading", "in_transit", "arrived"]).order("planned_at").limit(4),
+    db.from("collections").select("id, receipt_no, posted_at, total_kg, total_cents, collectors(full_name), payouts(status)").eq("org_id", org).order("posted_at", { ascending: false }).limit(6),
+    db.from("epr_credits").select("kg").eq("org_id", org).eq("status", "available"),
+    db.from("waste_reports").select("id").neq("status", "closed"),
   ]);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const sum = (rows: any[] | null, f: (r: any) => number) => (rows ?? []).reduce((s: number, r) => s + Number(f(r) ?? 0), 0);
-  const women = sum((impact ?? []).filter((r) => r.gender === "female"), (r) => r.paid_to_collectors_cents);
-  const totalPaid = sum(impact, (r) => r.paid_to_collectors_cents);
+  // zero-filled 30-day series and the 30 days before it
+  const byDay = new Map<string, { kg: number; cents: number; receipts: number; collectors: number }>();
+  (daily ?? []).forEach((d: { day: string; kg: number; cents: number; receipts: number; collectors: number }) => byDay.set(String(d.day), { kg: Number(d.kg), cents: Number(d.cents), receipts: Number(d.receipts), collectors: Number(d.collectors) }));
+  const days = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+  const prevDays = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (59 - i) * 864e5).toISOString().slice(0, 10));
+  const sum = (ds: string[], f: (x: { kg: number; cents: number; receipts: number }) => number) => ds.reduce((a, d) => a + (byDay.has(d) ? f(byDay.get(d)!) : 0), 0);
+  const kg30 = sum(days, (x) => x.kg), kgPrev = sum(prevDays, (x) => x.kg);
+  const cents30 = sum(days, (x) => x.cents), centsPrev = sum(prevDays, (x) => x.cents);
+  const rec30 = sum(days, (x) => x.receipts);
+  const stockSlices = (stock ?? []).slice(0, 6).map((s: { material: string; on_hand_kg: number }, i: number) => ({ label: s.material, value: Number(s.on_hand_kg), color: PALETTE[i] }));
+  const stockTotal = (stock ?? []).reduce((a: number, s: { on_hand_kg: number }) => a + Number(s.on_hand_kg), 0);
+  type T = { id: string; code: string; status: string; origin_name: string; destination_name: string; load_kg: number; vehicles: { reg_no: string; kind: string; capacity_kg: number } };
+  const ts = (trips ?? []) as unknown as T[];
+  const lead = ts.find((t) => t.status === "in_transit") ?? ts[0];
 
   return (
     <>
-      <h1>{me.org_name}</h1>
+      <Greeting name={me.full_name} description={`Here's what's happening at ${me.org_name ?? "your yard"} today.`}>
+        <Link className="btn secondary" href="/fleet/trips">Track trucks</Link>
+        <Link className="btn" href="/yard">New weigh-in</Link>
+      </Greeting>
+
       <div className="grid">
-        <Stat label="Intake, last 30 days" value={kg(sum(daily, (r) => r.kg))} />
-        <Stat label="Paid to collectors, 30 days" value={kes(sum(daily, (r) => r.cents))} />
-        <Stat label="Payouts waiting approval" value={`${pending?.length ?? 0} · ${kes(sum(pending, (r) => r.amount_cents))}`} />
-        <Stat label="EPR credits available" value={kg(sum(credits, (r) => r.kg))} />
-        <Stat label="Unpaid invoices" value={kes(sum(unpaid, (r) => r.amount_cents))} />
-        <Stat label="Share of earnings to women (all time)" value={totalPaid ? `${Math.round((100 * women) / totalPaid)}%` : "—"} />
+        <Kpi lead label="Recovered, 30 days" value={kg(kg30)} spark={days.slice(-14).map((d) => byDay.get(d)?.kg ?? 0)} hint={<Delta now={kg30} before={kgPrev} />} />
+        <Kpi label="Paid to collectors" value={kes(cents30)} spark={days.slice(-14).map((d) => byDay.get(d)?.cents ?? 0)} hint={<Delta now={cents30} before={centsPrev} />} />
+        <Kpi label="Payout float" value={kes(wallet?.balance_cents ?? 0)} hint={(pending ?? []).length ? `${(pending ?? []).length} payouts need approval` : "nothing waiting"} />
+        <Kpi label="EPR credits ready" value={kg((credits ?? []).reduce((a: number, c: { kg: number }) => a + Number(c.kg), 0))} hint="to sell to producers" />
       </div>
 
-      <h2>Daily intake</h2>
-      <div className="card scroll">
-        <table>
-          <thead><tr><th>Day</th><th className="num">Receipts</th><th className="num">Collectors</th><th className="num">Weight</th><th className="num">Paid out</th></tr></thead>
-          <tbody>
-            {(daily ?? []).map((d) => (
-              <tr key={String(d.day)}>
-                <td>{day(d.day)}</td><td className="num">{d.receipts}</td><td className="num">{d.collectors}</td>
-                <td className="num">{kg(d.kg)}</td><td className="num">{kes(d.cents)}</td>
-              </tr>
+      <div className="split">
+        <section className="card">
+          <div className="card-head"><h2>Intake</h2><span className="muted">{rec30} receipts in 30 days</span><span className="spacer" /><Link href="/org/reports">Full report</Link></div>
+          <BarChart data={days.map((d) => ({ x: d, y: byDay.get(d)?.kg ?? 0 }))} format={(n) => kg(n)} label="Kilograms received per day, last 30 days" />
+        </section>
+        <section className="card">
+          <div className="card-head"><h2>Stock on hand</h2><span className="spacer" /><Link href="/yard/batches">Batches</Link></div>
+          <Donut slices={stockSlices} total={kg(stockTotal)} caption="in the yard" format={(n) => kg(n)} />
+        </section>
+      </div>
+
+      <div className="split">
+        <section className="card">
+          <div className="card-head"><h2>On the road</h2><span className="spacer" /><Link href="/fleet/trips">All trips</Link></div>
+          {lead ? (
+            <>
+              <div className="row"><b>{lead.vehicles?.reg_no}</b><span className="muted">{lead.code}</span><span className="spacer" /><Status s={lead.status} /></div>
+              <div style={{ margin: ".75rem 0" }}><Truck pct={(100 * Number(lead.load_kg)) / Number(lead.vehicles?.capacity_kg || 1)} kind={lead.vehicles?.kind} /></div>
+              <TripProgress status={lead.status} from={lead.origin_name} to={lead.destination_name} />
+              {ts.length > 1 && (
+                <ul className="feed" style={{ marginTop: ".75rem" }}>
+                  {ts.filter((t) => t.id !== lead.id).map((t) => (
+                    <li key={t.id}><span><Link href={`/fleet/trips/${t.id}`}>{t.code}</Link> {t.vehicles?.reg_no} to {t.destination_name}</span><time><Status s={t.status} /></time></li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : <p className="muted">No trucks out. <Link href="/fleet/trips#new">Plan a trip</Link> when a batch is ready to go.</p>}
+        </section>
+        <section className="card">
+          <div className="card-head"><h2>Latest receipts</h2><span className="spacer" /><Link href="/yard/receipts">All</Link></div>
+          <ul className="feed">
+            {(receipts ?? []).map((r: { id: string; receipt_no: string; posted_at: string; total_kg: number; total_cents: number; collectors: unknown; payouts: unknown }) => (
+              <li key={r.id}>
+                <span><b>{(r.collectors as { full_name: string })?.full_name}</b> · {kg(r.total_kg)} · {kes(r.total_cents)}</span>
+                <time>{when(r.posted_at)}</time>
+              </li>
             ))}
-            {!daily?.length && <tr><td colSpan={5} className="muted">No intake in the last 30 days.</td></tr>}
-          </tbody>
-        </table>
+            {!receipts?.length && <li><span className="muted">No receipts yet. Your first weigh-in will show here.</span><time /></li>}
+          </ul>
+          {(reports ?? []).length > 0 && <div className="banner info" style={{ marginTop: "1rem", marginBottom: 0 }}>{(reports ?? []).length} open waste report(s) involve your organization. <Link href="/reports">See reports</Link></div>}
+        </section>
       </div>
     </>
   );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return <div className="card stat"><div className="label">{label}</div><div className="value">{value}</div></div>;
 }

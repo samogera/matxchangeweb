@@ -4,9 +4,22 @@ import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
+const SITE = "https://matxchangeweb.vercel.app";
+const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: M-Pesa payouts to collectors in minutes, live truck tracking and verified EPR credits for producers.";
+
 export const metadata: Metadata = {
-  title: { default: "MatXchange", template: "%s · MatXchange" },
-  description: "Weigh, pay and trace recyclables: from the collector's hands to the recycler's gate.",
+  metadataBase: new URL(SITE),
+  title: { default: "MatXchange · Every kilo, traced", template: "%s · MatXchange" },
+  description: DESCRIPTION,
+  applicationName: "MatXchange",
+  keywords: ["waste management Kenya", "recycling marketplace", "EPR Kenya", "extended producer responsibility", "waste traceability",
+    "M-Pesa payouts", "scrap yard software", "waste pickers", "NEMA", "circular economy Africa", "fleet tracking"],
+  authors: [{ name: "MatXchange" }],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: SITE, siteName: "MatXchange", title: "MatXchange · Every kilo, traced", description: DESCRIPTION, locale: "en_KE" },
+  twitter: { card: "summary_large_image", title: "MatXchange · Every kilo, traced", description: DESCRIPTION },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
   manifest: "/manifest.webmanifest",
   icons: { icon: [{ url: "/favicon-48.png", sizes: "48x48" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
 };

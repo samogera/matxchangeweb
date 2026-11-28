@@ -28,6 +28,7 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newGender, setNewGender] = useState("undisclosed");
+  const [pinLoc, setPinLoc] = useState(false);
   const [material, setMaterial] = useState<string>(materials[0]?.id ?? "");
   const [scaleId, setScaleId] = useState<string>(scales[0]?.id ?? "");
   const [reading, setReading] = useState<Reading | null>(null);
@@ -92,8 +93,15 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
     if (!phone) return setErr("Type the collector's phone number in the search box first.");
     if (newName.trim().length < 3) return setErr("Enter the collector's full name.");
     setErr(null);
+    let lat: number | null = null, lng: number | null = null;
+    if (pinLoc && "geolocation" in navigator) {
+      try {
+        const pos = await new Promise<GeolocationPosition>((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 8000 }));
+        lat = pos.coords.latitude; lng = pos.coords.longitude;
+      } catch { /* saved without a location */ }
+    }
     const { data, error } = await db.from("collectors")
-      .insert({ org_id: orgId, full_name: newName.trim(), phone, gender: newGender })
+      .insert({ org_id: orgId, full_name: newName.trim(), phone, gender: newGender, lat, lng })
       .select("id, full_name, phone").single();
     if (error) return setErr(error.code === "23505" ? "That phone number is already registered." : error.message);
     setCollector(data);
@@ -207,6 +215,7 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
                     </select>
                   </label>
                   <p className="muted">Phone: {normalisePhone(query) ?? "type a valid phone number above"}</p>
+                  <label className="check"><input type="checkbox" checked={pinLoc} onChange={(e) => setPinLoc(e.target.checked)} /> The collector agrees to be shown on the network map (uses this phone&apos;s location, no name shown)</label>
                   <button onClick={registerCollector}>Save collector</button>
                 </div>
               )}

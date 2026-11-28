@@ -2,7 +2,7 @@
 // Body: { email?, phone?, full_name, role, site_id?, org_id? (super admin only) }
 import { adminClient, cors, json, userClient } from "../_shared/util.ts";
 
-const ORG_ADMIN_CAN_GRANT = ["org_admin", "yard_operator", "finance", "auditor", "buyer", "producer"];
+const ORG_ADMIN_CAN_GRANT = ["org_admin", "yard_operator", "finance", "auditor", "driver", "buyer", "producer"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });

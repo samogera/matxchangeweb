@@ -15,7 +15,9 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const open = req.nextUrl.pathname.startsWith("/login") || req.nextUrl.pathname.startsWith("/auth");
+  const path = req.nextUrl.pathname;
+  const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth")
+    || path === "/robots.txt" || path === "/sitemap.xml" || path.startsWith("/opengraph-image");
   try {
     const { data } = await db.auth.getUser();
     if (!data.user && !open) return NextResponse.redirect(new URL("/login", req.url));

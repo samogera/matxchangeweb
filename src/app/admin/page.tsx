@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kes, kg, when } from "@/lib/format";
-import PageHeader from "@/components/PageHeader";
+import Greeting from "@/components/Greeting";
 import Kpi, { Delta } from "@/components/Kpi";
 import BarChart from "@/components/BarChart";
 
@@ -27,7 +27,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export default async function AdminOverview() {
-  await requirePortal("/admin");
+  const me = await requirePortal("/admin");
   const db = await supabaseServer();
   const [{ data: s }, { data: series }, { data: orgs }, { data: feed }] = await Promise.all([
     db.rpc("admin_platform_stats"),
@@ -43,13 +43,13 @@ export default async function AdminOverview() {
 
   return (
     <>
-      <PageHeader title="Platform overview" description="Everything moving through MatXchange in the last 30 days.">
+      <Greeting name={me.full_name} description="Here's everything moving through MatXchange in the last 30 days.">
         <Link className="btn secondary" href="/admin/system">System health</Link>
         <Link className="btn" href="/admin/orgs#new">Add organization</Link>
-      </PageHeader>
+      </Greeting>
 
       <div className="grid">
-        <Kpi lead label="Material recovered" value={kg(st.kg_30d)} hint={<Delta now={Number(st.kg_30d)} before={Number(st.kg_prev_30d)} />} />
+        <Kpi lead label="Material recovered" value={kg(st.kg_30d)} spark={days.slice(-14).map((d) => d.y)} hint={<Delta now={Number(st.kg_30d)} before={Number(st.kg_prev_30d)} />} />
         <Kpi label="Paid to collectors" value={kes(st.paid_cents_30d)} hint={`${st.receipts_30d ?? 0} receipts`} />
         <Kpi label="Active collectors" value={st.active_collectors_30d ?? 0} hint={`${st.collectors ?? 0} registered, ${st.collectors_new_30d ?? 0} new`} />
         <Kpi label="Yards trading" value={`${st.yards_live ?? 0} / ${(st.orgs_by_kind?.yard ?? 0) + (st.orgs_by_kind?.aggregator ?? 0)}`} hint={`${st.orgs ?? 0} organizations on the platform`} />
@@ -111,7 +111,7 @@ export default async function AdminOverview() {
           <div className="card-head"><h2>Network</h2></div>
           <dl className="facts">
             {Object.entries(KIND_LABEL).map(([k, label]) => (
-              <><dt key={`t${k}`}>{label}</dt><dd key={`d${k}`}>{st.orgs_by_kind?.[k] ?? 0}</dd></>
+              <div key={k} style={{ display: "contents" }}><dt>{label}</dt><dd>{st.orgs_by_kind?.[k] ?? 0}</dd></div>
             ))}
             <dt>People with logins</dt><dd>{st.users ?? 0}</dd>
             <dt>SMS waiting</dt><dd>{st.sms_queued ?? 0}{st.sms_failed ? <span className="pill bad" style={{ marginLeft: ".5rem" }}>{st.sms_failed} failed</span> : null}</dd>

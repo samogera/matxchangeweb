@@ -1,6 +1,9 @@
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { day, kg } from "@/lib/format";
+import Greeting from "@/components/Greeting";
+import Kpi from "@/components/Kpi";
+import Donut, { PALETTE } from "@/components/Donut";
 
 export default async function Producer() {
   const me = await requirePortal("/producer");
@@ -25,10 +28,18 @@ export default async function Producer() {
 
   return (
     <>
-      <h1>EPR credits</h1>
-      <div className="grid">
-        <div className="card stat"><div className="label">Recovered and credited to you</div><div className="value">{kg(total)}</div></div>
-        <div className="card stat"><div className="label">Certificates</div><div className="value">{certs?.length ?? 0}</div></div>
+      <Greeting name={me.full_name} description="Verified recovery credited to you, ready for your EPR filing." />
+      <div className="split">
+        <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 0 }}>
+          <Kpi lead label="Recovered for you" value={kg(total)} hint="verified at the recycler's gate" />
+          <Kpi label="Certificates" value={certs?.length ?? 0} />
+          <Kpi label="Available to buy" value={kg([...supply.values()].reduce((a, s) => a + s.kg, 0))} hint={`from ${new Set([...supply.values()].map((s) => s.yard)).size} yards`} />
+          <Kpi label="Materials on offer" value={new Set([...supply.values()].map((s) => s.material)).size} />
+        </div>
+        <section className="card">
+          <h2 style={{ marginTop: 0 }}>Supply by material</h2>
+          <Donut slices={[...supply.values()].sort((a, b) => b.kg - a.kg).slice(0, 6).map((s, i) => ({ label: `${s.material}, ${s.yard}`, value: s.kg, color: PALETTE[i] }))} caption="available" format={(n) => kg(n)} />
+        </section>
       </div>
 
       <h2>Your certificates</h2>
