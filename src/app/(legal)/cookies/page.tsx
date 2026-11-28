@@ -25,7 +25,7 @@ export default function Cookies() {
             <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lasts</th></tr></thead>
             <tbody>{ROWS.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{i === 0 ? <code>{c}</code> : c}</td>)}</tr>)}</tbody>
           </table></div>) },
-        { id: "third", h: "Third-party content", body: <p>Maps load tiles from CARTO, OpenStreetMap and Esri, and some photos load from Unsplash. These services receive your IP address to deliver the content but don&apos;t set cookies through MatXchange. Signing in with Google takes you to Google, which applies its own cookie policy.</p> },
+        { id: "third", h: "Third-party content", body: <p>Maps load tiles from Esri and OpenStreetMap, and some photos load from Unsplash. These services receive your IP address to deliver the content but don&apos;t set cookies through MatXchange. Signing in with Google takes you to Google, which applies its own cookie policy.</p> },
         { id: "control", h: "Your choices", body: <p>Necessary cookies are always on because sign-in and security depend on them. Preferences and analytics are off until you allow them. You can also block or delete cookies in your browser settings; if you block necessary cookies you won&apos;t be able to sign in.</p> },
         { id: "contact", h: "Questions", body: <p>Email <a href="mailto:samuel@matxchange.co.ke">samuel@matxchange.co.ke</a>.</p> },
       ]} />

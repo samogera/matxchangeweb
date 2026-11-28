@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ValueChain from "@/components/admin/ValueChain";
+import LiveFeed from "@/components/admin/LiveFeed";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kes, kg, when } from "@/lib/format";
@@ -29,11 +31,10 @@ const KIND_LABEL: Record<string, string> = {
 export default async function AdminOverview() {
   const me = await requirePortal("/admin");
   const db = await supabaseServer();
-  const [{ data: s }, { data: series }, { data: orgs }, { data: feed }] = await Promise.all([
+  const [{ data: s }, { data: series }, { data: orgs }] = await Promise.all([
     db.rpc("admin_platform_stats"),
     db.rpc("admin_daily_series", { p_days: 30 }),
     db.rpc("admin_org_table"),
-    db.from("audit_log").select("id, table_name, action, at, new_row").order("at", { ascending: false }).limit(12),
   ]);
   const st = (s ?? {}) as Stats;
   const days = ((series ?? []) as { day: string; kg: number; cents: number }[]).map((d) => ({ x: d.day, y: Number(d.kg) }));
@@ -55,6 +56,7 @@ export default async function AdminOverview() {
         <Kpi label="Yards trading" value={`${st.yards_live ?? 0} / ${(st.orgs_by_kind?.yard ?? 0) + (st.orgs_by_kind?.aggregator ?? 0)}`} hint={`${st.orgs ?? 0} organizations on the platform`} />
       </div>
 
+      <ValueChain />
       <div className="split">
         <section className="card">
           <div className="card-head"><h2>Daily intake</h2><span className="spacer" /><span className="muted">kg, Nairobi time</span></div>
@@ -116,30 +118,10 @@ export default async function AdminOverview() {
             <dt>People with logins</dt><dd>{st.users ?? 0}</dd>
             <dt>SMS waiting</dt><dd>{st.sms_queued ?? 0}{st.sms_failed ? <span className="pill bad" style={{ marginLeft: ".5rem" }}>{st.sms_failed} failed</span> : null}</dd>
           </dl>
-          <h2>Latest activity</h2>
-          <ul className="feed">
-            {(feed ?? []).map((e: { id: number; table_name: string; action: string; at: string; new_row: Record<string, unknown> | null }) => (
-              <li key={e.id}>
-                <span>{describe(e.table_name, e.action, e.new_row)}</span>
-                <time>{when(e.at)}</time>
-              </li>
-            ))}
-            {!feed?.length && <li><span className="muted">Nothing yet.</span><time /></li>}
-          </ul>
         </section>
       </div>
+      <LiveFeed />
     </>
   );
 }
 
-function describe(table: string, action: string, row: Record<string, unknown> | null) {
-  const r = row ?? {};
-  const verb = action === "INSERT" ? "New" : action === "DELETE" ? "Removed" : "Updated";
-  const name: Record<string, string> = {
-    collections: `receipt ${r.receipt_no ?? ""}`, payouts: `payout (${r.status ?? ""})`, batches: `batch ${r.code ?? ""}`,
-    sales_orders: `order ${r.order_no ?? ""}`, invoices: `invoice ${r.invoice_no ?? ""}`, collectors: `collector ${r.full_name ?? ""}`,
-    epr_credits: "EPR credit", epr_certificates: `certificate ${r.cert_no ?? ""}`, profiles: `user ${r.full_name ?? ""}`,
-    price_list_items: "price", stock_movements: "stock movement", collection_lines: "receipt line",
-  };
-  return `${verb} ${name[table] ?? table}`;
-}

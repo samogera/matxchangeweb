@@ -16,7 +16,10 @@ export default async function Collectors({ searchParams }: { searchParams: Promi
   const db = await supabaseServer();
   let req = db.from("collectors").select("id, full_name, phone, gender, ward, created_at, payout_method, organizations(name)").order("created_at", { ascending: false }).limit(300);
   if (q) req = req.or(`full_name.ilike.%${q.replace(/[,()]/g, "")}%,phone.like.%${q.replace(/\D/g, "")}%`);
-  const [{ data }, { data: earn }] = await Promise.all([req, db.from("v_collector_earnings").select("collector_id, kg, earned_cents, last_visit")]);
+  const [{ data }, { data: earn }, { data: pk }] = await Promise.all([req, db.from("v_collector_earnings").select("collector_id, kg, earned_cents, last_visit"),
+    db.from("pickups").select("id, material_text, est_kg, location_name, status, collected_at, collectors(full_name), organizations(name)").order("collected_at", { ascending: false }).limit(50)]);
+  type PK = { id: string; material_text: string | null; est_kg: number; location_name: string | null; status: string; collected_at: string; collectors: { full_name: string } | null; organizations: { name: string } | null };
+  const pks = (pk ?? []) as unknown as PK[];
   const list = (data ?? []) as unknown as C[];
   const e = new Map<string, E>(((earn ?? []) as E[]).map((x) => [x.collector_id, x] as const));
   const genders = ["female", "male", "other", "undisclosed"].map((g, i) => ({ label: g === "undisclosed" ? "Not said" : g[0].toUpperCase() + g.slice(1), value: list.filter((c) => (c.gender ?? "undisclosed") === g).length, color: PALETTE[i] }));
@@ -49,6 +52,16 @@ export default async function Collectors({ searchParams }: { searchParams: Promi
               </tr>
             ))}
             {!list.length && <tr><td colSpan={7} className="empty">No collectors yet.</td></tr>}
+          </tbody>
+        </table></div>
+      </section>
+      <section className="card">
+        <div className="card-head"><h2>Pickups logged by collectors</h2><span className="spacer" /><span className="muted">{kg(pks.reduce((a, p) => a + Number(p.est_kg), 0))} in the latest {pks.length}</span></div>
+        <div className="scroll"><table>
+          <thead><tr><th>When</th><th>Collector</th><th>Material</th><th>Where</th><th>Selling to</th><th className="num">kg (est.)</th></tr></thead>
+          <tbody>
+            {pks.map((p) => <tr key={p.id}><td className="cell-sub">{when(p.collected_at)}</td><td>{p.collectors?.full_name ?? "Picker (no yard record yet)"}</td><td>{p.material_text ?? "—"}</td><td>{p.location_name ?? "—"}</td><td>{p.organizations?.name ?? "—"}</td><td className="num">{kg(p.est_kg)}</td></tr>)}
+            {!pks.length && <tr><td colSpan={6} className="empty">No pickups logged yet. Collectors log them from their phone under My earnings.</td></tr>}
           </tbody>
         </table></div>
       </section>

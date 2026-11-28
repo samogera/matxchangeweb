@@ -1,0 +1,170 @@
+import Link from "next/link";
+import { revalidatePath } from "next/cache";
+import { requirePortal } from "@/lib/session";
+import { supabaseServer } from "@/lib/supabase/server";
+import { kg, when } from "@/lib/format";
+import PageHeader from "@/components/PageHeader";
+import Kpi from "@/components/Kpi";
+import ActionForm from "@/components/ActionForm";
+import PremiumCard from "@/components/wallet/PremiumCard";
+import { rpc, type ActionState } from "@/lib/actions";
+
+export const metadata = { title: "Carbon credits" };
+
+type Est = { material: string; kg: number; factor: number; tco2e: number };
+type Project = { id: string; name: string; methodology: string; market: string; kncr_project_id: string | null; county: string | null; status: string; created_at: string };
+type Iss = { id: string; project_id: string; period_start: string; period_end: string; material_kg: number; tco2e: number; receipts: number; collectors: number;
+  women_share: number | null; evidence_hash: string; status: string; kncr_ref: string | null; serial_range: string | null; buyer: string | null; created_at: string };
+const STATUS: Record<string, string> = { draft: "Draft", submitted: "Submitted to KNCR", verified: "Verified", issued: "Issued", retired: "Retired", rejected: "Rejected" };
+const t = (n: number) => `${Number(n).toLocaleString("en-KE", { maximumFractionDigits: 2 })} tCO₂e`;
+
+async function newProject(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
+  const db = await supabaseServer();
+  const { error } = await db.from("carbon_projects").insert({ name: f.get("name"), county: f.get("county") || null, market: f.get("market"), kncr_project_id: f.get("kncr") || null });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/carbon");
+  return { ok: "Project created" };
+}
+async function newIssuance(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
+  return rpc("create_carbon_issuance", { p_project: f.get("project"), p_from: f.get("from"), p_to: f.get("to") }, "Monitoring period frozen with its evidence fingerprint", "/admin/carbon");
+}
+async function updateIssuance(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
+  const db = await supabaseServer();
+  const status = String(f.get("status"));
+  const stamp: Record<string, string> = { submitted: "submitted_at", issued: "issued_at", retired: "retired_at" };
+  const { error } = await db.from("carbon_issuances").update({
+    status, kncr_ref: f.get("kncr_ref") || null, serial_range: f.get("serial_range") || null, buyer: f.get("buyer") || null,
+    ...(stamp[status] ? { [stamp[status]]: new Date().toISOString() } : {}),
+  }).eq("id", String(f.get("id")));
+  if (error) return { error: error.message };
+  revalidatePath("/admin/carbon");
+  return { ok: "Saved" };
+}
+
+export default async function Carbon({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  await requirePortal("/admin");
+  const sp = await searchParams;
+  const today = new Date().toISOString().slice(0, 10);
+  const monthStart = today.slice(0, 8) + "01";
+  const from = sp.from ?? monthStart, to = sp.to ?? today;
+  const db = await supabaseServer();
+  const [{ data: est }, { data: all }, { data: projects }, { data: issuances }] = await Promise.all([
+    db.rpc("carbon_estimate", { p_from: from, p_to: to }),
+    db.rpc("carbon_estimate", { p_from: "2020-01-01", p_to: today }),
+    db.from("carbon_projects").select("*").order("created_at"),
+    db.from("carbon_issuances").select("*").order("period_end", { ascending: false }),
+  ]);
+  const e = (est ?? []) as Est[], everything = (all ?? []) as Est[];
+  const ps = (projects ?? []) as Project[], is = (issuances ?? []) as Iss[];
+  const sum = (xs: Est[], k: "kg" | "tco2e") => xs.reduce((a, x) => a + Number(x[k]), 0);
+  const issued = is.filter((x) => ["issued", "retired"].includes(x.status)).reduce((a, x) => a + Number(x.tco2e), 0);
+  const maxT = Math.max(0.001, ...e.map((x) => Number(x.tco2e)));
+
+  return (
+    <>
+      <PageHeader title="Carbon credits" description="Emissions avoided by every weighed kilo, packaged for the Kenya National Carbon Registry with a tamper-evident evidence trail.">
+        <a className="btn" href="#period">Prepare a monitoring period</a>
+      </PageHeader>
+
+      <div className="split">
+        <PremiumCard amount={t(sum(everything, "tco2e"))} label="AVOIDED, ALL TIME" title="MatXchange carbon" subtitle={`${kg(sum(everything, "kg"))} recycled`} on={issued > 0} />
+        <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 0 }}>
+          <Kpi lead label="This period" value={t(sum(e, "tco2e"))} hint={`${from} to ${to}`} />
+          <Kpi label="Material in period" value={kg(sum(e, "kg"))} />
+          <Kpi label="Issued or retired" value={t(issued)} hint={`${is.length} monitoring periods`} />
+          <Kpi label="Projects" value={ps.length} hint={`${ps.filter((p) => p.status === "registered").length} registered on KNCR`} />
+        </div>
+      </div>
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Avoided emissions by material</h2><span className="spacer" />
+          <form className="inline">
+            <input type="date" name="from" defaultValue={from} aria-label="From" /><input type="date" name="to" defaultValue={to} aria-label="To" />
+            <button className="secondary">Show</button>
+          </form>
+        </div>
+        <div className="bars">
+          {e.map((x) => (
+            <div key={x.material} className="b">
+              <div className="row1"><span>{x.material} <span className="cell-sub">· {kg(x.kg)} × {x.factor} kg CO₂e/kg</span></span><b>{t(x.tco2e)}</b></div>
+              <div className="rail"><span style={{ width: `${(100 * Number(x.tco2e)) / maxT}%`, background: "linear-gradient(90deg,#5F8A5A,#8FC79A)" }} /></div>
+            </div>
+          ))}
+          {!e.length && <p className="muted">No weighed material in this period yet.</p>}
+        </div>
+        <p className="cell-sub" style={{ marginBottom: 0 }}>Factors are set per material under <Link href="/admin/materials">Materials</Link>. Replace the defaults with the factors in your approved methodology before submitting.</p>
+      </section>
+
+      <section className="card" id="period">
+        <h2 style={{ marginTop: 0 }}>Monitoring periods</h2>
+        <div className="scroll"><table>
+          <thead><tr><th>Period</th><th className="num">Material</th><th className="num">Avoided</th><th>Evidence</th><th>Status and registry details</th></tr></thead>
+          <tbody>
+            {is.map((x) => (
+              <tr key={x.id}>
+                <td><div className="cell-main">{x.period_start} → {x.period_end}</div><div className="cell-sub">{ps.find((p) => p.id === x.project_id)?.name} · {x.receipts} receipts, {x.collectors} collectors{x.women_share != null ? `, ${x.women_share}% women` : ""}</div></td>
+                <td className="num">{kg(x.material_kg)}</td>
+                <td className="num"><b>{t(x.tco2e)}</b></td>
+                <td><span className="mono" title={x.evidence_hash}>{x.evidence_hash.slice(0, 12)}…</span><div><Link href={`/admin/carbon/${x.id}/export`} prefetch={false}>Download for KNCR</Link></div></td>
+                <td>
+                  <ActionForm action={updateIssuance} submit="Save" variant="secondary">
+                    <input type="hidden" name="id" value={x.id} />
+                    <select name="status" defaultValue={x.status} aria-label="Status">{Object.entries(STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                    <input name="kncr_ref" defaultValue={x.kncr_ref ?? ""} placeholder="KNCR reference" aria-label="KNCR reference" />
+                    <input name="serial_range" defaultValue={x.serial_range ?? ""} placeholder="Serial numbers" aria-label="Serial numbers" />
+                    <input name="buyer" defaultValue={x.buyer ?? ""} placeholder="Buyer" aria-label="Buyer" />
+                  </ActionForm>
+                </td>
+              </tr>
+            ))}
+            {!is.length && <tr><td colSpan={5} className="empty">No monitoring periods yet. Create a project, then freeze a period below.</td></tr>}
+          </tbody>
+        </table></div>
+        {ps.length > 0 && (
+          <ActionForm action={newIssuance} submit="Freeze period" className="grid-form">
+            <label>Project<select name="project" required>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label>From<input type="date" name="from" defaultValue={from} required /></label>
+            <label>To<input type="date" name="to" defaultValue={to} required /></label>
+          </ActionForm>
+        )}
+      </section>
+
+      <div className="split even">
+        <section className="card">
+          <h2 style={{ marginTop: 0 }}>Projects</h2>
+          <ul className="txl">
+            {ps.map((p) => (
+              <li key={p.id}>
+                <span className="tx-ic in" aria-hidden="true">☁</span>
+                <div style={{ minWidth: 0 }}><div className="tx-t">{p.name}</div><div className="tx-s">{p.market} · {p.county ?? "Kenya"} · {p.kncr_project_id ? `KNCR ${p.kncr_project_id}` : "not yet on KNCR"}</div></div>
+                <div className="tx-a"><span className="pill">{p.status}</span><small>{when(p.created_at).split(",")[0]}</small></div>
+              </li>
+            ))}
+            {!ps.length && <li style={{ display: "block" }} className="muted">No projects yet.</li>}
+          </ul>
+          <ActionForm action={newProject} submit="Create project" className="grid-form">
+            <label>Project name<input name="name" required placeholder="Nairobi plastics recovery" /></label>
+            <label>County<input name="county" placeholder="Nairobi" /></label>
+            <label>Market<select name="market" defaultValue="voluntary"><option value="voluntary">Voluntary</option><option value="compliance">Compliance</option><option value="article6">Article 6</option></select></label>
+            <label>KNCR project ID<input name="kncr" placeholder="Once registered" /></label>
+          </ActionForm>
+        </section>
+        <section className="card kncr">
+          <h2 style={{ marginTop: 0 }}>Kenya National Carbon Registry</h2>
+          <p>Kenya launched its National Carbon Registry (KNCR) in February 2026. NEMA runs it with the Climate Change Directorate, and every carbon project in Kenya is recorded there.</p>
+          <ol>
+            <li>Create a project here and register it on KNCR. Then add the project ID it gives you.</li>
+            <li>Freeze each monitoring period. MatXchange totals the weighed, posted receipts and seals them with a SHA-256 fingerprint, so a tonne can never be counted twice.</li>
+            <li>Download the period file and submit it with your verification report on the KNCR portal.</li>
+            <li>Record the KNCR reference and serial numbers here when credits are issued, and the buyer when they&apos;re retired.</li>
+          </ol>
+          <p className="cell-sub" style={{ marginBottom: 0 }}>KNCR doesn&apos;t offer a public API yet, so submission is a file upload for now. The export follows the registry&apos;s project and issuance fields, so a direct connection can be added once NEMA opens one.</p>
+        </section>
+      </div>
+    </>
+  );
+}

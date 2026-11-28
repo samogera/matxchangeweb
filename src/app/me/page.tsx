@@ -4,6 +4,9 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { kes, kg, when } from "@/lib/format";
 import Greeting from "@/components/Greeting";
 import Status from "@/components/Status";
+import PayCard from "@/components/PayCard";
+import PremiumCard from "@/components/wallet/PremiumCard";
+import LogPickup from "./LogPickup";
 
 export const metadata = { title: "My earnings" };
 
@@ -11,12 +14,17 @@ export const metadata = { title: "My earnings" };
 export default async function MyEarnings() {
   const me = await requirePortal("/me");
   const db = await supabaseServer();
-  const [{ data: receipts }, { data: profile }] = await Promise.all([
+  const [{ data: receipts }, { data: profile }, { data: materials }, { data: yards }, { data: pickups }] = await Promise.all([
     db.from("collections")
       .select("id, receipt_no, posted_at, total_kg, total_cents, status, organizations(name), payouts(status, mpesa_receipt), collection_lines(weight_kg, amount_cents, materials(name))")
       .order("posted_at", { ascending: false }).limit(100),
     db.from("collectors").select("payout_method, mpesa_phone, phone, bank_name, bank_account_last4").limit(1).maybeSingle(),
+    db.from("materials").select("id, name").eq("active", true).order("name"),
+    db.from("organizations").select("id, name").in("kind", ["yard", "aggregator"]).order("name"),
+    db.from("pickups").select("id, material_text, est_kg, location_name, status, collected_at, organizations(name)").order("collected_at", { ascending: false }).limit(30),
   ]);
+  type PU = { id: string; material_text: string | null; est_kg: number; location_name: string | null; status: string; collected_at: string; organizations: { name: string } | null };
+  const pus = (pickups ?? []) as unknown as PU[];
   type R = { id: string; receipt_no: string; posted_at: string; total_kg: number; total_cents: number; status: string; organizations: { name: string };
     payouts: { status: string; mpesa_receipt: string | null }[]; collection_lines: { weight_kg: number; amount_cents: number; materials: { name: string } }[] };
   const rs = (receipts ?? []) as unknown as R[];
@@ -40,17 +48,16 @@ export default async function MyEarnings() {
         <Link className="btn secondary" href="/reports/new">Report waste</Link>
       </Greeting>
       <div className="split">
-        <div className="wallet">
-          <div className="label">Paid to you</div>
-          <div className="big">KES {whole}</div>
-          <div className="chips2">
-            <div><span className="label">This month</span><b>{kes(month.reduce((a, r) => a + Number(r.total_cents), 0))}</b></div>
-            <div><span className="label">On the way</span><b>{kes(waiting)}</b></div>
-            <div><span className="label">Recovered</span><b>{kg(totalKg)}</b></div>
+        <div className="wallet-side">
+          <PremiumCard amount={`KES ${whole}`} label="PAID TO YOU" title="Collector wallet" subtitle={`${kg(totalKg)} recovered`} on={waiting > 0} />
+          <div className="wallet-meta">
+            <div><span>This month</span><b className="up">{kes(month.reduce((a, r) => a + Number(r.total_cents), 0))}</b></div>
+            <div><span>On the way</span><b>{kes(waiting)}</b></div>
           </div>
-          <p className="label" style={{ margin: "1rem 0 0", fontSize: "var(--step--1)" }}>
-            Paid by {profile?.payout_method === "bank" ? `${profile.bank_name ?? "bank"} •••• ${profile.bank_account_last4 ?? ""}` : `M-Pesa ${profile?.mpesa_phone ?? profile?.phone ?? ""}`}
-          </p>
+          <PayCard compact m={{ id: "payout", kind: profile?.payout_method === "bank" ? "bank" : "mpesa", label: me.full_name ?? "My account",
+            provider: profile?.payout_method === "bank" ? profile?.bank_name ?? "Bank" : "Safaricom", holder_name: me.full_name,
+            last4: profile?.bank_account_last4 ?? null, shortcode: profile?.payout_method === "bank" ? null : (profile?.mpesa_phone ?? profile?.phone ?? null),
+            branch: null, expiry: null, is_default: true }} />
         </div>
         <section className="card">
           <h2 style={{ marginTop: 0 }}>What earns you the most</h2>
@@ -66,8 +73,24 @@ export default async function MyEarnings() {
           </div>
         </section>
       </div>
+      <div className="split">
+        <LogPickup materials={(materials ?? []) as { id: string; name: string }[]} yards={(yards ?? []) as { id: string; name: string }[]} />
+        <section className="card">
+          <div className="card-head"><h2>My pickups</h2><span className="spacer" /><b>{kg(pus.filter((p) => p.status !== "cancelled").reduce((a, p) => a + Number(p.est_kg), 0))}</b></div>
+          <ul className="txl">
+            {pus.map((p) => (
+              <li key={p.id}>
+                <span className="tx-ic in" aria-hidden="true">♻</span>
+                <div style={{ minWidth: 0 }}><div className="tx-t">{p.material_text ?? "Material"}</div><div className="tx-s">{when(p.collected_at)}{p.location_name ? ` · ${p.location_name}` : ""}{p.organizations ? ` · to ${p.organizations.name}` : ""}</div></div>
+                <div className="tx-a">{kg(p.est_kg)}<small>{p.status === "sold" ? "sold" : "logged"}</small></div>
+              </li>
+            ))}
+            {!pus.length && <li style={{ display: "block" }} className="muted">Log what you collect each day. It builds your record, and yards see what&apos;s coming.</li>}
+          </ul>
+        </section>
+      </div>
       <section className="card">
-        <h2 style={{ marginTop: 0 }}>Transactions</h2>
+        <h2 style={{ marginTop: 0 }}>Payments from yards</h2>
         <div className="scroll"><table>
           <thead><tr><th>Yard</th><th>Materials</th><th className="num">Weight</th><th>Status</th><th className="num">Amount</th></tr></thead>
           <tbody>

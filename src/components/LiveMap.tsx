@@ -23,8 +23,8 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
  * between GPS pings and turn to face the way they're driving, places, and travelled routes.
  */
 export default function LiveMap({
-  vehicles = [], places = [], route = [], dots = [], height = 420, live = true, focusId,
-}: { vehicles?: MapVehicle[]; places?: MapPlace[]; route?: [number, number][]; dots?: [number, number][]; height?: number; live?: boolean; focusId?: string }) {
+  vehicles = [], places = [], route = [], planned = [], dots = [], height = 420, live = true, focusId, flush,
+}: { vehicles?: MapVehicle[]; places?: MapPlace[]; route?: [number, number][]; planned?: [number, number][]; dots?: [number, number][]; height?: number | string; live?: boolean; focusId?: string; flush?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,30 +39,35 @@ export default function LiveMap({
       map.on("focus click", () => map.scrollWheelZoom.enable());
       map.on("blur mouseout", () => map.scrollWheelZoom.disable());
 
-      const streets = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        maxZoom: 20, subdomains: "abcd",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      });
-      const satellite = L.layerGroup([
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-          maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics",
-        }),
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }),
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, opacity: 0.7 }),
-      ]);
-      streets.addTo(map);
+      // Tile sources that need no API key. Esri for streets, light and satellite; OpenStreetMap as a fallback.
+      const esri = (svc: string, o: Record<string, unknown> = {}) =>
+        L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, ...o });
+      const osm = () => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+      const layers: Record<string, ReturnType<typeof L.layerGroup>> = {
+        map: L.layerGroup([esri("World_Street_Map", { attribution: "Map &copy; Esri, HERE, Garmin, OpenStreetMap contributors" })]),
+        light: L.layerGroup([esri("Canvas/World_Light_Gray_Base", { attribution: "&copy; Esri, HERE, Garmin, OpenStreetMap" }), esri("Canvas/World_Light_Gray_Reference")]),
+        sat: L.layerGroup([esri("World_Imagery", { attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }),
+          esri("Reference/World_Boundaries_and_Places"), esri("Reference/World_Transportation", { opacity: 0.7 })]),
+      };
+      let current = "map";
+      let failed = 0;
+      layers.map.addTo(map);
+      layers.map.eachLayer((t) => t.on("tileerror", () => {
+        if (++failed === 6 && current === "map") { map.removeLayer(layers.map); layers.map = L.layerGroup([osm()]); layers.map.addTo(map); }
+      }));
 
-      // Map / Satellite switch, like Google Maps
+      // Map / Light / Satellite switch, like Google Maps
       const Switch = L.Control.extend({
         onAdd() {
           const box = L.DomUtil.create("div", "map-switch");
-          box.innerHTML = `<button type="button" aria-pressed="true" data-k="map">Map</button><button type="button" aria-pressed="false" data-k="sat">Satellite</button>`;
+          box.innerHTML = `<button type="button" aria-pressed="true" data-k="map">Map</button><button type="button" aria-pressed="false" data-k="light">Light</button><button type="button" aria-pressed="false" data-k="sat">Satellite</button>`;
           L.DomEvent.disableClickPropagation(box);
           box.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => {
-            const sat = b.dataset.k === "sat";
-            if (sat) { map.removeLayer(streets); satellite.addTo(map); } else { map.removeLayer(satellite); streets.addTo(map); }
+            const k = b.dataset.k!;
+            if (k === current) return;
+            map.removeLayer(layers[current]); layers[k].addTo(map); current = k;
             box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-            el.current?.classList.toggle("sat", sat);
+            el.current?.classList.toggle("sat", k === "sat");
           }));
           return box;
         },
@@ -81,6 +86,11 @@ export default function LiveMap({
         L.polyline(route, { color: "#ffffff", weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(map);
         L.polyline(route, { color: "#1a73e8", weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
         bounds.push(...route);
+      }
+      if (planned.length > 1) {
+        // the road still ahead: dashed, like a navigation preview
+        L.polyline(planned, { color: "#232125", weight: 3.5, opacity: 0.85, dashArray: "2 9", lineCap: "round" }).addTo(map);
+        bounds.push(...planned);
       }
       dots.forEach(([lat, lng]) => {
         L.circleMarker([lat, lng], { radius: 4.5, color: "#fff", weight: 1.5, fillColor: "#9a5418", fillOpacity: 0.85 }).addTo(map);
@@ -172,7 +182,7 @@ export default function LiveMap({
     })();
     return () => { cancelled = true; cleanup(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(vehicles), JSON.stringify(places), JSON.stringify(route), JSON.stringify(dots), focusId, live]);
+  }, [JSON.stringify(vehicles), JSON.stringify(places), JSON.stringify(route), JSON.stringify(planned), JSON.stringify(dots), focusId, live]);
 
-  return <div ref={el} className="map gmap" style={{ height }} role="region" aria-label="Map" />;
+  return <div ref={el} className={`map gmap${flush ? " flush" : ""}`} style={{ height }} role="region" aria-label="Map" />;
 }

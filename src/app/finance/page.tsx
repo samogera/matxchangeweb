@@ -4,8 +4,11 @@ import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kes, toCents, when } from "@/lib/format";
 import Greeting from "@/components/Greeting";
-import Kpi from "@/components/Kpi";
-import PayCard, { type Method } from "@/components/PayCard";
+import { type Method } from "@/components/PayCard";
+import WalletStack from "@/components/wallet/WalletStack";
+import Pocket from "@/components/wallet/Pocket";
+import FlowChart from "@/components/wallet/FlowChart";
+import TxIcon from "@/components/wallet/TxIcon";
 import ActionForm from "@/components/ActionForm";
 import { rpc, type ActionState } from "@/lib/actions";
 
@@ -39,117 +42,138 @@ async function topUp(_: ActionState, f: FormData): Promise<ActionState> {
     "Top-up recorded", "/finance");
 }
 
-export default async function Wallet({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
+export default async function Wallet({ searchParams }: { searchParams: Promise<{ k?: string; q?: string }> }) {
   const me = await requirePortal("/finance");
-  const { k = "all" } = await searchParams;
+  const { k = "all", q: search = "" } = await searchParams;
   const db = await supabaseServer();
-  let q = db.from("wallet_entries").select("id, kind, amount_cents, description, reference, at, method_id").eq("org_id", me.org_id!).order("at", { ascending: false }).limit(100);
+  let q = db.from("wallet_entries").select("id, kind, amount_cents, description, reference, at, method_id").eq("org_id", me.org_id!).order("at", { ascending: false }).limit(60);
   if (k !== "all") q = q.eq("kind", k);
-  const [{ data: w }, { data: methods }, { data: entries }, { data: pending }] = await Promise.all([
+  if (search.trim()) q = q.or(`description.ilike.%${search.trim().replace(/[%,()]/g, "")}%,reference.ilike.%${search.trim().replace(/[%,()]/g, "")}%`);
+  const since = new Date(); since.setMonth(since.getMonth() - 5, 1); since.setHours(0, 0, 0, 0);
+  const [{ data: w }, { data: methods }, { data: entries }, { data: pending }, { data: hist }] = await Promise.all([
     db.from("v_wallet").select("*").eq("org_id", me.org_id!).maybeSingle(),
     db.from("payment_methods").select("*").eq("org_id", me.org_id!).eq("active", true).order("is_default", { ascending: false }).order("created_at"),
     q,
-    db.from("payouts").select("amount_cents").eq("org_id", me.org_id!).eq("status", "pending_approval"),
+    db.from("payouts").select("id, amount_cents, status, created_at, collectors(full_name)").eq("org_id", me.org_id!).in("status", ["pending_approval", "approved", "queued"]).order("created_at").limit(8),
+    db.from("wallet_entries").select("amount_cents, at").eq("org_id", me.org_id!).gte("at", since.toISOString()).limit(5000),
   ]);
   const ms = (methods ?? []) as Method[];
   const byId = new Map<string, Method>(ms.map((m) => [m.id, m] as const));
   const bal = Number(w?.balance_cents ?? 0);
-  const whole = Math.trunc(bal / 100).toLocaleString("en-KE");
-  const cents = String(Math.abs(bal % 100)).padStart(2, "0");
-  const approvals = (pending ?? []).length;
+  const inC = Number(w?.in_30d_cents ?? 0), outC = Number(w?.out_30d_cents ?? 0);
+  type P = { id: string; amount_cents: number; status: string; created_at: string; collectors: { full_name: string } | null };
+  const pend = (pending ?? []) as unknown as P[];
+  const approvals = pend.filter((p) => p.status === "pending_approval").length;
+  const runway = outC > 0 ? Math.max(0, Math.floor(bal / (outC / 30))) : null;
+
+  // money out by month, for the chart
+  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(since); d.setMonth(since.getMonth() + i); return d; });
+  const series = months.map((d) => ({
+    label: d.toLocaleString("en-KE", { month: "short" }),
+    value: ((hist ?? []) as { amount_cents: number; at: string }[]).filter((e) => { const t = new Date(e.at); return t.getMonth() === d.getMonth() && t.getFullYear() === d.getFullYear() && e.amount_cents < 0; })
+      .reduce((a, e) => a - Number(e.amount_cents), 0),
+  }));
+  const es = (entries ?? []) as Entry[];
+  const today = new Date().toDateString();
+  const groups: [string, Entry[]][] = [["Today", es.filter((e) => new Date(e.at).toDateString() === today)], ["Earlier", es.filter((e) => new Date(e.at).toDateString() !== today)]];
 
   return (
     <>
-      <Greeting name={me.full_name} description="Your payout float, payment methods and every shilling in and out." >
+      <Greeting name={me.full_name} description="Your payout float, payment methods and every shilling in and out.">
         <Link className="btn secondary" href="/finance/payouts">Payouts{approvals ? ` · ${approvals} to approve` : ""}</Link>
         <a className="btn" href="#topup">Record top-up</a>
       </Greeting>
 
-      <div className="split">
-        <div className="balance">
-          <div className="bh">
-            <div><b>Payout float</b><small>Available to pay collectors</small></div>
-            <span className="pill" style={{ background: "rgba(255,255,255,.12)", color: "#fff" }}>KES</span>
+      <div className="wallet-grid">
+        <div className="wallet-side">
+          <Pocket label="Payout float" amountCents={bal} caption={`${kes(Number(w?.committed_cents ?? 0))} committed to collectors`} cards={["card", "bank", "mpesa"]} />
+          <div className="wallet-meta">
+            <div><span>Money in, 30 days</span><b className="up">↑ {kes(inC)}</b></div>
+            <div><span>Money out, 30 days</span><b className="down">↓ {kes(outC)}</b></div>
+            <div><span>Currency</span><b>KES, Kenya shilling</b></div>
+            <div><span>M-Pesa reports</span><b>{w?.provider_balance_cents != null ? kes(w.provider_balance_cents) : "Not connected"}</b></div>
           </div>
-          <div className="inner">
-            <div className="amount">
-              <div className="l">Available funds</div>
-              <div className="v">{bal < 0 ? "−" : ""}KES {whole.replace("-", "")}<span className="c">.{cents}</span></div>
-            </div>
-            <div className="acts">
-              <a href="#topup">Top up</a>
-              <Link href="/finance/payouts">Pay out</Link>
-            </div>
-          </div>
-          <div className="sub">
-            <div>In, 30 days<b>{kes(w?.in_30d_cents ?? 0)}</b></div>
-            <div>Out, 30 days<b>{kes(w?.out_30d_cents ?? 0)}</b></div>
-            <div>Committed<b>{kes(w?.committed_cents ?? 0)}</b></div>
-            <div>M-Pesa reports<b>{w?.provider_balance_cents != null ? kes(w.provider_balance_cents) : "Not connected"}</b></div>
-          </div>
-        </div>
-        <section className="card">
-          <h2 style={{ marginTop: 0 }}>Health</h2>
-          <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 0 }}>
-            <Kpi label="Waiting approval" value={approvals} hint={kes((pending ?? []).reduce((a: number, p: { amount_cents: number }) => a + Number(p.amount_cents), 0))} />
-            <Kpi label="Runway" value={Number(w?.out_30d_cents) > 0 ? `${Math.max(0, Math.floor(bal / (Number(w?.out_30d_cents) / 30)))} days` : "—"} hint="at the last 30 days' pace" />
-          </div>
-          {bal < Number(w?.committed_cents ?? 0) && (
-            <div className="banner" style={{ marginTop: "1rem", marginBottom: 0 }}>
-              Float is below what is already committed to collectors. Top up before approving more payouts.
-            </div>
+          {bal < Number(w?.committed_cents ?? 0) && <div className="banner" style={{ margin: 0 }}>Float is below what is already committed to collectors. Top up before approving more payouts.</div>}
+          <h2 style={{ margin: ".5rem 0 0" }}>My wallets</h2>
+          <WalletStack methods={ms} />
+          {ms.filter((m) => !m.is_default).length > 0 && (
+            <ActionForm action={makeDefault} submit="Make default" variant="secondary" className="inline">
+              <select name="id" aria-label="Payment method">{ms.filter((m) => !m.is_default).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>
+            </ActionForm>
           )}
-        </section>
-      </div>
+          <a className="addcard" href="#add-method">＋ Add M-Pesa, bank or card</a>
+        </div>
 
-      <div className="card-head" style={{ marginTop: "1.5rem" }}><h2>Payment methods</h2></div>
-      <div className="paycards">
-        {ms.map((m) => (
-          <div key={m.id}>
-            <PayCard m={m} selected={m.is_default} />
-            {!m.is_default && (
-              <ActionForm action={makeDefault} submit="Make default" variant="secondary" className="inline">
-                <input type="hidden" name="id" value={m.id} />
-              </ActionForm>
-            )}
+        <section className="card">
+          <div className="card-head">
+            <h2>Payments</h2><span className="spacer" />
+            <form className="searchbox" role="search">
+              <input type="hidden" name="k" value={k} />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input name="q" defaultValue={search} placeholder="Search" aria-label="Search payments" />
+            </form>
           </div>
-        ))}
-        <a className="add-method" href="#add-method"><span><b style={{ fontSize: "1.6rem" }}>+</b><br />Add M-Pesa, bank or card</span></a>
-      </div>
-
-      <section className="card" style={{ marginTop: "1.5rem" }}>
-        <div className="card-head">
-          <h2>Transaction history</h2><span className="spacer" />
-          <nav className="seg" style={{ margin: 0 }} aria-label="Filter">
-            {[["all", "All"], ["topup", "Top-ups"], ["payout", "Payouts"], ["fee", "Fees"], ["adjustment", "Adjustments"]].map(([key, label]) => (
+          <nav className="utabs" aria-label="Filter">
+            {[["all", "All payments"], ["topup", "Top-ups"], ["payout", "Payouts"], ["fee", "Fees"], ["adjustment", "Adjustments"]].map(([key, label]) => (
               <Link key={key} href={`/finance?k=${key}`} aria-current={key === k ? "page" : undefined}>{label}</Link>
             ))}
           </nav>
-        </div>
-        <div className="scroll">
-          <table>
-            <thead><tr><th>When</th><th>Description</th><th>Type</th><th>Method</th><th>Reference</th><th className="num">Amount</th></tr></thead>
-            <tbody>
-              {((entries ?? []) as Entry[]).map((e) => {
-                const m = e.method_id ? byId.get(e.method_id) : undefined;
-                return (
-                  <tr key={e.id}>
-                    <td className="cell-sub">{when(e.at)}</td>
-                    <td className="cell-main">{e.description}</td>
-                    <td><span className={`pill ${e.amount_cents > 0 ? "good" : "copper"}`}>{e.kind.replace("_", " ")}</span></td>
-                    <td>{m ? <span className="method-tag"><i className={m.kind} />{m.kind === "mpesa" ? "M-Pesa" : `•••• ${m.last4}`}</span> : "—"}</td>
-                    <td className="mono">{e.reference ?? "—"}</td>
-                    <td className="num" style={{ color: e.amount_cents > 0 ? "var(--good)" : "var(--ink)", fontWeight: 600 }}>
-                      {e.amount_cents > 0 ? "+" : "−"}{kes(Math.abs(e.amount_cents))}
-                    </td>
-                  </tr>
-                );
-              })}
-              {!entries?.length && <tr><td colSpan={6} className="empty">No transactions yet. Record your first float top-up below.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
+          {groups.map(([g, list]) => list.length > 0 && (
+            <div key={g}>
+              <div className="tx-group">{g}</div>
+              <ul className="txl">
+                {list.map((e) => {
+                  const m = e.method_id ? byId.get(e.method_id) : undefined;
+                  return (
+                    <li key={e.id}>
+                      <TxIcon kind={m?.kind ?? (e.amount_cents > 0 ? "in" : "out")} />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="tx-t">{e.description}</div>
+                        <div className="tx-s">{when(e.at)}{m ? ` · ${m.kind === "mpesa" ? "M-Pesa" : `•••• ${m.last4}`}` : ""}{e.reference ? ` · ${e.reference}` : ""}</div>
+                      </div>
+                      <div className={`tx-a ${e.amount_cents > 0 ? "in" : ""}`}>{e.amount_cents > 0 ? "+ " : "− "}{kes(Math.abs(e.amount_cents))}<small>{e.kind.replace("_", " ")}</small></div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          {!es.length && <p className="empty">{search ? "No payments match your search." : "No transactions yet. Record your first float top-up below."}</p>}
+
+          <div className="card-head" style={{ marginTop: "1.25rem" }}><h2>Upcoming payouts</h2><span className="spacer" /><Link href="/finance/payouts">See all</Link></div>
+          <ul className="txl">
+            {pend.map((p) => (
+              <li key={p.id}>
+                <TxIcon kind="mpesa" />
+                <div style={{ minWidth: 0 }}><div className="tx-t">{p.collectors?.full_name ?? "Collector"}</div><div className="tx-s">{when(p.created_at)} · {p.status === "pending_approval" ? "Needs approval" : "Sending"}</div></div>
+                <div className="tx-a">{kes(p.amount_cents)}</div>
+              </li>
+            ))}
+            {!pend.length && <li style={{ display: "block" }} className="muted">Nothing waiting. New payouts appear here as yards weigh in.</li>}
+          </ul>
+        </section>
+      </div>
+
+      <div className="split" style={{ marginTop: "1.25rem" }}>
+        <section className="card">
+          <div className="card-head"><h2>Paid out by month</h2><span className="spacer" /><b>{kes(series[series.length - 1].value)}</b></div>
+          <FlowChart points={series} format={(v) => kes(v)} />
+        </section>
+        <section className="card runway">
+          <div>
+            <span className="muted-l">Float runway</span>
+            <b>{runway == null ? "No payouts yet" : `${runway} days`}</b>
+            <span className="muted-l">at the last 30 days&apos; pace</span>
+          </div>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="16" />
+            <circle cx="60" cy="60" r="48" fill="none" stroke="url(#rw)" strokeWidth="16" strokeLinecap="round" pathLength="100"
+              strokeDasharray={`${Math.min(100, ((runway ?? 0) / 30) * 100)} 100`} transform="rotate(-90 60 60)" />
+            <defs><linearGradient id="rw"><stop offset="0" stopColor="#f0a556" /><stop offset="1" stopColor="#9a5418" /></linearGradient></defs>
+            <text x="60" y="66" textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">{runway == null ? "—" : `${Math.min(100, Math.round(((runway ?? 0) / 30) * 100))}%`}</text>
+          </svg>
+        </section>
+      </div>
 
       <div className="split even">
         <section className="card" id="topup">

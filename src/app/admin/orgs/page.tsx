@@ -36,7 +36,10 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ k
   await requirePortal("/admin");
   const { k = "all", q = "" } = await searchParams;
   const db = await supabaseServer();
-  const { data } = await db.rpc("admin_org_table");
+  const [{ data }, { data: rr }] = await Promise.all([db.rpc("admin_org_table"), db.rpc("admin_org_roles")]);
+  const roles = new Map<string, { role: string; people: number }[]>();
+  ((rr ?? []) as { org_id: string; role: string; people: number }[]).forEach((x) => roles.set(x.org_id, [...(roles.get(x.org_id) ?? []), { role: x.role, people: Number(x.people) }]));
+  const RL: Record<string, string> = { org_admin: "admin", yard_operator: "operator", finance: "finance", auditor: "auditor", driver: "driver", buyer: "buyer", producer: "producer", regulator: "regulator", collector: "collector", super_admin: "platform" };
   const all = (data ?? []) as Row[];
   const rows = all.filter((o) => (k === "all" || o.kind === k) && (!q || o.name.toLowerCase().includes(q.toLowerCase())));
   const live = all.filter((o) => o.last_intake && Date.parse(o.last_intake) > Date.now() - 7 * 864e5).length;
@@ -66,13 +69,13 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ k
       <section className="card">
         <div className="scroll">
           <table>
-            <thead><tr><th>Organization</th><th>Type</th><th>Plan</th><th className="num">People</th><th className="num">Collectors</th><th className="num">kg, 30 days</th><th className="num">Paid, 30 days</th><th>Last intake</th><th>M-Pesa</th></tr></thead>
+            <thead><tr><th>Organization</th><th>Type</th><th>Plan</th><th>Team by role</th><th className="num">Collectors</th><th className="num">kg, 30 days</th><th className="num">Paid, 30 days</th><th>Last intake</th><th>M-Pesa</th></tr></thead>
             <tbody>
               {rows.map((o) => (
                 <tr key={o.id}>
                   <td><Link className="row-link" href={`/admin/orgs/${o.id}`}>{o.name}</Link><div className="cell-sub">{o.county ?? "—"} · since {when(o.created_at).split(",")[0]}</div></td>
                   <td>{o.kind}</td><td><span className="pill">{o.plan}</span></td>
-                  <td className="num">{o.members}</td><td className="num">{o.collectors}</td>
+                  <td>{(roles.get(o.id) ?? []).length ? <div className="rolechips">{(roles.get(o.id) ?? []).map((r) => <span key={r.role}><b>{r.people}</b> {RL[r.role] ?? r.role}</span>)}</div> : <span className="cell-sub">No one yet</span>}</td><td className="num">{o.collectors}</td>
                   <td className="num">{kg(o.kg_30d)}</td><td className="num">{kes(o.paid_cents_30d)}</td>
                   <td className="cell-sub">{when(o.last_intake)}</td>
                   <td>{o.payouts_enabled ? <span className="pill good">On</span> : <span className="pill">Off</span>}</td>
