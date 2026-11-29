@@ -7,7 +7,7 @@ import Status from "@/components/Status";
 import PayCard from "@/components/PayCard";
 import Pocket from "@/components/wallet/Pocket";
 import type { Method } from "@/components/PayCard";
-import LogPickup from "./LogPickup";
+import LogPickup, { type Buyer } from "./LogPickup";
 
 export const metadata = { title: "My earnings" };
 
@@ -19,9 +19,9 @@ export default async function MyEarnings() {
     db.from("collections")
       .select("id, receipt_no, posted_at, total_kg, total_cents, status, organizations(name), payouts(status, mpesa_receipt), collection_lines(weight_kg, amount_cents, materials(name))")
       .order("posted_at", { ascending: false }).limit(100),
-    db.from("collectors").select("id, payout_method, mpesa_phone, phone, bank_name, bank_account_last4, card_brand, organizations(name)").eq("active", true).limit(10),
+    db.from("collectors").select("id, org_id, kind, payout_method, mpesa_phone, phone, bank_name, bank_account_last4, card_brand, organizations(name)").eq("active", true).limit(10),
     db.from("materials").select("id, name").eq("active", true).order("name"),
-    db.from("organizations").select("id, name").in("kind", ["yard", "aggregator"]).order("name"),
+    db.rpc("places_to_sell"),
     db.from("pickups").select("id, material_text, est_kg, location_name, status, collected_at, organizations(name)").order("collected_at", { ascending: false }).limit(30),
     db.from("user_payout_methods").select("*").order("created_at"),
   ]);
@@ -99,7 +99,8 @@ export default async function MyEarnings() {
         </section>
       </div>
       <div className="split">
-        <LogPickup materials={(materials ?? []) as { id: string; name: string }[]} yards={(yards ?? []) as { id: string; name: string }[]} />
+        <LogPickup materials={(materials ?? []) as { id: string; name: string }[]} buyers={(yards ?? []) as Buyer[]}
+          myYards={((profile ?? []) as { org_id: string; kind: string | null }[]).filter((c) => c.kind === "team").map((c) => c.org_id)} />
         <section className="card">
           <div className="card-head"><h2>My pickups</h2><span className="spacer" /><b>{kg(pus.filter((p) => p.status !== "cancelled").reduce((a, p) => a + Number(p.est_kg), 0))}</b></div>
           <ul className="txl">

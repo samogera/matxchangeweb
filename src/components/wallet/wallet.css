@@ -36,7 +36,7 @@
 .xc-chip { width: 44px; height: 33px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .xc-nfc { width: 24px; height: 24px; } .xc-nfc path { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 1.8; stroke-linecap: round; }
 .xc-number { position: relative; margin-top: auto; font-size: clamp(.95rem, 7.2cqi, 1.35rem); letter-spacing: .12em; font-weight: 500;
-  font-family: var(--font-mono), ui-monospace, monospace; white-space: nowrap;
+  font-family: inherit; font-variant-numeric: tabular-nums; white-space: nowrap;
   text-shadow: 0 1px 0 rgba(0,0,0,.5), 0 -1px 0 rgba(255,255,255,.15); color: #e9ebef; }
 .xcard.mpesa .xc-number, .xcard.airtel .xc-number { color: inherit; text-shadow: none; font-weight: 600; letter-spacing: .08em; }
 .xc-bottom { position: relative; display: flex; align-items: flex-end; gap: 1.2rem; margin-top: .6rem; }
@@ -163,8 +163,8 @@
 @media (max-width: 760px) { .mf { grid-template-columns: 1fr; } .mf-preview { position: static; max-width: 340px; } }
 .mf-form { display: block; } .mf-form > button { margin-top: 1rem; }
 .wallet-balance { background: var(--panel, #fff); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.25rem; display: grid; gap: .15rem; }
-.wallet-balance span { font-family: var(--font-mono), ui-monospace, monospace; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.wallet-balance b { font-family: var(--font-mono), ui-monospace, monospace; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; }
+.wallet-balance span { font-family: inherit; font-variant-numeric: tabular-nums; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.wallet-balance b { font-family: inherit; font-variant-numeric: tabular-nums; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; }
 .wallet-balance b small { font-size: .9rem; font-weight: 500; color: var(--muted); }
 .wallet-balance em { font-style: normal; font-size: .8rem; color: var(--muted); }
 

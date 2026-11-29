@@ -50,7 +50,7 @@ export default async function Certificate({ params }: { params: Promise<{ id: st
             </tbody>
           </table>
         </div>
-        <p className="muted" style={{ fontFamily: "monospace", fontSize: ".75rem", wordBreak: "break-all" }}>
+        <p className="muted" style={{ fontSize: ".75rem", wordBreak: "break-all" }}>
           Evidence hash (SHA-256 over every batch and receipt line): {cert.evidence_hash}
         </p>
       </div>

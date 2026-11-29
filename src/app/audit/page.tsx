@@ -42,7 +42,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
             <b>{trace.b.code}</b> · {(trace.b.materials as unknown as { name: string })?.name} · {kg(trace.b.weight_kg)} in ·{" "}
             <Status s={trace.b.status} /> {trace.b.verified_at && <>· {kg(trace.b.verified_kg)} verified {day(trace.b.verified_at)}</>}
           </p>
-          {trace.b.evidence_hash && <p className="muted" style={{ fontFamily: "monospace", fontSize: ".75rem" }}>hash {trace.b.evidence_hash}</p>}
+          {trace.b.evidence_hash && <p className="muted" style={{ fontSize: ".75rem" }}>hash {trace.b.evidence_hash}</p>}
           <table>
             <thead><tr><th>Receipt</th><th>Weighed</th><th>Collector</th><th className="num">kg</th><th>Source</th></tr></thead>
             <tbody>
@@ -78,7 +78,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
             {(entries ?? []).map((e) => (
               <tr key={e.id}>
                 <td>{when(e.at)}</td><td>{e.table_name}</td><td>{e.action}</td>
-                <td className="muted" style={{ fontFamily: "monospace", fontSize: ".75rem" }}>{e.actor?.slice(0, 8) ?? "system"}</td>
+                <td className="muted" style={{ fontSize: ".75rem" }}>{e.actor?.slice(0, 8) ?? "system"}</td>
                 <td className="muted" style={{ fontSize: ".78rem" }}>{summarise(e.old_row, e.new_row)}</td>
               </tr>
             ))}

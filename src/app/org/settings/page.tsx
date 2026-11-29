@@ -169,7 +169,7 @@ export default async function Settings() {
           <tbody>
             {(scales ?? []).map((s) => (
               <tr key={s.id}>
-                <td>{s.name}<div className="muted" style={{ fontFamily: "monospace", fontSize: ".75rem" }}>{s.id}</div></td>
+                <td>{s.name}<div className="muted" style={{ fontSize: ".75rem" }}>{s.id}</div></td>
                 <td>{siteName.get(s.site_id)}</td>
                 <td>{when(s.last_seen_at)}</td>
                 <td>

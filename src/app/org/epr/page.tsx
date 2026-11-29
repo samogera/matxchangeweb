@@ -74,7 +74,7 @@ export default async function Epr() {
                 <td>{(c.organizations as unknown as { name: string })?.name}</td>
                 <td className="num">{kg(c.total_kg)}</td>
                 <td>{day(c.issued_at)}</td>
-                <td className="muted" style={{ fontFamily: "monospace", fontSize: ".75rem" }}>{c.evidence_hash.slice(0, 16)}…</td>
+                <td className="muted" style={{ fontSize: ".75rem" }}>{c.evidence_hash.slice(0, 16)}…</td>
               </tr>
             ))}
           </tbody>

@@ -95,14 +95,14 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
       <div className="crumbs"><Link href="/me">My earnings</Link><span>›</span><span>Wallet</span></div>
       <header className="wl-head">
         <div><h1>Wallet</h1><p className="muted">How you get paid. Tap a card to see what came in through it.</p></div>
-        <a className="btn" href="#add">Add a payment method</a>
+        <a className="btn" href="#add">{cards.length ? "Add another" : "Add a payment method"}</a>
       </header>
 
       <div className="wl-cards">
         {cards.map((c) => (
           <Link key={c.m.id} href={`/me/wallet?m=${c.m.id}`} scroll={false} className="wl-card" aria-current={sel?.m.id === c.m.id ? "true" : undefined}>
             <PayCard m={c.m} selected={sel?.m.id === c.m.id} />
-            <span className="wl-by">{c.own ? (c.m.is_default ? "Added by you · default" : "Added by you") : `Set by ${c.by}`}</span>
+            <span className="wl-by">{(!c.own || c.m.is_default) && <em className="wl-inuse">In use</em>}{c.own ? (c.m.is_default ? "your default, added by you" : "Added by you") : `${c.by} pays you here`}</span>
           </Link>
         ))}
         {!cards.length && <div className="card empty">No payment methods yet. Add your M-Pesa or Airtel Money number below.</div>}
@@ -148,12 +148,21 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
         </section>
       )}
 
-      <section className="card" id="add">
-        <h2 style={{ marginTop: 0 }}>Add a payment method</h2>
-        <ActionForm action={addMethod} submit="Save payment method" className="mf-form">
-          <MethodFields holder={me.full_name} />
-        </ActionForm>
-      </section>
+      {cards.length ? (
+        <details className="card wl-add" id="add">
+          <summary><b>Add another way to get paid</b><span className="muted">You already get paid through {cards.length === 1 ? "the card above" : `${cards.length} methods`}. Add one only if you want a second option.</span></summary>
+          <ActionForm action={addMethod} submit="Save payment method" className="mf-form">
+            <MethodFields holder={me.full_name} />
+          </ActionForm>
+        </details>
+      ) : (
+        <section className="card" id="add">
+          <h2 style={{ marginTop: 0 }}>Add a payment method</h2>
+          <ActionForm action={addMethod} submit="Save payment method" className="mf-form">
+            <MethodFields holder={me.full_name} />
+          </ActionForm>
+        </section>
+      )}
     </>
   );
 }
