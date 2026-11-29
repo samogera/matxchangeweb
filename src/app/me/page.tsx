@@ -122,7 +122,7 @@ export default async function MyEarnings() {
           <tbody>
             {rs.map((r) => (
               <tr key={r.id}>
-                <td><div className="cell-main">{r.organizations?.name}</div><div className="cell-sub">{when(r.posted_at)} · {r.receipt_no}</div></td>
+                <td><div className="cell-main">{r.organizations?.name}</div><div className="cell-sub">{when(r.posted_at)} · <a href={`/me/receipts/${r.id}`}>{r.receipt_no}</a></div></td>
                 <td>{r.collection_lines.map((l) => l.materials?.name).join(", ")}</td>
                 <td className="num">{kg(r.total_kg)}</td>
                 <td>{r.status === "reversed" ? <Status s="reversed" /> : <Status s={pay(r)?.status} />}<div className="cell-sub mono">{pay(r)?.mpesa_receipt ?? ""}</div></td>

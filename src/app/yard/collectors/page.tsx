@@ -50,6 +50,11 @@ async function setKind(_: ActionState, f: FormData): Promise<ActionState> {
   return { ok: "Saved" };
 }
 
+async function setKindNow(f: FormData) {
+  "use server";
+  await setKind(null, f);
+}
+
 type C = {
   id: string; full_name: string; phone: string; ward: string | null; kind: string; active: boolean; payout_method: string;
   bank_name: string | null; bank_account_last4: string | null; lat: number | null; lng: number | null; user_id: string | null; created_at: string;
@@ -58,9 +63,9 @@ type Earn = { collector_id: string; kg: number; earned_cents: number; paid_cents
 
 const KINDS: [string, string][] = [["all", "Everyone"], ["team", "Our team"], ["independent", "Independent"], ["removed", "Removed"]];
 
-export default async function Collectors({ searchParams }: { searchParams: Promise<{ q?: string; k?: string }> }) {
+export default async function Collectors({ searchParams }: { searchParams: Promise<{ q?: string; k?: string; s?: string }> }) {
   const me = await requirePortal("/yard");
-  const { q, k = "all" } = await searchParams;
+  const { q, k = "all", s: sort = "new" } = await searchParams;
   const db = await supabaseServer();
   let req = db.from("collectors")
     .select("id, full_name, phone, ward, kind, active, payout_method, bank_name, bank_account_last4, lat, lng, user_id, created_at")
@@ -78,7 +83,12 @@ export default async function Collectors({ searchParams }: { searchParams: Promi
   const r30 = (recent ?? []) as { collector_id: string; total_kg: number; total_cents: number }[];
   const activeIds = new Set(r30.map((x) => x.collector_id));
   const live = all.filter((c) => c.active);
-  const shown = all.filter((c) => (k === "removed" ? !c.active : c.active && (k === "all" || c.kind === k)));
+  const isNew = (c: C) => Date.now() - Date.parse(c.created_at) < 7 * 864e5;
+  const shown = all.filter((c) => (k === "removed" ? !c.active : c.active && (k === "all" || c.kind === k)))
+    .sort((a, b) => sort === "name" ? a.full_name.localeCompare(b.full_name)
+      : sort === "kg" ? (e.get(b.id)?.kg ?? 0) - (e.get(a.id)?.kg ?? 0)
+      : Date.parse(b.created_at) - Date.parse(a.created_at));
+  const fresh = live.filter(isNew).length;
   const count = (key: string) => (key === "removed" ? all.filter((c) => !c.active).length : key === "all" ? live.length : live.filter((c) => c.kind === key).length);
 
   const places: MapPlace[] = ((sites ?? []) as { name: string; lat: number | null; lng: number | null }[])
@@ -120,13 +130,19 @@ export default async function Collectors({ searchParams }: { searchParams: Promi
       <div className="row" style={{ flexWrap: "wrap", gap: ".6rem", marginBottom: "1rem" }}>
         <nav className="seg" aria-label="Filter collectors" style={{ margin: 0 }}>
           {KINDS.map(([key, label]) => (
-            <Link key={key} href={`/yard/collectors?k=${key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={key === k ? "page" : undefined}>
+            <Link key={key} href={`/yard/collectors?k=${key}&s=${sort}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={key === k ? "page" : undefined}>
               {label}<span className="n">{count(key)}</span>
             </Link>
           ))}
         </nav>
+        <nav className="seg" aria-label="Sort" style={{ margin: 0 }}>
+          {[["new", `Newest${fresh ? ` (${fresh} this week)` : ""}`], ["kg", "Most kg"], ["name", "A to Z"]].map(([key, label]) => (
+            <Link key={key} href={`/yard/collectors?k=${k}&s=${key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={key === sort ? "page" : undefined}>{label}</Link>
+          ))}
+        </nav>
         <span className="spacer" />
         <form className="inline">
+          <input type="hidden" name="s" value={sort} />
           <input type="hidden" name="k" value={k} />
           <input name="q" defaultValue={q} placeholder="Search name or phone" aria-label="Search collectors" />
           <button className="secondary">Search</button>
@@ -141,15 +157,14 @@ export default async function Collectors({ searchParams }: { searchParams: Promi
               const x = e.get(c.id);
               return (
                 <tr key={c.id}>
-                  <td><div className="cell-main">{c.full_name}</div><div className="cell-sub">{c.phone}{c.user_id ? " · uses the app" : ""}</div></td>
+                  <td><div className="cell-main">{c.full_name}{isNew(c) && <span className="new-tag">New</span>}</div><div className="cell-sub">{c.phone}{c.user_id ? " · uses the app" : ""}{isNew(c) ? ` · joined ${when(c.created_at)}` : ""}</div></td>
                   <td>
                     {c.active ? (
-                      <ActionForm action={setKind} submit="Save" variant="secondary">
+                      <form action={setKindNow} className="kind-tog" aria-label={`How ${c.full_name} works with you`}>
                         <input type="hidden" name="id" value={c.id} />
-                        <select name="kind" defaultValue={c.kind} aria-label={`How ${c.full_name} works with you`}>
-                          <option value="team">Our team</option><option value="independent">Independent</option>
-                        </select>
-                      </ActionForm>
+                        <button name="kind" value="team" aria-pressed={c.kind === "team"}>Team</button>
+                        <button name="kind" value="independent" aria-pressed={c.kind !== "team"}>Independent</button>
+                      </form>
                     ) : <span className="pill">{c.kind === "team" ? "team" : "independent"}</span>}
                   </td>
                   <td>{c.payout_method === "bank" ? `${c.bank_name ?? "Bank"} ••${c.bank_account_last4 ?? ""}` : "M-Pesa"}</td>

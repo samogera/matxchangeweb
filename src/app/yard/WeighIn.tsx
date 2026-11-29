@@ -3,11 +3,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { kes, kesPerKg, kg, normalisePhone } from "@/lib/format";
 import type { PricedMaterial } from "@/lib/data";
+import ReceiptSlip, { type ReceiptData } from "@/components/receipt/ReceiptSlip";
+import ShareReceipt from "@/components/receipt/ShareReceipt";
+import UsbScale from "./UsbScale";
 
 type Collector = { id: string; full_name: string; phone: string };
-type Line = { key: string; material_id: string; weight_kg: number; reading_id?: string };
+type Line = { key: string; material_id: string; weight_kg: number; reading_id?: string; source?: string };
 type Reading = { id: string; weight_kg: number; read_at: string };
-type Receipt = { receipt_no: string; total_cents: number; payout_status: string | null; duplicate: boolean; offline?: boolean };
+type Receipt = { receipt_no: string; total_cents: number; payout_status: string | null; duplicate: boolean; offline?: boolean; id?: string; slip?: ReceiptData };
 
 const QUEUE_KEY = "mx-offline-collections";
 
@@ -18,8 +21,8 @@ function saveQueue(q: Record<string, unknown>[]) {
   try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch { /* storage full or blocked */ }
 }
 
-export default function WeighIn({ orgId, siteId, materials, scales }: {
-  orgId: string; siteId: string; materials: PricedMaterial[]; scales: { id: string; name: string }[];
+export default function WeighIn({ orgId, siteId, materials, scales, orgName, siteName }: {
+  orgId: string; siteId: string; materials: PricedMaterial[]; scales: { id: string; name: string }[]; orgName: string; siteName: string;
 }) {
   const db = supabaseBrowser();
   const [query, setQuery] = useState("");
@@ -109,6 +112,13 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
     setNewName("");
   }
 
+  function addWeight(w: number, source: string) {
+    if (!material) { setErr("Pick a material first."); return false; }
+    setErr(null);
+    setLines((ls) => [...ls, { key: crypto.randomUUID(), material_id: material, weight_kg: w, source }]);
+    return true;
+  }
+
   function addLine(fromScale: boolean) {
     setErr(null);
     if (!material) return setErr("Pick a material.");
@@ -136,10 +146,15 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
       lines: lines.map(({ material_id, weight_kg, reading_id }) =>
         reading_id ? { material_id, reading_id } : { material_id, weight_kg }),
     };
+    const slip = (no: string, total: number, payout: string | null): ReceiptData => ({
+      receipt_no: no, at: p.captured_at, org: orgName, site: siteName, collector: collector.full_name, phone: collector.phone,
+      lines: lines.map((l) => { const m = price.get(l.material_id); const u = m?.buy_cents_per_kg ?? 0; return { material: m?.name ?? "Material", weight_kg: l.weight_kg, unit_cents: u, amount_cents: Math.round(l.weight_kg * u), manual: !l.reading_id && l.source !== "usb" }; }),
+      total_kg: lines.reduce((a, l) => a + l.weight_kg, 0), total_cents: total, payout,
+    });
     const offline = () => {
       saveQueue([...loadQueue(), p]);
       setQueued(loadQueue().length);
-      setReceipt({ receipt_no: "saved offline", total_cents: estimate, payout_status: null, duplicate: false, offline: true });
+      setReceipt({ receipt_no: "saved offline", total_cents: estimate, payout_status: null, duplicate: false, offline: true, slip: slip("Pending sync", estimate, null) });
     };
     if (!navigator.onLine) offline();
     else {
@@ -147,7 +162,8 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
       if (error && /fetch|network/i.test(error.message)) offline();
       else if (error) { setErr(error.message); setBusy(false); return; }
       else {
-        setReceipt(data as Receipt);
+        const r = data as Receipt;
+        setReceipt({ ...r, id: p.id, slip: slip(r.receipt_no, r.total_cents, r.payout_status) });
         db.functions.invoke("payouts-dispatch").catch(() => {});
       }
     }
@@ -164,17 +180,25 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
 
   if (receipt) {
     return (
-      <div className="card done" role="status">
-        <div className="muted">{collector?.full_name}</div>
-        <div className="amount">{kes(receipt.total_cents)}</div>
-        <p style={{ margin: "0 auto .5rem" }}>Receipt <b>{receipt.receipt_no}</b></p>
-        <p className="muted" style={{ margin: "0 auto 1.5rem" }}>
-          {receipt.offline ? "No connection. It will sync and pay automatically when the network is back."
-            : receipt.payout_status === "queued" ? "M-Pesa payment is on the way. An SMS receipt has been sent."
-            : receipt.payout_status === "pending_approval" ? "Above the auto-pay limit: finance must approve before it is paid."
-            : "Recorded."}
-        </p>
-        <button className="big" onClick={next} autoFocus style={{ maxWidth: 360 }}>Next collector</button>
+      <div className="wi-done" role="status">
+        <div className="wi-done-head">
+          <span className="wi-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+          <div>
+            <h2>{kes(receipt.total_cents)} to {collector?.full_name}</h2>
+            <p className="muted">{receipt.offline ? "No connection. It will sync and pay automatically when the network is back."
+              : receipt.payout_status === "queued" ? "M-Pesa payment is on the way. An SMS receipt has been sent."
+              : receipt.payout_status === "pending_approval" ? "Above the auto-pay limit: finance approves it before it is paid."
+              : "Recorded."}</p>
+          </div>
+        </div>
+        <div className="wi-done-body">
+          {receipt.slip && <ReceiptSlip r={receipt.slip} printing />}
+          <div className="wi-done-side">
+            {receipt.slip && <ShareReceipt r={receipt.slip} />}
+            <button className="big" onClick={next} autoFocus>Next collector</button>
+            {receipt.id && !receipt.offline && <a className="btn secondary" href={`/yard/receipts/${receipt.id}`}>Open in Receipts</a>}
+          </div>
+        </div>
       </div>
     );
   }
@@ -225,11 +249,12 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
           </div>
           <div className="step">
           <h2 className="step-title"><span className="n">2</span>Material</h2>
-          <div className="chips">
+          <div className="wi-mats" role="radiogroup" aria-label="Material">
             {materials.map((m) => (
-              <button key={m.id} className={m.id === material ? "on" : ""} aria-pressed={m.id === material} onClick={() => setMaterial(m.id)}>
-                {m.name}
-                <small>{kesPerKg(m.buy_cents_per_kg)}</small>
+              <button key={m.id} type="button" role="radio" aria-checked={m.id === material} className={m.id === material ? "on" : ""} onClick={() => setMaterial(m.id)}>
+                <span className="wi-dot" aria-hidden="true" />
+                <span className="wi-name">{m.name}</span>
+                <span className="wi-price">{kesPerKg(m.buy_cents_per_kg)}</span>
               </button>
             ))}
           </div>
@@ -257,10 +282,16 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
               <button onClick={() => addLine(true)} disabled={!reading}>Add scale weight</button>
             </div>
           )}
-          <form className="inline" onSubmit={(e) => { e.preventDefault(); addLine(false); }}>
-            <label>{scales.length ? "Or type the weight (marked manual)" : "Weight"}
-              <input inputMode="decimal" placeholder="kg" value={manual} onChange={(e) => setManual(e.target.value)} style={{ width: 140 }} />
+          <UsbScale ready={!!material} onWeight={(w) => addWeight(w, "usb")} unitCents={price.get(material)?.buy_cents_per_kg ?? 0} />
+          <form className="wi-manual" onSubmit={(e) => { e.preventDefault(); addLine(false); }}>
+            <label>{scales.length ? "Or type the weight" : "Type the weight"}
+              <span className="wi-kg"><input inputMode="decimal" placeholder="0.0" value={manual} onChange={(e) => setManual(e.target.value)} /><span>kg</span></span>
             </label>
+            <div className="wi-calc" aria-live="polite">
+              {Number(manual) > 0 && material
+                ? <>{Number(manual).toLocaleString("en-KE")} kg × {kesPerKg(price.get(material)?.buy_cents_per_kg ?? 0)} = <b>{kes(Math.round(Number(manual) * (price.get(material)?.buy_cents_per_kg ?? 0)))}</b></>
+                : <span className="muted">{material ? `${price.get(material)?.name} pays ${kesPerKg(price.get(material)?.buy_cents_per_kg ?? 0)}` : "Pick a material"}</span>}
+            </div>
             <button className="secondary">Add weight</button>
           </form>
 
@@ -272,7 +303,7 @@ export default function WeighIn({ orgId, siteId, materials, scales }: {
                 const m = price.get(l.material_id);
                 return (
                   <tr key={l.key}>
-                    <td>{m?.name} {!l.reading_id && <span className="pill warn">manual</span>}</td>
+                    <td>{m?.name} {l.source === "usb" ? <span className="pill good">scale</span> : !l.reading_id && <span className="pill warn">typed</span>}<div className="cell-sub">{kesPerKg(m?.buy_cents_per_kg ?? 0)}</div></td>
                     <td className="num">{kg(l.weight_kg)}</td>
                     <td className="num">{kes(Math.round(l.weight_kg * (m?.buy_cents_per_kg ?? 0)))}</td>
                     <td><button className="danger" aria-label={`Remove ${m?.name}`} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}>Remove</button></td>

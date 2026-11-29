@@ -17,7 +17,7 @@ export default async function YardPage() {
   return (
     <>
       <h1>Weigh-in at {site.name}</h1>
-      <WeighIn orgId={me.org_id!} siteId={site.id} materials={materials.filter((m) => m.buy_cents_per_kg != null)} scales={scales ?? []} />
+      <WeighIn orgName={me.org_name ?? "Yard"} siteName={site.name} orgId={me.org_id!} siteId={site.id} materials={materials.filter((m) => m.buy_cents_per_kg != null)} scales={scales ?? []} />
     </>
   );
 }
