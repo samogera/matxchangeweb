@@ -18,13 +18,13 @@ const DOC: Record<string, string> = { insurance: "Insurance", inspection: "Inspe
 const STATE: Record<string, string> = { open: "Sent", seen: "Seen by manager", accepted: "Accepted", rejected: "Needs another look", resolved: "Sorted" };
 
 type Veh = { id: string; org_id: string; reg_no: string; kind: string; make: string | null; model: string | null; year: number | null; capacity_kg: number; odometer_km: number | null;
-  insurance_expiry: string | null; inspection_expiry: string | null; fuel_level_pct: number | null; fuel_tank_l: number | null; fuel_level_at: string | null };
+  insurance_expiry: string | null; inspection_expiry: string | null; fuel_level_pct: number | null; fuel_tank_l: number | null; fuel_level_at: string | null; use_type: string };
 
 export default async function Drive() {
   const me = await requirePortal("/drive");
   const db = await supabaseServer();
   const [{ data: v }, { data: drv }, { data: reports }] = await Promise.all([
-    db.from("vehicles").select("id, org_id, reg_no, kind, make, model, year, capacity_kg, odometer_km, insurance_expiry, inspection_expiry, fuel_level_pct, fuel_tank_l, fuel_level_at").eq("driver_user_id", me.id).eq("active", true).limit(1).maybeSingle(),
+    db.from("vehicles").select("id, org_id, reg_no, kind, make, model, year, capacity_kg, odometer_km, insurance_expiry, inspection_expiry, fuel_level_pct, fuel_tank_l, fuel_level_at, use_type").eq("driver_user_id", me.id).eq("active", true).limit(1).maybeSingle(),
     db.from("drivers").select("licence_no, licence_classes, licence_expiry, psv_badge_expiry").eq("user_id", me.id).limit(1).maybeSingle(),
     db.from("driver_reports").select("id, type, kind, urgency, description, expires_on, status, manager_note, created_at").eq("driver_user_id", me.id).order("created_at", { ascending: false }).limit(8),
   ]);
@@ -70,7 +70,7 @@ export default async function Drive() {
               <div className="dv-veh-img"><Truck pct={current ? (100 * Number(current.load_kg)) / Number(vehicle.capacity_kg) : 0} kind={vehicle.kind} bare /></div>
               <dl className="dv-facts">
                 <div><dt>Odometer</dt><dd>{vehicle.odometer_km != null ? `${Math.round(Number(vehicle.odometer_km)).toLocaleString("en-KE")} km` : "—"}</dd></div>
-                <div><dt>Carries up to</dt><dd>{kg(vehicle.capacity_kg)}</dd></div>
+                <div><dt>{vehicle.use_type === "company" ? "Used for" : "Carries up to"}</dt><dd>{vehicle.use_type === "company" ? "Company use" : kg(vehicle.capacity_kg)}</dd></div>
                 <div><dt>Fuel use</dt><dd>{usage != null ? `${usage.toFixed(1)} L/100 km` : "—"}</dd></div>
               </dl>
             </>
@@ -95,7 +95,8 @@ export default async function Drive() {
         </section>
       </div>
 
-      {vehicle && (
+      {vehicle && vehicle.use_type === "company" && <p className="muted">{vehicle.reg_no} is a company vehicle, so there are no load trips. Log fuel, report problems and keep the papers current below.</p>}
+      {vehicle && vehicle.use_type !== "company" && (
         <div className="split">
           <section className="card">
             {current ? (

@@ -54,6 +54,7 @@ export async function saveLogbook(_: ActionState, f: FormData): Promise<ActionSt
     logbook_no: String(f.get("logbook_no") ?? "").toUpperCase() || null, owner_name: f.get("owner_name") || null,
     registered_on: f.get("registered_on") || null, capacity_kg: f.get("capacity_kg") ? Number(f.get("capacity_kg")) : undefined,
     fuel_type: f.get("fuel_type") || undefined,
+    use_type: f.get("use_type") === "company" ? "company" : f.get("use_type") === "cargo" ? "cargo" : undefined,
   }).eq("id", id);
   if (error) return { error: error.message };
   const file = f.get("file");

@@ -18,17 +18,20 @@ type Vehicle = {
   driver_phone: string | null; driver_user_id: string | null; status: string; last_ping_at: string | null; active: boolean;
   last_lat: number | null; last_lng: number | null; last_speed_kmh: number | null;
   make: string | null; model: string | null; year: number | null; insurer: string | null; insurance_expiry: string | null; inspection_expiry: string | null; odometer_km: number | null;
+  use_type: string;
 };
 async function addVehicle(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const db = await supabaseServer();
   const phone = f.get("driver_phone") ? normalisePhone(String(f.get("driver_phone"))) : null;
+  if (f.get("use_type") !== "company" && !(Number(f.get("capacity_kg")) > 0)) return { error: "Enter how many kilos it can carry, or choose Company use only." };
   const { error } = await db.from("vehicles").insert({
     org_id: f.get("org_id"), reg_no: String(f.get("reg_no")).toUpperCase().trim(), kind: f.get("kind"),
     make: f.get("make") || null, model: f.get("model") || null, make_model: [f.get("make"), f.get("model")].filter(Boolean).join(" ") || null,
     year: f.get("year") ? Number(f.get("year")) : null, insurer: f.get("insurer") || null,
     insurance_expiry: f.get("insurance_expiry") || null, inspection_expiry: f.get("inspection_expiry") || null,
-    capacity_kg: Number(f.get("capacity_kg")),
+    capacity_kg: f.get("use_type") === "company" ? Number(f.get("capacity_kg")) || 0 : Number(f.get("capacity_kg")),
+    use_type: f.get("use_type") === "company" ? "company" : "cargo",
     driver_name: f.get("driver_name") || null, driver_phone: phone, driver_user_id: f.get("driver_user_id") || null,
   });
   if (error) return { error: error.code === "23505" ? "A vehicle with that registration is already in your fleet." : error.message };
@@ -62,6 +65,7 @@ const km = (a: [number, number], b: [number, number]) => {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 };
 const initials = (n: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+const KIND_LABEL: Record<string, string> = { truck: "Truck", lorry: "Lorry", pickup: "Pickup", van: "Van", tuktuk: "Tuk-tuk", handcart: "Handcart", car: "Car", motorbike: "Motorbike" };
 const STATUS_LABEL: Record<string, string> = { planned: "Planned", loading: "Loading", in_transit: "On route", arrived: "At the gate", delivered: "Delivered" };
 
 type LiveTrip = Trip & {
@@ -170,8 +174,8 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             <Link key={v.id} className="fx-vcard" href={`/fleet?v=${v.id}`} scroll={false} aria-current={v.id === sel?.id ? "true" : undefined}>
               <div>
                 <b>{v.reg_no}</b>
-                <span>{t ? `${t.material_summary ?? "Load"} ${kg(t.load_kg)}` : `${[v.make, v.model].filter(Boolean).join(" ") || v.kind} · ${kg(v.capacity_kg)}`}</span>
-                <em className={v.status}>{v.status === "on_trip" ? (t ? STATUS_LABEL[t.status] : "On a trip") : v.status === "maintenance" ? "In maintenance" : "At the yard"}</em>
+                <span>{v.use_type === "company" ? `${[v.make, v.model].filter(Boolean).join(" ") || KIND_LABEL[v.kind] || v.kind} · company use` : t ? `${t.material_summary ?? "Load"} ${kg(t.load_kg)}` : `${[v.make, v.model].filter(Boolean).join(" ") || KIND_LABEL[v.kind] || v.kind} · ${kg(v.capacity_kg)}`}</span>
+                <em className={v.status}>{v.status === "maintenance" ? "In maintenance" : v.use_type === "company" ? "Fuel and upkeep only" : v.status === "on_trip" ? (t ? STATUS_LABEL[t.status] : "On a trip") : "At the yard"}</em>
               </div>
               <div className="fx-vimg"><Truck pct={pct} kind={v.kind} bare /></div>
             </Link>
@@ -316,13 +320,13 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
               <div className="row">
                 <div>
                   <Plate reg={v.reg_no} href={`/fleet/vehicles/${v.id}`} />
-                  <div className="cell-sub" style={{ marginTop: ".3rem" }}>{[v.make, v.model].filter(Boolean).join(" ") || v.make_model || v.kind}{v.year ? `, ${v.year}` : ""} · {kg(v.capacity_kg)}</div>
+                  <div className="cell-sub" style={{ marginTop: ".3rem" }}>{[v.make, v.model].filter(Boolean).join(" ") || v.make_model || KIND_LABEL[v.kind] || v.kind}{v.year ? `, ${v.year}` : ""} · {v.use_type === "company" ? "company use" : kg(v.capacity_kg)}</div>
                 </div>
                 <span className="spacer" />
                 <Status s={v.status === "on_trip" ? "in_transit" : v.status} />
               </div>
-              <div style={{ margin: "1rem 0 .5rem" }}><Truck pct={pct} kind={v.kind} label={`${v.reg_no} ${Math.round(pct)}% loaded`} /></div>
-              {t ? (
+              <div style={{ margin: "1rem 0 .5rem" }}><Truck pct={pct} kind={v.kind} bare={v.use_type === "company"} label={v.use_type === "company" ? v.reg_no : `${v.reg_no} ${Math.round(pct)}% loaded`} /></div>
+              {v.use_type === "company" ? <p className="muted" style={{ margin: 0 }}>Company use: tracks fuel, maintenance, insurance and papers. Not sent on load trips.</p> : t ? (
                 <p style={{ margin: 0 }}>
                   <Link className="row-link" href={`/fleet/trips/${t.id}`}>{t.code}</Link>
                   <span className="muted"> to {t.destination_name}, {kg(t.load_kg)}</span>
@@ -371,6 +375,13 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
               <select name="kind" defaultValue="truck">
                 <option value="truck">Truck</option><option value="lorry">Lorry</option><option value="pickup">Pickup</option>
                 <option value="van">Van</option><option value="tuktuk">Tuk-tuk</option><option value="handcart">Handcart</option>
+                <option value="car">Car</option><option value="motorbike">Motorbike</option>
+              </select>
+            </label>
+            <label>Used for
+              <select name="use_type" defaultValue="cargo">
+                <option value="cargo">Carrying loads on trips</option>
+                <option value="company">Company use only (errands, staff, a private car)</option>
               </select>
             </label>
             <label>Make<input name="make" placeholder="Isuzu" /></label>
@@ -379,7 +390,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             <label>Insurer<input name="insurer" placeholder="e.g. Jubilee Allianz" /></label>
             <label>Insurance valid to<input type="date" name="insurance_expiry" /></label>
             <label>Inspection valid to<input type="date" name="inspection_expiry" /></label>
-            <label>Capacity (kg)<input name="capacity_kg" inputMode="numeric" required placeholder="5000" /></label>
+            <label>Load capacity (kg) <span className="opt">leave empty for company use</span><input name="capacity_kg" inputMode="numeric" placeholder="5000" /></label>
             <label>Driver name<input name="driver_name" /></label>
             <label>Driver phone<input name="driver_phone" placeholder="07…" /></label>
             <label>Driver app login

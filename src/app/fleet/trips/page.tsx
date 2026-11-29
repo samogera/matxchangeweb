@@ -24,7 +24,7 @@ type Trip = {
 type Veh = {
   id: string; reg_no: string; kind: string; status: string; last_lat: number | null; last_lng: number | null; last_speed_kmh: number | null; last_ping_at: string | null;
   capacity_kg: number; driver_name: string | null; driver_phone: string | null; make: string | null; model: string | null;
-  fuel_level_pct: number | null; fuel_tank_l: number | null; fuel_level_at: string | null; tracking_mode: string;
+  fuel_level_pct: number | null; fuel_tank_l: number | null; fuel_level_at: string | null; tracking_mode: string; use_type?: string;
 };
 const km = (a: [number, number], b: [number, number]) => {
   const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
@@ -51,8 +51,9 @@ async function planTrip(_: ActionState, f: FormData): Promise<ActionState> {
   }
   if (f.get("lat") && f.get("lng")) { lat = Number(f.get("lat")); lng = Number(f.get("lng")); }
   // Stop before a truck goes out with something expired: fines and impounding cost more than the load.
-  const { data: v } = await db.from("vehicles").select("reg_no, insurance_expiry, inspection_expiry, driver_id, drivers(full_name, licence_expiry)").eq("id", String(f.get("vehicle_id"))).maybeSingle();
+  const { data: v } = await db.from("vehicles").select("reg_no, use_type, insurance_expiry, inspection_expiry, driver_id, drivers(full_name, licence_expiry)").eq("id", String(f.get("vehicle_id"))).maybeSingle();
   const { data: docs } = await db.from("vehicle_documents").select("kind, expires_on").eq("vehicle_id", String(f.get("vehicle_id"))).not("expires_on", "is", null);
+  if (v?.use_type === "company") return { error: `${v.reg_no} is set to company use, so it can't be sent on a load trip. Change it on the vehicle page if that's wrong.` };
   const today = new Date().toISOString().slice(0, 10);
   const latest = new Map<string, string>();
   for (const d of (docs ?? []) as { kind: string; expires_on: string }[]) if (!latest.has(d.kind) || d.expires_on > latest.get(d.kind)!) latest.set(d.kind, d.expires_on);
@@ -88,7 +89,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
     db.from("trips").select("*, vehicles(reg_no, driver_name, capacity_kg, kind)").eq("org_id", me.org_id!)
       .in("status", filter[2]).order("planned_at", { ascending: false }).limit(60),
     db.from("trips").select("status").eq("org_id", me.org_id!),
-    db.from("vehicles").select("id, reg_no, kind, status, last_lat, last_lng, last_speed_kmh, last_ping_at, capacity_kg, driver_name, driver_phone, make, model, fuel_level_pct, fuel_tank_l, fuel_level_at, tracking_mode").eq("org_id", me.org_id!).eq("active", true),
+    db.from("vehicles").select("id, reg_no, kind, status, last_lat, last_lng, last_speed_kmh, last_ping_at, capacity_kg, driver_name, driver_phone, make, model, fuel_level_pct, fuel_tank_l, fuel_level_at, tracking_mode, use_type").eq("org_id", me.org_id!).eq("active", true),
     db.from("sites").select("id, name").eq("org_id", me.org_id!).eq("active", true),
     db.from("organizations").select("id, name").in("kind", ["recycler", "aggregator"]).neq("id", me.org_id!).order("name"),
     db.from("trips").select("status, eta, delivered_at, planned_at, revenue_cents, load_kg").eq("org_id", me.org_id!).gte("planned_at", month),
@@ -250,7 +251,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
           <label>Vehicle
             <select name="vehicle_id" required defaultValue="">
               <option value="" disabled>Choose…</option>
-              {vs.filter((v) => v.status !== "maintenance").map((v) => (
+              {vs.filter((v) => v.status !== "maintenance" && v.use_type !== "company").map((v) => (
                 <option key={v.id} value={v.id}>{v.reg_no} ({kg(v.capacity_kg)}){v.status === "on_trip" ? " · on a trip" : ""}</option>
               ))}
             </select>

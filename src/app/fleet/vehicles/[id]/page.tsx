@@ -52,7 +52,7 @@ type V = {
   id: string; org_id: string; reg_no: string; kind: string; make: string | null; model: string | null; make_model: string | null; year: number | null; color: string | null;
   capacity_kg: number; fuel_type: string; insurer: string | null; insurance_policy: string | null; insurance_expiry: string | null; inspection_expiry: string | null;
   odometer_km: number | null; status: string; body_type: string | null; chassis_no: string | null; engine_no: string | null; logbook_no: string | null;
-  owner_name: string | null; registered_on: string | null; last_inspected_on: string | null; tracking_mode: string; gps_device_id: string | null; fuel_tank_l: number | null; fuel_level_pct: number | null; fuel_level_at: string | null; driver_name: string | null; driver_phone: string | null; last_ping_at: string | null; last_speed_kmh: number | null;
+  owner_name: string | null; registered_on: string | null; last_inspected_on: string | null; tracking_mode: string; gps_device_id: string | null; fuel_tank_l: number | null; fuel_level_pct: number | null; fuel_level_at: string | null; use_type?: string; driver_name: string | null; driver_phone: string | null; last_ping_at: string | null; last_speed_kmh: number | null;
 };
 
 export default async function Vehicle({ params }: { params: Promise<{ id: string }> }) {
@@ -163,6 +163,7 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
           <div className="card-head"><h2>Logbook</h2><span className="spacer" /><span className="muted">as on the NTSA logbook</span></div>
           <ActionForm action={saveLogbook} submit={canEdit ? "Save logbook" : "Only fleet managers can edit"} className="grid-form">
             <input type="hidden" name="vehicle_id" value={x.id} /><input type="hidden" name="org_id" value={x.org_id} />
+            <label>Used for<select name="use_type" defaultValue={x.use_type ?? "cargo"} disabled={!canEdit}><option value="cargo">Carrying loads on trips</option><option value="company">Company use only (no loads)</option></select></label>
             <label>Make<input name="make" defaultValue={x.make ?? ""} placeholder="Isuzu" disabled={!canEdit} /></label>
             <label>Model<input name="model" defaultValue={x.model ?? ""} placeholder="FRR 90" disabled={!canEdit} /></label>
             <label>Body type<input name="body_type" defaultValue={x.body_type ?? ""} placeholder="Box body" disabled={!canEdit} /></label>
