@@ -29,7 +29,7 @@ export default function ReceiptSlip({ r, printing }: { r: ReceiptData; printing?
     <div className={`rs-wrap${printing ? " printing" : ""}`}>
       {printing && (
         <div className="lp3" aria-hidden="true">
-          <div className="lp3-top"><span className="lp3-seam" /><span className="lp3-brand">MatXchange</span><span className="lp3-grille"><i /><i /><i /><i /></span><span className="lp3-led" /><span className="lp3-key" /></div>
+          <div className="lp3-top"><span className="lp3-seam" /><span className="lp3-brand">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/mx-logo.png" alt="" width={18} height={18} />Mat<b>X</b>change</span><span className="lp3-grille"><i /><i /><i /><i /></span><span className="lp3-led" /><span className="lp3-key" /></div>
           <div className="lp3-front"><span className="lp3-blade" /><span className="lp3-slot"><i /></span></div>
           <div className="lp3-base"><span /><span /></div>
           <div className="lp3-floor" />

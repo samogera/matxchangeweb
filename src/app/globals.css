@@ -2142,3 +2142,7 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 .lp3-base { position: relative; height: 12px; margin: -1px 2px 0; border-radius: 0 0 14px 14px; border: 1px solid #aaa59e; border-top: 0; background: linear-gradient(180deg, #c6c1ba, #b2ada6); }
 .lp3-base span { position: absolute; bottom: -5px; width: 34px; height: 6px; border-radius: 0 0 6px 6px; background: #8f8a84; } .lp3-base span:first-child { left: 30px; } .lp3-base span:last-child { right: 30px; }
 .lp3-floor { position: absolute; left: 6%; right: 6%; bottom: -16px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(35,33,37,.28), rgba(35,33,37,0) 70%); z-index: -1; }
+.lp3-brand { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 700; letter-spacing: -.01em; color: #6f6a64;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 -1px 0 rgba(0,0,0,.08); }
+.lp3-brand b { color: var(--copper); font-weight: 800; margin: 0 -.02em; }
+.lp3-brand img { width: 18px; height: 18px; object-fit: contain; opacity: .9; filter: drop-shadow(0 1px 0 #fff); }
