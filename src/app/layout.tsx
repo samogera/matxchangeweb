@@ -29,7 +29,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${plate.variable}`}>
+    <html lang="en-KE" className={`${jakarta.variable} ${plate.variable}`}>
+      <head><meta httpEquiv="content-language" content="en-KE" /></head>
       <body>
         {children}<CookieConsent />
       </body>

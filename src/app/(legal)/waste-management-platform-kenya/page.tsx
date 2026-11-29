@@ -7,7 +7,7 @@ const PATH = "/waste-management-platform-kenya";
 export const metadata: Metadata = {
   title: "Waste management and recycling platform for Kenya",
   description:
-    "MatXchange is a waste management and traceability platform built in Kenya: weigh-ins with digital scales, mobile money payouts to collectors, truck tracking, buyer marketplace and EPR reports for producers.",
+    "Waste management platform for Kenya: digital weigh-ins, mobile money payouts to collectors, truck tracking and EPR reports.",
   alternates: { canonical: PATH },
   openGraph: { url: `${SITE}${PATH}`, title: "Waste management and recycling platform for Kenya · MatXchange" },
 };
