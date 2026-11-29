@@ -13,15 +13,15 @@ const ICON: Record<string, string> = {
   copy: "M8 8h11v13H8zM5 16V3h11",
   share: "M12 3v12M7 8l5-5 5 5M5 13v8h14v-8",
 };
-// Official brand marks can be dropped into /public/brands as whatsapp.svg, x.svg, word.svg, pdf.svg, sms.svg or email.svg;
+// Icons live in /public/brands as PNG (x, sms, email, copy, and whatsapp, word, pdf, text when added);
 // until a file is there, a plain glyph on the brand colour is shown instead.
-const BRAND: Record<string, string> = { pdf: "pdf", doc: "word", wa: "whatsapp", x: "x", sms: "sms", mail: "email" };
+const BRAND: Record<string, string> = { pdf: "pdf", doc: "word", wa: "whatsapp", x: "x", sms: "sms", mail: "email", copy: "copy", txt: "text" };
 function I({ k }: { k: string }) {
   const [img, setImg] = useState(!!BRAND[k]);
   return (
     <span className={`rsh-ico ${k}`} aria-hidden="true">
       {img
-        ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/brands/${BRAND[k]}.svg`} alt="" onError={() => setImg(false)} />
+        ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/brands/${BRAND[k]}.png`} alt="" onError={() => setImg(false)} />
         : <svg viewBox="0 0 24 24"><path d={ICON[k]} /></svg>}
       {!img && (k === "pdf" || k === "doc") && <em>{k === "pdf" ? "PDF" : "DOC"}</em>}
     </span>

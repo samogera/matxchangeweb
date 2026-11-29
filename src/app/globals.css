@@ -2012,3 +2012,15 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 .iv-foot { background: none; }
 .iv-made { border-top: 1px dashed #e6e2dd; padding-top: 1rem; }
 @media print { #receipt-slip.iv { border: 0; box-shadow: none; width: 100%; } }
+/* 3D printer: a paper strip rises out of the slot, then the receipt drops in below */
+.rp3 { position: relative; width: 240px; height: 198px; margin-bottom: .4rem; filter: drop-shadow(0 18px 18px rgba(35,33,37,.25)); }
+.rp3 img { position: relative; z-index: 2; width: 240px; height: auto; display: block; }
+.rp3-paper { position: absolute; z-index: 1; left: 82px; width: 118px; bottom: 150px; height: 0; background: linear-gradient(90deg, #f1f0ee, #fff 30%, #fff 70%, #e9e7e4); border-radius: 2px 2px 0 0;
+  transform: rotate(5deg) skewX(-6deg); transform-origin: bottom center; box-shadow: 0 -2px 6px rgba(0,0,0,.08); display: grid; align-content: start; gap: 5px; padding: 8px 12px 0; overflow: hidden;
+  animation: rp3Feed 1.8s steps(14, end) forwards; }
+.rp3-paper i { display: block; height: 3px; border-radius: 2px; background: #cfcac4; } .rp3-paper i:nth-child(2) { width: 70%; } .rp3-paper i:nth-child(3) { width: 85%; } .rp3-paper i:nth-child(4) { width: 50%; }
+@keyframes rp3Feed { to { height: 64px; } }
+.rs-wrap.printing .rs-feed { margin-top: 0; overflow: visible; padding: 0; }
+.rs-wrap.printing .rs { animation: rsDrop .7s 1.7s cubic-bezier(.2,.8,.2,1) both; }
+.rs-feed::before { display: none; }
+@keyframes rsDrop { from { opacity: 0; transform: translateY(-24px) scale(.97); } to { opacity: 1; transform: none; } }
