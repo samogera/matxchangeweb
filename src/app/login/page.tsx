@@ -96,12 +96,6 @@ export default function Login() {
       <div className="or"><span>or</span></div>
       <div className="authx-alt">
         <OAuthButtons onError={setMsg} />
-        {mode !== "phone" && (
-          <button type="button" className="oauth-btn" onClick={() => pick("phone")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
-            Sign in with phone
-          </button>
-        )}
         {mode !== "link" && (
           <button type="button" className="oauth-btn" onClick={() => pick("link")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M4 7.5l8 5.5 8-5.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
