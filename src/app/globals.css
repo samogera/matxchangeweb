@@ -2025,3 +2025,13 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 .rs-feed::before { display: none; }
 @keyframes rsDrop { from { opacity: 0; transform: translateY(-24px) scale(.97); } to { opacity: 1; transform: none; } }
 .rsh-ico.img { background: none !important; } .rsh-ico.img img { width: 30px; height: 30px; }
+/* share tiles: minimal, monochrome */
+.rsh-b { background: var(--panel, #fff); color: var(--ink); }
+.rsh-ico, .rsh-ico.img { width: 28px; height: 28px; background: none !important; border-radius: 0; color: currentColor; }
+.rsh-ico em { display: none; }
+.rsh-ico svg { width: 24px !important; height: 24px !important; fill: none; stroke: currentColor; stroke-width: 1.7 !important; }
+.rsh-mask { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.rsh-b span:last-child { font-size: .74rem; color: var(--graphite-2); }
+.st-nav { gap: .1rem; } .st-nav a { display: block; padding: .55rem .8rem; font-size: .9rem; color: var(--graphite-2); font-weight: 500; }
+.st-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: #fff; }
+.st-body { grid-template-columns: 170px minmax(0, 1fr); }

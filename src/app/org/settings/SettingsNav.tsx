@@ -15,8 +15,8 @@ export default function SettingsNav() {
   const path = usePathname();
   return (
     <nav className="st-nav" aria-label="Settings">
-      {ITEMS.map(([href, label, hint]) => (
-        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}><b>{label}</b><span>{hint}</span></Link>
+      {ITEMS.map(([href, label]) => (
+        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
       ))}
     </nav>
   );

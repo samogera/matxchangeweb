@@ -13,17 +13,15 @@ const ICON: Record<string, string> = {
   copy: "M8 8h11v13H8zM5 16V3h11",
   share: "M12 3v12M7 8l5-5 5 5M5 13v8h14v-8",
 };
-// Icons live in /public/brands as PNG (x, sms, email, copy, and whatsapp, word, pdf, text when added);
-// until a file is there, a plain glyph on the brand colour is shown instead.
-const BRAND: Record<string, string> = { pdf: "pdf", doc: "word", wa: "whatsapp", x: "x", sms: "sms", mail: "email", copy: "copy", txt: "text" };
+// Monochrome icons that take the text colour, so they read in light and dark. X, SMS, email and copy use the
+// supplied artwork as a mask; the rest are line glyphs.
+const MASK: Record<string, string> = { x: "x", sms: "sms", mail: "email", copy: "copy" };
 function I({ k }: { k: string }) {
-  const [img, setImg] = useState(!!BRAND[k]);
   return (
-    <span className={`rsh-ico ${k}${img ? " img" : ""}`} aria-hidden="true">
-      {img
-        ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/brands/${BRAND[k]}.png`} alt="" onError={() => setImg(false)} />
+    <span className="rsh-ico" aria-hidden="true">
+      {MASK[k]
+        ? <span className="rsh-mask" style={{ WebkitMaskImage: `url(/brands/${MASK[k]}.png)`, maskImage: `url(/brands/${MASK[k]}.png)` }} />
         : <svg viewBox="0 0 24 24"><path d={ICON[k]} /></svg>}
-      {!img && (k === "pdf" || k === "doc") && <em>{k === "pdf" ? "PDF" : "DOC"}</em>}
     </span>
   );
 }
