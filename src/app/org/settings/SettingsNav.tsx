@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 const ITEMS: [string, string, string][] = [
   ["/org/settings", "Organization", "Name, contacts and how you appear"],
+  ["/org/settings/documents", "Documents", "Certificates and licences"],
   ["/org/settings/locations", "Locations", "Yards, hubs and plants on the map"],
   ["/org/settings/team", "Team and access", "Who can do what"],
   ["/org/settings/payments", "Payments", "Paying collectors"],

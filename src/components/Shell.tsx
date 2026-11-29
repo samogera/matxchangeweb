@@ -1,3 +1,4 @@
+import { logoUrl } from "@/lib/logo";
 import Link from "next/link";
 import type { Me } from "@/lib/session";
 import { signOut } from "@/lib/actions";
@@ -29,7 +30,9 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
           <span className="brand-name">Mat<span>X</span>change</span>
         </Link>
         <div className="side-org" title={me.org_name ?? "MatXchange"}>
-          <span className="side-org-mark" aria-hidden="true">{initials(me.org_name ?? "MatXchange")}</span>
+          {me.org_logo
+            ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="side-org-logo" src={logoUrl(me.org_logo)} alt="" />
+            : <span className="side-org-mark" aria-hidden="true">{initials(me.org_name ?? "MatXchange")}</span>}
           <span className="side-org-text"><b>{me.org_name ?? (me.role === "super_admin" ? "MatXchange HQ" : "Personal account")}</b><em>{ROLE_LABEL[me.role]}</em></span>
         </div>
         <SideNav links={me.has_fleet || me.role === "super_admin" ? links : withoutFleet(links)} />

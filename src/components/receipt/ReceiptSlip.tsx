@@ -28,10 +28,11 @@ export default function ReceiptSlip({ r, printing }: { r: ReceiptData; printing?
   return (
     <div className={`rs-wrap${printing ? " printing" : ""}`}>
       {printing && (
-        <div className="rp3" aria-hidden="true">
-          <div className="rp3-paper"><i /><i /><i /><i /></div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brands/printer.webp" alt="" width={240} height={198} />
+        <div className="lp3" aria-hidden="true">
+          <div className="lp3-top"><span className="lp3-seam" /><span className="lp3-brand">MatXchange</span><span className="lp3-grille"><i /><i /><i /><i /></span><span className="lp3-led" /><span className="lp3-key" /></div>
+          <div className="lp3-front"><span className="lp3-blade" /><span className="lp3-slot"><i /></span></div>
+          <div className="lp3-base"><span /><span /></div>
+          <div className="lp3-floor" />
         </div>
       )}
       <div className={printing ? "rs-feed" : undefined}><article className="rs" id="receipt-slip" aria-label={`Receipt ${r.receipt_no}`}>

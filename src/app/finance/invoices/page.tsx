@@ -20,7 +20,10 @@ export default async function Invoices() {
 
   return (
     <>
-      <h1>Invoices</h1>
+      <header className="page-head">
+        <div className="titles"><h1>Invoices</h1><p>Invoices for material you sold on MatXchange. To bill a business or anyone else for collection or services, create your own.</p></div>
+        <div className="row" style={{ gap: ".5rem" }}><a className="btn secondary" href="/money/invoices">Your client invoices</a><a className="btn" href="/money/invoices/new">New invoice</a></div>
+      </header>
       <div className="card scroll">
         <table>
           <thead><tr><th>Invoice</th><th>Customer</th><th className="num">Amount</th><th>Due</th><th>Status</th><th /></tr></thead>
