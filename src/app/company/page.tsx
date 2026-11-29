@@ -60,7 +60,7 @@ export default async function Company() {
   const o = org as Org;
   const ss = (sites ?? []) as Site[];
   const vs = (vehicles ?? []) as { id: string; reg_no: string; kind: string; status: string; make: string | null; model: string | null; capacity_kg: number; last_lat: number | null; last_lng: number | null; driver_name: string | null }[];
-  const canEdit = me.role === "org_admin";
+  const canEdit = false; // admins edit under Settings
   const places: MapPlace[] = ss.filter((s) => s.lat != null && s.lng != null).map((s) => ({ lat: Number(s.lat), lng: Number(s.lng), label: `${o.name}, ${s.name}`, kind: o.kind === "recycler" ? "recycler" : "yard" }));
   const mv: MapVehicle[] = o.has_fleet ? vs.map((v) => ({ id: v.id, reg_no: v.reg_no, status: v.status, lat: v.last_lat, lng: v.last_lng, kind: v.kind })) : [];
   const initials = o.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
