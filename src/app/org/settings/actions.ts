@@ -96,7 +96,7 @@ export async function saveLogo(_: ActionState, f: FormData): Promise<ActionState
   if (!LOGO_TYPES.includes(file.type)) return { error: "Use a PNG, JPG, WebP or SVG logo." };
   if (file.size > 2 * 1024 * 1024) return { error: "The logo must be under 2 MB." };
   const path = `${org}/logo-${Date.now()}.${file.type === "image/svg+xml" ? "svg" : file.type.split("/")[1]}`;
-  const up = await db.storage.from("org-logos").upload(path, file, { contentType: file.type, upsert: true });
+  const up = await db.storage.from("org-logos").upload(path, file, { contentType: file.type });
   if (up.error) return { error: up.error.message };
   const { data: old } = await db.from("organizations").select("logo_path").eq("id", org).single();
   const { error } = await db.from("organizations").update({ logo_path: path }).eq("id", org);
