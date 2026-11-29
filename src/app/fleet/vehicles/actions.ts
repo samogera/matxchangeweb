@@ -80,3 +80,36 @@ export async function saveTracking(_: ActionState, f: FormData): Promise<ActionS
   revalidatePath(`/fleet/vehicles/${id}`); revalidatePath("/fleet/trips");
   return { ok: "Saved" };
 }
+
+export async function addMaintenance(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await supabaseServer();
+  const id = String(f.get("vehicle_id"));
+  const cost = String(f.get("cost") ?? "").replace(/[^\d.]/g, "");
+  const scheduled = f.get("status") === "scheduled";
+  let vendor = String(f.get("vendor_id") ?? "") || null;
+  const newVendor = String(f.get("new_vendor") ?? "").trim();
+  if (newVendor) {
+    const { data: v, error } = await db.from("vendors").insert({ org_id: f.get("org_id"), name: newVendor, kind: f.get("kind") === "tyres" ? "tyres" : f.get("kind") === "parts" ? "parts" : "garage" }).select("id").single();
+    if (error) return { error: error.message };
+    vendor = v.id;
+  }
+  const { error } = await db.from("vehicle_maintenance").insert({
+    org_id: f.get("org_id"), vehicle_id: id, kind: f.get("kind") || "service", description: String(f.get("description") ?? "").trim() || "Service",
+    vendor_id: vendor, cost_cents: cost ? Math.round(Number(cost) * 100) : 0, odometer_km: f.get("odometer") ? Number(f.get("odometer")) : null,
+    done_on: f.get("done_on") || new Date().toISOString().slice(0, 10), status: scheduled ? "scheduled" : "done",
+    next_due_on: f.get("next_due_on") || null, next_due_km: f.get("next_due_km") ? Number(f.get("next_due_km")) : null,
+  });
+  if (error) return { error: error.message };
+  if (!scheduled && f.get("odometer")) await db.from("vehicles").update({ odometer_km: Number(f.get("odometer")) }).eq("id", id).lt("odometer_km", Number(f.get("odometer")));
+  revalidatePath(`/fleet/vehicles/${id}`); revalidatePath("/money");
+  return { ok: scheduled ? "Service booked. We'll remind you a week before." : "Saved to the service history" };
+}
+
+export async function completeMaintenance(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await supabaseServer();
+  const cost = String(f.get("cost") ?? "").replace(/[^\d.]/g, "");
+  const { error } = await db.from("vehicle_maintenance").update({ status: "done", done_on: new Date().toISOString().slice(0, 10), ...(cost ? { cost_cents: Math.round(Number(cost) * 100) } : {}) }).eq("id", String(f.get("id")));
+  if (error) return { error: error.message };
+  revalidatePath(`/fleet/vehicles/${f.get("vehicle_id")}`); revalidatePath("/money");
+  return { ok: "Marked done" };
+}

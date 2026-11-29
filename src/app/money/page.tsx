@@ -59,11 +59,12 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const period = PERIODS.find((x) => x[0] === p) ?? PERIODS[0];
   const since = new Date(Date.now() - Math.max(period[2], 182) * 864e5).toISOString();
   const db = await supabaseServer();
-  const [{ data: entries }, { data: pays }, { data: fuel }, { data: invs }] = await Promise.all([
+  const [{ data: entries }, { data: pays }, { data: fuel }, { data: invs }, { data: maint }] = await Promise.all([
     db.from("money_entries").select("*").eq("org_id", me.org_id!).order("created_at", { ascending: false }).limit(2000),
     db.from("payouts").select("amount_cents, paid_at, status").eq("org_id", me.org_id!).eq("status", "paid").gte("paid_at", since).limit(20000),
     db.from("fuel_logs").select("cost_cents, filled_at, station").eq("org_id", me.org_id!).gte("filled_at", since).limit(5000),
     db.from("invoices").select("id, invoice_no, org_id, amount_cents, status, created_at, paid_at, due_date, organizations(name), sales_orders(buyer_org_id, customers(name))").gte("created_at", since).limit(5000),
+    db.from("vehicle_maintenance").select("cost_cents, done_on, description, status, vendors(name), vehicles(plate)").eq("org_id", me.org_id!).gte("done_on", since.slice(0, 10)).limit(5000),
   ]);
 
   // Every shilling in and out, from all sources, as one list.
@@ -72,6 +73,9 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
     ...((entries ?? []) as Entry[]).map((e): Line => ({ at: e.paid_on ?? e.due_on ?? e.created_at.slice(0, 10), dir: e.direction, cat: e.category, label: e.description, who: e.counterparty, cents: Number(e.amount_cents), due: e.due_on, id: e.id, status: e.status, repeats: e.repeats })),
     ...((pays ?? []) as { amount_cents: number; paid_at: string }[]).map((x): Line => ({ at: x.paid_at, dir: "out", cat: "Collector pay", label: "Collector payout", who: null, cents: Number(x.amount_cents), status: "paid" })),
     ...((fuel ?? []) as { cost_cents: number; filled_at: string; station: string | null }[]).map((x): Line => ({ at: x.filled_at, dir: "out", cat: "Fuel", label: "Fuel", who: x.station, cents: Number(x.cost_cents), status: "paid" })),
+    ...((maint ?? []) as unknown as { cost_cents: number; done_on: string; description: string; status: string; vendors: { name: string } | null; vehicles: { plate: string } | null }[])
+      .filter((m) => Number(m.cost_cents) > 0)
+      .map((m): Line => ({ at: m.done_on, dir: "out", cat: "Maintenance", label: `${m.vehicles?.plate ? m.vehicles.plate + ": " : ""}${m.description}`, who: m.vendors?.name ?? null, cents: Number(m.cost_cents), due: m.status === "scheduled" ? m.done_on : null, status: m.status === "done" ? "paid" : "due" })),
     ...((invs ?? []) as unknown as Inv[]).map((i): Line => i.org_id === me.org_id
       ? { at: i.paid_at ?? i.created_at, dir: "in", cat: "Sales", label: `Invoice ${i.invoice_no}`, who: i.sales_orders?.customers?.name ?? null, cents: Number(i.amount_cents), due: i.due_date, status: i.status === "paid" ? "paid" : "due" }
       : { at: i.paid_at ?? i.created_at, dir: "out", cat: "Material purchases", label: `Invoice ${i.invoice_no}`, who: i.organizations?.name ?? null, cents: Number(i.amount_cents), due: i.due_date, status: i.status === "paid" ? "paid" : "due" }),

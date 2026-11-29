@@ -1476,3 +1476,54 @@ form.grid-form label { align-self: end; }
 .chip-ck input:checked + span { background: #9a5418; border-color: #9a5418; color: #fff; }
 .chip-ck input:focus-visible + span { outline: 2px solid #c98a4f; outline-offset: 2px; }
 .grid-form .uml { grid-column: 1 / -1; font-size: .82rem; }
+
+/* Plate lettering: real plates use a tall condensed face with even spacing */
+.kp-text { font-family: var(--font-plate), "Arial Narrow", "Roboto Condensed", Arial, sans-serif; font-weight: 600; font-size: 1.5em; letter-spacing: .045em; transform: none; font-stretch: normal; }
+.kp-text i { width: .26em; height: .26em; margin: 0 .04em; }
+.kplate { border-width: .11em; border-radius: .28em; padding: 0 .6em 0 .32em; box-shadow: inset 0 0 0 .14em #fff, inset 0 0 0 .2em rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.18); }
+.kplate.diplomatic, .kplate.ev, .kplate.trade { box-shadow: inset 0 0 0 .14em var(--pb), inset 0 0 0 .2em rgba(255,255,255,.35), 0 1px 2px rgba(0,0,0,.18); }
+.kplate.lg { font-size: 22px; }
+/* Maintenance */
+.mt-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; margin-bottom: .8rem; }
+.mt-sum > div { padding: .8rem 1rem; } .mt-sum > div + div { border-left: 1px solid var(--line); }
+.mt-sum span { display: block; font-size: .74rem; color: var(--muted); } .mt-sum b { font-size: 1.15rem; font-weight: 800; } .mt-sum em { display: block; font-style: normal; font-size: .72rem; color: var(--muted); }
+.mt-sum .warn b { color: #9a5418; }
+.mt-list { list-style: none; margin: 0; padding: 0; } .mt-list li { display: flex; align-items: center; gap: .8rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+.mt-list li > div { flex: 1; min-width: 0; } .mt-list li > div b { display: block; font-size: .88rem; } .mt-list .cell-sub { display: block; }
+.mt-list.booked li { background: #fff8ee; border: 1px solid #f0d9bd; border-radius: 12px; padding: .65rem .8rem; margin-bottom: .5rem; }
+.mt-k { font-size: .68rem; font-weight: 700; padding: .2rem .5rem; border-radius: 6px; background: #f2eee9; color: #57524c; flex: none; min-width: 64px; text-align: center; }
+.mt-cost { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt-list form.inline { display: flex; gap: .4rem; } .mt-list form.inline input { width: 140px; }
+@media (max-width: 640px) { .mt-sum { grid-template-columns: 1fr; } .mt-sum > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+/* Suppliers */
+.sup-list { list-style: none; margin: 0; padding: 0; }
+.sup-list > li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 180px auto; gap: 1rem; align-items: center; padding: .85rem 0; border-top: 1px solid var(--line); }
+.sup-list > li:first-child { border-top: 0; }
+.sup-main b { display: block; } .sup-main .cell-sub, .sup-spend .cell-sub { display: block; }
+.sup-contact { display: flex; flex-direction: column; font-size: .82rem; gap: .15rem; } .sup-contact a { color: inherit; }
+.sup-spend { text-align: right; font-variant-numeric: tabular-nums; } .sup-spend i { display: block; height: 4px; border-radius: 4px; background: #b8733a; margin: .35rem 0 0 auto; }
+.sup-edit summary { cursor: pointer; font-size: .82rem; color: var(--muted); }
+.sup-edit[open] { grid-column: 1 / -1; } .sup-edit form { margin-top: .6rem; }
+@media (max-width: 760px) { .sup-list > li { grid-template-columns: 1fr; } .sup-spend { text-align: left; } .sup-spend i { margin-left: 0; } }
+/* Kenyan plate, new-generation look: reflective white, thin black rim, flag with hologram on the left,
+   FE-style condensed characters, QR and serial on the right. */
+.kplate { position: relative; overflow: hidden; gap: .3em; height: 2.15em; padding: 0 .28em 0 .26em; border: .07em solid var(--pe); border-radius: .22em;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%), var(--pb);
+  box-shadow: inset 0 0 0 .1em var(--pb), inset 0 0 0 .15em var(--pe), 0 1px 1.5px rgba(0,0,0,.22); }
+.kplate.diplomatic, .kplate.ev, .kplate.trade { box-shadow: inset 0 0 0 .1em var(--pb), inset 0 0 0 .15em rgba(255,255,255,.7), 0 1px 1.5px rgba(0,0,0,.22); }
+.kplate::after { content: "KENYA KENYA KENYA"; position: absolute; inset: auto 0 .12em 0; text-align: center; font: 700 .34em/1 Arial, sans-serif; letter-spacing: 1.2em; color: var(--pf); opacity: .05; pointer-events: none; }
+.kp-strip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .08em; width: 1.05em; align-self: stretch; padding-left: .1em; }
+.kp-flag { width: .92em; height: .6em; border-radius: .04em; box-shadow: 0 0 0 .03em rgba(0,0,0,.35); }
+.kp-holo { position: absolute; top: .3em; left: .42em; width: .42em; height: .42em; border-radius: 50%; background: conic-gradient(from 30deg, rgba(255,0,180,.35), rgba(0,200,255,.35), rgba(255,230,0,.35), rgba(0,255,140,.35), rgba(255,0,180,.35)); mix-blend-mode: screen; }
+.kp-ke { font: 700 .2em/1 Arial, sans-serif; letter-spacing: .08em; color: var(--pf); }
+.kp-text { font-family: var(--font-plate), "Arial Narrow", Arial, sans-serif; font-weight: 600; font-size: 1.55em; line-height: 1; letter-spacing: .02em; color: var(--pf); display: inline-flex; align-items: center; transform: scaleY(1.06); }
+.kp-gap { display: inline-block; width: .32em; }
+.kp-text.stack { flex-direction: column; font-size: .95em; }
+.kp-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em; align-self: stretch; }
+.kp-qr { width: .58em; height: .58em; fill: var(--pf); }
+.kp-sn { font: 600 .17em/1 Arial, sans-serif; color: var(--pf); opacity: .7; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .04em; max-height: 4.4em; overflow: hidden; }
+.kplate.sm { gap: .22em; padding-right: .4em; } .kplate.lg { font-size: 22px; }
+.kplate.diplomatic { padding-left: .5em; }
+.kplate.rear { --pb: #f7c600; }
+.kp-text { gap: 0; } .kp-text.stack { gap: .02em; }
+.kplate::after { letter-spacing: .5em; opacity: .045; }

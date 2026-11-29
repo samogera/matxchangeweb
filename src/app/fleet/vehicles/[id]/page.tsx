@@ -12,6 +12,7 @@ import BarChart from "@/components/BarChart";
 import type { ActionState } from "@/lib/actions";
 import { docState, per100, type Fuel } from "@/lib/fleet";
 import VehicleDocs from "@/components/fleet/VehicleDocs";
+import Maintenance from "@/components/fleet/Maintenance";
 import { saveLogbook, saveTracking } from "../actions";
 
 export const metadata = { title: "Vehicle" };
@@ -146,6 +147,11 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
           </ul>
         </section>
       </div>
+
+      <section className="card" id="maintenance">
+        <div className="card-head"><h2>Maintenance</h2><span className="spacer" /><span className="muted">services, repairs and what they cost</span></div>
+        <Maintenance orgId={x.org_id} vehicleId={x.id} canEdit={canEdit} odometer={x.odometer_km != null ? Number(x.odometer_km) : null} />
+      </section>
 
       <section className="card" id="documents">
         <div className="card-head"><h2>Documents</h2><span className="spacer" /><span className="muted">insurance, inspection, licences and logbook</span></div>

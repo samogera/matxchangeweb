@@ -37,11 +37,18 @@ function Flag() {
 }
 function Qr() {
   return (
-    <svg className="kp-qr" viewBox="0 0 7 7" aria-hidden="true" shapeRendering="crispEdges">
-      <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" />
-      <path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff" />
+    <svg className="kp-qr" viewBox="0 0 9 9" aria-hidden="true" shapeRendering="crispEdges">
+      <path d="M0 0h3v3H0zM6 0h3v3H6zM0 6h3v3H0zM4 0h1v2H4zM4 3h2v1H4zM3 4h1v1H3zM7 4h2v1H7zM5 5h1v2H5zM6 6h1v1H6zM8 6h1v3H8zM4 8h3v1H4zM4 6h1v1H4z" />
+      <path d="M1 1h1v1H1zM7 1h1v1H7zM1 7h1v1H1z" fill="var(--pb)" />
     </svg>
   );
+}
+
+/** Stand-in for the NTSA serial printed on every plate: stable per registration, never a real serial. */
+function serial(reg: string) {
+  let h = 7;
+  for (const c of reg) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `${String.fromCharCode(65 + (h % 26))}${String(h % 10000000).padStart(7, "0")}`;
 }
 
 export default function Plate({ reg, size = "md", href }: { reg: string; size?: "sm" | "md" | "lg"; href?: string }) {
@@ -49,10 +56,11 @@ export default function Plate({ reg, size = "md", href }: { reg: string; size?: 
   const [a, b] = parts(reg);
   const body = (
     <>
-      <span className="kp-strip"><Flag /><Qr /></span>
+      {kind !== "diplomatic" && <span className="kp-strip"><Flag /><span className="kp-holo" /><span className="kp-ke">KENYA</span></span>}
       {kind === "moto"
         ? <span className="kp-text stack"><span>{a}</span><span>{b}</span></span>
-        : <span className="kp-text">{a}{b && /^[A-Z]{3}$/.test(a) && <i aria-hidden="true" />}{b}</span>}
+        : <span className="kp-text">{a}{b && <span className="kp-gap" />}{b}</span>}
+      {size !== "sm" && <span className="kp-side"><Qr /><span className="kp-sn">{serial(reg)}</span></span>}
     </>
   );
   const cls = `kplate ${kind} ${size}`;

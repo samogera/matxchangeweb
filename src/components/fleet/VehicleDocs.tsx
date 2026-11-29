@@ -18,7 +18,7 @@ export default async function VehicleDocs({ orgId, vehicleId, canEdit, regulator
   const docs = (data ?? []) as unknown as Doc[];
   const paths = docs.map((d) => d.file_path).filter(Boolean) as string[];
   const { data: signed } = paths.length ? await db.storage.from("vehicle-docs").createSignedUrls(paths, 3600) : { data: [] };
-  const url = new Map((signed ?? []).map((s: { path: string | null; signedUrl: string }) => [s.path, s.signedUrl] as const));
+  const url = new Map((signed ?? []).map((s) => [s.path, s.signedUrl] as const));
   const kinds = regulatorOrg ? ["county_license", "nema_license", "inspection"] : Object.keys(DOC_KIND);
   const mayDelete = (d: Doc) => (regulatorOrg ? d.added_by_org === regulatorOrg : canEdit);
   // Newest of each kind decides the status; older ones are history.
