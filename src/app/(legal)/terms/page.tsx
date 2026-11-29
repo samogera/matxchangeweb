@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <LegalDoc title="Terms of Service" updated="28 November 2026"
+    <LegalDoc title="Terms of Service" updated="29 November 2026"
       summary={<p>These terms are an agreement between you and Matxchange Ltd for using MatXchange. By creating an account or using the platform you accept them. If you use MatXchange for an organization, you confirm you can bind that organization.</p>}
       sections={[
         { id: "service", h: "The service", body: <p>MatXchange lets yards weigh and pay for recyclables, sell batches to recyclers, track trucks, report waste, and issue Extended Producer Responsibility (EPR) credits backed by delivered tonnage. Some features depend on third parties such as mobile money providers, SMS providers and mapping services, and are available only while they are.</p> },
@@ -36,7 +36,7 @@ export default function Terms() {
             <li>Yards fund their own payout float. MatXchange sends payouts on your instruction and is not a bank or a deposit-taker.</li>
             <li>Payouts above an organization&apos;s threshold need a second approver. Once the mobile money provider confirms a payment it can&apos;t be recalled through MatXchange.</li>
             <li>Marketplace sales are contracts between buyer and seller. MatXchange records them but isn&apos;t a party to them.</li>
-            <li>Fees, if any, are shown before you agree to them. Prices are in Kenya shillings and include VAT where it applies.</li>
+            <li>MatXchange is free to start. Fees for any paid plan are shown before you agree to them, in Kenya shillings including VAT where it applies, together with how to cancel and when a refund applies.</li>
           </ul>) },
         { id: "epr", h: "EPR credits and certificates", body: <p>Credits represent weighed, delivered material recorded on MatXchange, with an evidence fingerprint that anyone can verify. Each tonne can be credited only once. Whether a credit satisfies a specific legal obligation is for the producer and the relevant authority to decide.</p> },
         { id: "data", h: "Your data", body: <p>You own the records you put into MatXchange. You give us permission to host and process them to provide the service, and to publish anonymous, aggregated statistics. Our <Link href="/privacy">Privacy Policy</Link> explains how we handle personal data.</p> },

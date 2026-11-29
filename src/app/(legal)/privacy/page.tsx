@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalDoc title="Privacy Policy" updated="28 November 2026"
+    <LegalDoc title="Privacy Policy" updated="29 November 2026"
       summary={<p>Matxchange Ltd (&ldquo;MatXchange&rdquo;, &ldquo;we&rdquo;) runs a platform that records, pays for and traces recyclable material in Kenya. We collect only what we need to do that, we never sell personal data, and you can ask to see, correct or delete yours at any time. This policy follows Kenya&apos;s Data Protection Act, 2019 and its regulations.</p>}
       sections={[
         { id: "who", h: "Who we are", body: <p>Matxchange Ltd, Nairobi, Kenya, is the data controller for personal data processed through matxchange.co.ke and the MatXchange web and mobile apps. Contact our data protection lead at <a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a>.</p> },
         { id: "collect", h: "What we collect", body: (
           <ul>
-            <li><b>Account details:</b> name, email, phone number, organization, role, and how you sign in (email, phone code, Google or company single sign-on).</li>
+            <li><b>Account details:</b> name, email, phone number, organization, role, and how you sign in (email and password, Google or company single sign-on).</li>
             <li><b>Collector records:</b> name, mobile money number, national ID number where a yard must verify identity, and the material you deliver: weights, grades, prices, receipts and photos taken at the scale.</li>
             <li><b>Payment details:</b> mobile money transaction references and, for bank accounts or cards, only the bank or card brand and the last four digits. We never store full card or account numbers.</li>
             <li><b>Location:</b> GPS positions from drivers&apos; phones while a trip is active, yard and recycler addresses, and, only if a collector agrees, an approximate home-area point rounded to about 100 metres for the network map.</li>
@@ -36,9 +36,12 @@ export default function Privacy() {
           <>
             <p>Only with people who need it to deliver the service, under written agreements that require them to protect it:</p>
             <ul>
-              <li><b>Mobile money providers</b> (such as Safaricom) to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and sign-in codes.</li>
+              <li><b>Mobile money providers</b> (such as Safaricom) to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and alerts.</li>
+              <li><b>Resend</b> to send account and notification emails.</li>
               <li><b>Supabase</b> (database, sign-in and file storage) and <b>Vercel</b> (website hosting).</li>
               <li><b>Google</b> or your employer&apos;s identity provider, only if you choose to sign in with them.</li>
+              <li><b>Map services</b>: map pictures load from Esri and OpenStreetMap, place search and addresses come from Photon (komoot), and routes from OSRM. When you use a map they receive your IP address and the area or place you look at or search for, not your name or account.</li>
+              <li><b>Unsplash</b> serves two photos on our home page, so it receives your IP address when you open that page.</li>
               <li><b>Organizations you work with on the platform:</b> a yard sees its collectors&apos; deliveries and payouts; a recycler sees the batches and trucks it buys from; a producer sees the evidence behind EPR credits it owns.</li>
               <li><b>Regulators</b> (county governments, NEMA) see waste reports and anonymous network points, or more where the law requires it.</li>
             </ul>

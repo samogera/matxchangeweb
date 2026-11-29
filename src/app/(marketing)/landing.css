@@ -412,3 +412,4 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-faq details[open] summary::after { transform: rotate(45deg); }
 .mx-faq summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .mx-faq details p { margin: 0 0 1.2rem; max-width: 68ch; opacity: .8; line-height: 1.6; }
+.mx-foot-brand .mx-foot-addr a { color: inherit; text-decoration: none; } .mx-foot-brand .mx-foot-addr a:hover { text-decoration: underline; }

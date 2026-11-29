@@ -202,7 +202,7 @@ export default function Landing() {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${SITE}/#org`, name: "Matxchange Ltd", alternateName: "MatXchange", url: SITE, logo: `${SITE}/brand/mx-logo.webp`,
-        email: "hello@matxchange.co.ke", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+        email: "hello@matxchange.co.ke", telephone: "+254794984941", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
         sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/", "https://www.producthunt.com/products/matxchange", "https://peerpush.com/p/matxchange"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "MatXchange", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-KE" },
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",
@@ -398,7 +398,7 @@ export default function Landing() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FC79A" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 5.5 8-5.5" /></svg>
                 hello@matxchange.co.ke
               </a>
-              <p className="mx-foot-addr">Nairobi, Kenya</p>
+              <p className="mx-foot-addr"><a href="tel:+254794984941">+254 794 984 941</a> · Nairobi, Kenya</p>
               <div className="mx-social">
                 {SOCIAL.map((x) => (
                   <a key={x.label} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label} title={x.label}>{x.icon}</a>
