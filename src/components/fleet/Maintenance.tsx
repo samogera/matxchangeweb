@@ -21,7 +21,7 @@ export default async function Maintenance({ orgId, vehicleId, canEdit, odometer 
   const next = done.map((m) => m.next_due_on).filter(Boolean).sort().find((x) => x! >= new Date().toISOString().slice(0, 10));
   const nextKm = done.map((m) => m.next_due_km).filter((x) => x != null).map(Number).sort((a, b) => a - b).find((x) => odometer == null || x >= odometer);
   return (
-    <div className="mt">
+    <div className="mtn">
       <div className="mt-sum">
         <div><span>Spent, last 12 months</span><b>{kes(year)}</b></div>
         <div><span>Jobs done</span><b>{done.length}</b></div>

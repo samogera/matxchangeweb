@@ -91,104 +91,129 @@ export default async function Settings() {
   const siteName = new Map<string, string>((sites ?? []).map((s: { id: string; name: string }) => [s.id, s.name] as const));
   const siteOptions = (sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>);
 
+  const LABEL: Record<string, [string, string]> = {
+    org_admin: ["Admin", "Everything, including team, prices and settings"], yard_operator: ["Yard operator", "Weigh-ins, receipts and collectors"],
+    fleet_manager: ["Fleet manager", "Vehicles, drivers, trips and businesses"], finance: ["Finance", "Payouts, invoices and finances"],
+    auditor: ["Auditor", "Reads everything, changes nothing"], driver: ["Driver", "Their vehicle and trips"],
+  };
+  const initials = (n: string | null) => (n ?? "?").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  const byRole = ROLES.map((r) => [r, (team ?? []).filter((p) => p.role === r).length] as const).filter(([, n]) => n > 0);
+
   return (
-    <>
-      <h1>Team, sites and settings</h1>
+    <div className="st">
+      <header className="page-head"><div className="titles"><h1>Settings</h1><p>Your organization, who has access, sites, scales and how payments work.</p></div></header>
+      <div className="st-body">
+        <nav className="st-nav" aria-label="Settings sections">
+          <a href="#org">Organization</a><a href="#team">Team and access</a><a href="#payments">Payments</a><a href="#sites">Sites</a><a href="#scales">Scales</a><a href="#fleet">Fleet</a><a href="#more">More</a>
+        </nav>
+        <div className="st-main">
+          <section className="card st-sec" id="org">
+            <div className="st-h"><h2>Organization</h2><p>How clients, buyers and MatXchange reach you.</p></div>
+            <ActionForm action={saveOrg} submit="Save" className="grid-form">
+              <input type="hidden" name="org_id" value={me.org_id!} />
+              <input type="hidden" name="limit" value={(org?.payout_auto_limit_cents ?? 0) / 100} />
+              <label>Phone<input name="phone" defaultValue={org?.phone ?? ""} inputMode="tel" /></label>
+              <label>Email <span className="opt">optional</span><input name="email" type="email" defaultValue={org?.email ?? ""} /></label>
+              <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={org?.kra_pin ?? ""} placeholder="P051234567X" /></label>
+            </ActionForm>
+            <p className="form-note">Your name, county and map location are on the <a href="/company">Organization profile</a>. The KRA PIN only appears on invoices you send.</p>
+          </section>
 
-      <h2>Organization</h2>
-      <div className="card">
-        <ActionForm action={saveOrg} submit="Save">
-          <input type="hidden" name="org_id" value={me.org_id!} />
-          <label>Phone<input name="phone" defaultValue={org?.phone ?? ""} /></label>
-          <label>Email<input name="email" defaultValue={org?.email ?? ""} /></label>
-          <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={org?.kra_pin ?? ""} /></label>
-          <label>Auto-pay limit (KES)<input name="limit" inputMode="numeric" defaultValue={(org?.payout_auto_limit_cents ?? 0) / 100} style={{ width: 120 }} /></label>
-        </ActionForm>
-        <p className="muted">
-          Receipts up to {kes(org?.payout_auto_limit_cents)} are paid automatically; above that finance approves.
-          M-Pesa payouts are {org?.payouts_enabled ? "switched on" : "switched off until MatXchange activates your B2C shortcode"}.
-        </p>
-      </div>
-
-      <h2 id="fleet">Fleet</h2>
-      <div className="card">
-        <p style={{ marginTop: 0 }}>{org?.has_fleet
-          ? "Your organization runs its own vehicles. Fleet, trips and live tracking are switched on."
-          : "Do you run your own trucks or pickups? Turn this on to add vehicles and drivers, plan trips and track them live."}</p>
-        <ActionForm action={setFleet} submit={org?.has_fleet ? "We no longer run vehicles" : "Yes, we have vehicles"} variant={org?.has_fleet ? "secondary" : undefined}>
-          <input type="hidden" name="org_id" value={me.org_id!} />
-          <input type="hidden" name="has_fleet" value={org?.has_fleet ? "false" : "true"} />
-        </ActionForm>
-      </div>
-
-      <h2>Team</h2>
-      <div className="card scroll">
-        <table>
-          <thead><tr><th>Name</th><th>Phone</th><th>Role and site</th></tr></thead>
-          <tbody>
-            {(team ?? []).map((p) => (
-              <tr key={p.id}>
-                <td>{p.full_name ?? "—"}</td><td>{p.phone ?? "—"}</td>
-                <td>
-                  <ActionForm action={changeRole} submit="Update" variant="secondary">
+          <section className="card st-sec" id="team">
+            <div className="st-h"><h2>Team and access</h2><p>{(team ?? []).length} people · {byRole.map(([r, n]) => `${n} ${LABEL[r]?.[0].toLowerCase() ?? r}${n === 1 ? "" : "s"}`).join(", ")}</p></div>
+            <ul className="st-team">
+              {(team ?? []).map((p) => (
+                <li key={p.id}>
+                  <span className="rc-av" aria-hidden="true">{initials(p.full_name)}</span>
+                  <div className="st-who"><b>{p.full_name ?? "Invited"}{p.id === me.id ? <span className="new-tag">You</span> : null}</b><span>{p.phone ? `+${p.phone}` : "No phone"} · {p.site_id ? siteName.get(p.site_id) : "All sites"}</span></div>
+                  <ActionForm action={changeRole} submit="Save" variant="secondary" className="st-role">
                     <input type="hidden" name="id" value={p.id} />
-                    <select name="role" defaultValue={p.role}>{ROLES.map((r) => <option key={r} value={r}>{r.replace("_", " ")}</option>)}</select>
-                    <select name="site_id" defaultValue={p.site_id ?? ""}><option value="">All sites</option>{siteOptions}</select>
+                    <select name="role" defaultValue={p.role} aria-label="Role">{ROLES.map((r) => <option key={r} value={r}>{LABEL[r]?.[0] ?? r}</option>)}</select>
+                    <select name="site_id" defaultValue={p.site_id ?? ""} aria-label="Site"><option value="">All sites</option>{siteOptions}</select>
                   </ActionForm>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <h2>Invite someone</h2>
-        <ActionForm action={invite} submit="Invite">
-          <label>Full name<input name="full_name" required /></label>
-          <label>Email or phone<input name="contact" required /></label>
-          <label>Role<select name="role">{ROLES.map((r) => <option key={r} value={r}>{r.replace("_", " ")}</option>)}</select></label>
-          <label>Site<select name="site_id"><option value="">All sites</option>{siteOptions}</select></label>
-        </ActionForm>
-      </div>
+                </li>
+              ))}
+            </ul>
+            <details className="st-roles"><summary>What each role can do</summary>
+              <dl>{ROLES.map((r) => <div key={r}><dt>{LABEL[r][0]}</dt><dd>{LABEL[r][1]}</dd></div>)}</dl>
+            </details>
+            <div className="st-sub">
+              <h3>Invite someone</h3>
+              <ActionForm action={invite} submit="Send invite" className="grid-form">
+                <label>Full name<input name="full_name" required /></label>
+                <label>Email or phone<input name="contact" required placeholder="name@company.co.ke or 0712 345 678" /></label>
+                <label>Role<select name="role" defaultValue="yard_operator">{ROLES.map((r) => <option key={r} value={r}>{LABEL[r][0]}</option>)}</select></label>
+                <label>Site<select name="site_id"><option value="">All sites</option>{siteOptions}</select></label>
+              </ActionForm>
+            </div>
+          </section>
 
-      <h2>Sites</h2>
-      <div className="card">
-        <table>
-          <tbody>{(sites ?? []).map((s) => <tr key={s.id}><td>{s.name}</td><td>{[s.ward, s.county].filter(Boolean).join(", ")}</td></tr>)}</tbody>
-        </table>
-        <ActionForm action={addSite} submit="Add site">
-          <input type="hidden" name="org_id" value={me.org_id!} />
-          <label>Name<input name="name" required /></label>
-          <label>County<input name="county" /></label>
-          <label>Ward<input name="ward" /></label>
-        </ActionForm>
-      </div>
+          <section className="card st-sec" id="payments">
+            <div className="st-h"><h2>Payments to collectors</h2><p>M-Pesa payouts are {org?.payouts_enabled ? <b className="st-on">switched on</b> : <b className="st-off">off until MatXchange activates your B2C shortcode</b>}.</p></div>
+            <ActionForm action={saveOrg} submit="Save limit" className="grid-form">
+              <input type="hidden" name="org_id" value={me.org_id!} />
+              <input type="hidden" name="phone" value={org?.phone ?? ""} /><input type="hidden" name="email" value={org?.email ?? ""} /><input type="hidden" name="kra_pin" value={org?.kra_pin ?? ""} />
+              <label>Pay automatically up to (KES)<input name="limit" inputMode="numeric" defaultValue={(org?.payout_auto_limit_cents ?? 0) / 100} /></label>
+            </ActionForm>
+            <p className="form-note">Receipts up to {kes(org?.payout_auto_limit_cents)} are paid the moment they are posted. Bigger ones wait for finance to approve under Payouts. Accounts you pay from are under <a href="/finance">Wallet</a>.</p>
+          </section>
 
-      <h2>Scales</h2>
-      <div className="card scroll">
-        <table>
-          <thead><tr><th>Scale</th><th>Site</th><th>Last reading</th><th>Bridge secret</th></tr></thead>
-          <tbody>
-            {(scales ?? []).map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}<div className="muted" style={{ fontSize: ".75rem" }}>{s.id}</div></td>
-                <td>{siteName.get(s.site_id)}</td>
-                <td>{when(s.last_seen_at)}</td>
-                <td>
-                  <ActionForm action={revealSecret} submit="Show" variant="secondary"><input type="hidden" name="id" value={s.id} /></ActionForm>
-                  <ActionForm action={revealSecret} submit="Rotate" variant="danger" confirm="Rotate the secret? The bridge stops working until you update it.">
-                    <input type="hidden" name="id" value={s.id} /><input type="hidden" name="rotate" value="1" />
-                  </ActionForm>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <ActionForm action={addScale} submit="Add scale">
-          <input type="hidden" name="org_id" value={me.org_id!} />
-          <label>Name<input name="name" required placeholder="Platform scale 1" /></label>
-          <label>Site<select name="site_id" required>{siteOptions}</select></label>
-          <label>Capacity (kg)<input name="capacity" inputMode="numeric" style={{ width: 100 }} /></label>
-        </ActionForm>
+          <section className="card st-sec" id="sites">
+            <div className="st-h"><h2>Sites</h2><p>Each yard, hub or plant. Pin them on the map from the <a href="/company">Organization profile</a>.</p></div>
+            <ul className="st-list">{(sites ?? []).map((x) => <li key={x.id}><b>{x.name}</b><span>{[x.ward, x.county].filter(Boolean).join(", ") || "No ward set"}</span></li>)}</ul>
+            <ActionForm action={addSite} submit="Add site" className="grid-form">
+              <input type="hidden" name="org_id" value={me.org_id!} />
+              <label>Name<input name="name" required placeholder="e.g. Dandora hub" /></label>
+              <label>County<input name="county" /></label>
+              <label>Ward<input name="ward" /></label>
+            </ActionForm>
+          </section>
+
+          <section className="card st-sec" id="scales">
+            <div className="st-h"><h2>Scales</h2><p>Two ways to read weights automatically.</p></div>
+            <div className="st-two">
+              <div><h3>Plugged into the weigh-in computer</h3><p className="form-note">USB or RS-232 scales connect straight from the Weigh-in page with Connect scale (Chrome or Edge). Weights are added when the scale is steady. Nothing to set up here.</p></div>
+              <div><h3>Networked scales (bridge)</h3><p className="form-note">For scales that send readings over the internet. Add the scale, then copy its ID and secret into the scale bridge.</p></div>
+            </div>
+            <ul className="st-list">
+              {(scales ?? []).map((x) => (
+                <li key={x.id}>
+                  <b>{x.name}</b><span>{siteName.get(x.site_id)} · last reading {when(x.last_seen_at)}</span>
+                  <span className="st-acts">
+                    <ActionForm action={revealSecret} submit="Show secret" variant="secondary"><input type="hidden" name="id" value={x.id} /></ActionForm>
+                    <ActionForm action={revealSecret} submit="New secret" variant="danger" confirm="Make a new secret? The bridge stops working until you update it."><input type="hidden" name="id" value={x.id} /><input type="hidden" name="rotate" value="1" /></ActionForm>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <ActionForm action={addScale} submit="Add networked scale" className="grid-form">
+              <input type="hidden" name="org_id" value={me.org_id!} />
+              <label>Name<input name="name" required placeholder="Platform scale 1" /></label>
+              <label>Site<select name="site_id" required>{siteOptions}</select></label>
+              <label>Capacity (kg) <span className="opt">optional</span><input name="capacity" inputMode="numeric" /></label>
+            </ActionForm>
+          </section>
+
+          <section className="card st-sec" id="fleet">
+            <div className="st-h"><h2>Fleet</h2><p>{org?.has_fleet ? "You run your own vehicles. Fleet, trips, drivers and live tracking are on." : "Turn this on if you run trucks or pickups, to add vehicles and drivers, plan trips and track them."}</p></div>
+            <ActionForm action={setFleet} submit={org?.has_fleet ? "We no longer run vehicles" : "Yes, we have vehicles"} variant={org?.has_fleet ? "secondary" : undefined}>
+              <input type="hidden" name="org_id" value={me.org_id!} />
+              <input type="hidden" name="has_fleet" value={org?.has_fleet ? "false" : "true"} />
+            </ActionForm>
+          </section>
+
+          <section className="card st-sec" id="more">
+            <div className="st-h"><h2>More settings</h2></div>
+            <ul className="st-links">
+              <li><a href="/org/prices"><b>Buying prices</b><span>What you pay collectors per kilo</span></a></li>
+              <li><a href="/profile#notifications"><b>Email notifications</b><span>What each person is emailed about, set by each person</span></a></li>
+              <li><a href="/money/invoices"><b>Client invoices</b><span>Bill businesses for collection</span></a></li>
+              <li><a href="/audit"><b>Audit log</b><span>Who changed what, and when</span></a></li>
+              <li><a href="/profile"><b>Your account</b><span>Password, sign-in and deleting your account</span></a></li>
+            </ul>
+          </section>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

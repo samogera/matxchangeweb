@@ -19,20 +19,27 @@ export default function Login() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState<null | "email" | "sms">(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<React.ReactNode>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (new URLSearchParams(location.search).get("link") === "expired") setMsg("That link has expired or was already used. Sign in below or ask for a new link."); }, []);
   const e164 = () => "+" + (normalisePhone(phone) ?? "");
-  const pick = (m: Mode) => { setMode(m); setMsg(null); setSent(null); };
+  function pick(m: Mode) { setMode(m); setMsg(null); setSent(null); }
 
   async function run(fn: () => Promise<{ error: { message: string } | null }>, after: () => void) {
     setBusy(true); setMsg(null);
     const { error } = await fn();
     setBusy(false);
-    if (error) setMsg(error.message === "Invalid login credentials" ? "That email and password don't match. Try again, or get a sign-in link by email."
-      : /signups not allowed/i.test(error.message) ? "There's no account with that email or number yet. Create one first, it takes a minute."
-      : error.message);
-    else after();
+    if (!error) return after();
+    const noAccount = (
+      <>There&apos;s no MatXchange account for {email.trim() || "that email or number"} yet. You&apos;re welcome to join: <Link href={`/signup${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>create your account</Link>, it takes a minute.</>
+    );
+    if (error.message === "Invalid login credentials") {
+      const { data: exists } = await db().rpc("account_exists", { p_email: email.trim() });
+      setMsg(exists === false ? noAccount : <>That password isn&apos;t right. Try again, <Link href="/forgot-password">reset it</Link>, or <button type="button" className="linklike" onClick={() => pick("link")}>get a sign-in link by email</button>.</>);
+    } else if (/signups not allowed|user not found/i.test(error.message)) setMsg(noAccount);
+    else if (/email not confirmed/i.test(error.message)) setMsg("Confirm your email first: open the link we sent when you signed up, or get a new sign-in link by email.");
+    else if (/rate limit|too many/i.test(error.message)) setMsg("Too many tries. Wait a minute, then try again.");
+    else setMsg(error.message);
   }
 
   if (sent === "email") {

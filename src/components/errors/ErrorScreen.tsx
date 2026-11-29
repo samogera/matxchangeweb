@@ -5,7 +5,7 @@ export default function ErrorScreen({ code, title, children, actions }: {
   code: string; title: string; children: React.ReactNode; actions?: React.ReactNode;
 }) {
   return (
-    <main className="err">
+    <main className="errpage">
       <Link href="/" className="err-logo" aria-label="MatXchange home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/mx-logo.webp" alt="" width={44} height={27} />

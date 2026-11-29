@@ -1,55 +1,17 @@
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kes, kg } from "@/lib/format";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace } from "@/components/LiveMap";
-import LocationPicker from "@/components/LocationPicker";
-import type { ActionState } from "@/lib/actions";
+import { ClientFields, DAYS, KINDS, type C } from "./fields";
+import { saveClient } from "./actions";
+import PlaceIcon from "@/components/PlaceIcon";
 
 export const metadata = { title: "Businesses" };
 
-const KINDS: [string, string][] = [["apartment", "Apartments"], ["estate", "Estate"], ["hotel", "Hotel"], ["restaurant", "Restaurant"], ["office", "Office"], ["school", "School"],
-  ["hospital", "Hospital"], ["mall", "Mall"], ["market", "Market"], ["factory", "Factory"], ["business", "Business"], ["other", "Other"]];
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const WASTE = ["PET bottles", "HDPE", "Cardboard", "White office paper", "Glass bottles", "Aluminium cans", "Mixed", "Organic", "E-waste"];
-const PERIOD: Record<string, string> = { per_pickup: "per pickup", weekly: "a week", monthly: "a month" };
 
-async function saveClient(_: ActionState, f: FormData): Promise<ActionState> {
-  "use server";
-  const name = String(f.get("name") ?? "").trim();
-  if (!name) return { error: "Enter the business or building name." };
-  const lat = f.get("lat") ? Number(f.get("lat")) : null, lng = f.get("lng") ? Number(f.get("lng")) : null;
-  if (lat != null && !(lat > -5 && lat < 5.5 && lng != null && lng > 33.5 && lng < 42.5)) return { error: "That location isn't in Kenya. Check the coordinates." };
-  const fee = String(f.get("fee") ?? "").replace(/[^\d.]/g, "");
-  const row = {
-    name, kind: f.get("kind") || "business", contact_name: f.get("contact_name") || null,
-    contact_phone: String(f.get("contact_phone") ?? "").replace(/\D/g, "").replace(/^0/, "254") || null,
-    address: f.get("address") || null, ward: f.get("ward") || null, lat, lng,
-    pickup_days: f.getAll("days").map(String), waste_types: f.getAll("waste").map(String),
-    fee_cents: fee ? Math.round(Number(fee) * 100) : null, fee_period: f.get("fee_period") || "monthly",
-    est_kg_per_pickup: f.get("kg") ? Number(f.get("kg")) : null, notes: f.get("notes") || null,
-  };
-  const db = await supabaseServer();
-  const id = String(f.get("id") ?? "");
-  const { error } = id ? await db.from("pickup_clients").update(row).eq("id", id) : await db.from("pickup_clients").insert({ ...row, org_id: f.get("org_id") });
-  if (error) return { error: error.message };
-  revalidatePath("/fleet/clients");
-  return { ok: id ? "Saved" : "Business added" };
-}
 
-async function removeClient(_: ActionState, f: FormData): Promise<ActionState> {
-  "use server";
-  const db = await supabaseServer();
-  const { error } = await db.from("pickup_clients").update({ active: false }).eq("id", String(f.get("id")));
-  if (error) return { error: error.message };
-  revalidatePath("/fleet/clients");
-  return { ok: "Removed" };
-}
-
-type C = { id: string; name: string; kind: string; contact_name: string | null; contact_phone: string | null; address: string | null; ward: string | null; lat: number | null; lng: number | null;
-  pickup_days: string[]; waste_types: string[]; fee_cents: number | null; fee_period: string; est_kg_per_pickup: number | null; notes: string | null };
 
 export default async function Businesses({ searchParams }: { searchParams: Promise<{ k?: string; day?: string }> }) {
   const me = await requirePortal("/fleet");
@@ -65,27 +27,6 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
   const places: MapPlace[] = list.filter((c) => c.lat != null && c.lng != null).map((c) => ({ lat: Number(c.lat), lng: Number(c.lng), label: `${c.name}${c.pickup_days.length ? ` · ${c.pickup_days.join(", ")}` : ""}`, kind: "site" }));
   const canEdit = ["org_admin", "fleet_manager", "yard_operator"].includes(me.role);
 
-  const Fields = ({ c }: { c?: C }) => (
-    <>
-      <label>Business or building<input name="name" defaultValue={c?.name} placeholder="e.g. Garden Estate Apartments" required /></label>
-      <label>Type<select name="kind" defaultValue={c?.kind ?? "apartment"}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-      <label>Contact person<input name="contact_name" defaultValue={c?.contact_name ?? ""} placeholder="Caretaker or manager" /></label>
-      <label>Contact phone<input name="contact_phone" defaultValue={c?.contact_phone ?? ""} inputMode="tel" placeholder="0712 345 678" /></label>
-      <label>Address or directions<input name="address" defaultValue={c?.address ?? ""} /></label>
-      <label>Ward<input name="ward" defaultValue={c?.ward ?? ""} /></label>
-      <LocationPicker lat={c?.lat} lng={c?.lng} height={220} />
-      <fieldset className="chips-field"><legend>Pickup days</legend>
-        {DAYS.map((d) => <label key={d} className="chip-ck"><input type="checkbox" name="days" value={d} defaultChecked={c?.pickup_days.includes(d)} /><span>{d}</span></label>)}
-      </fieldset>
-      <fieldset className="chips-field"><legend>What they give</legend>
-        {WASTE.map((w) => <label key={w} className="chip-ck"><input type="checkbox" name="waste" value={w} defaultChecked={c?.waste_types.includes(w)} /><span>{w}</span></label>)}
-      </fieldset>
-      <label>Fee they pay you (KES)<input name="fee" inputMode="decimal" defaultValue={c?.fee_cents ? c.fee_cents / 100 : ""} placeholder="0 if free" /></label>
-      <label>Charged<select name="fee_period" defaultValue={c?.fee_period ?? "monthly"}><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="per_pickup">Per pickup</option></select></label>
-      <label>Usual kg per pickup<input name="kg" inputMode="decimal" defaultValue={c?.est_kg_per_pickup ?? ""} /></label>
-      <label className="wide">Notes for drivers<input name="notes" defaultValue={c?.notes ?? ""} placeholder="Gate code, where the bins are, who signs" /></label>
-    </>
-  );
 
   return (
     <>
@@ -110,33 +51,20 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
 
       {places.length > 0 && <section className="card" style={{ padding: 0, overflow: "hidden" }}><LiveMap places={places} height={340} live={false} /></section>}
 
-      <div className="dr-grid">
+      <div className="bz-grid">
         {list.map((c) => (
-          <article key={c.id} className="dr biz">
-            <header>
-              <span className="biz-kind">{KINDS.find(([v]) => v === c.kind)?.[1] ?? c.kind}</span>
-              <div><b>{c.name}</b><span className="cell-sub">{[c.address, c.ward].filter(Boolean).join(", ") || "No address"}</span></div>
-            </header>
-            <div className="biz-days">{DAYS.map((d) => <span key={d} className={c.pickup_days.includes(d) ? "on" : undefined}>{d[0]}</span>)}</div>
-            <dl>
-              <div><dt>Contact</dt><dd>{c.contact_name ?? "—"}{c.contact_phone ? <> · <a href={`tel:+${c.contact_phone}`}>+{c.contact_phone}</a></> : null}</dd></div>
-              <div><dt>Gives</dt><dd>{c.waste_types.join(", ") || "—"}</dd></div>
-              <div><dt>Usual load</dt><dd>{c.est_kg_per_pickup ? kg(c.est_kg_per_pickup) : "—"}</dd></div>
-              <div><dt>Fee</dt><dd>{c.fee_cents ? `${kes(c.fee_cents)} ${PERIOD[c.fee_period]}` : "Free pickup"}</dd></div>
-              {c.notes && <div><dt>Notes</dt><dd>{c.notes}</dd></div>}
-            </dl>
-            <div className="row" style={{ gap: ".5rem", flexWrap: "wrap" }}>
-              {c.lat != null && <a className="btn secondary sm" href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noreferrer">Directions</a>}
-              <Link className="btn secondary sm" href={`/fleet/trips?s=planned#new`}>Plan a pickup</Link>
-            </div>
-            {canEdit && (
-              <details className="dr-edit">
-                <summary className="linklike">Edit</summary>
-                <ActionForm action={saveClient} submit="Save" className="grid-form"><input type="hidden" name="id" value={c.id} /><Fields c={c} /></ActionForm>
-                <ActionForm action={removeClient} submit="Remove business" variant="danger" confirm={`Remove ${c.name}?`}><input type="hidden" name="id" value={c.id} /></ActionForm>
-              </details>
-            )}
-          </article>
+          <Link key={c.id} href={`/fleet/clients/${c.id}`} className="bz">
+            <span className={`bz-ico k-${c.kind}`}><PlaceIcon kind={c.kind} /></span>
+            <span className="bz-main">
+              <b>{c.name}</b>
+              <span>{KINDS.find(([v]) => v === c.kind)?.[1] ?? c.kind}{c.ward ? ` · ${c.ward}` : ""}</span>
+              <span className="bz-days">{DAYS.map((d) => <i key={d} className={c.pickup_days.includes(d) ? "on" : undefined}>{d[0]}</i>)}</span>
+            </span>
+            <span className="bz-fee">
+              <b>{c.fee_cents ? kes(Math.round(monthly(c))) : "Free"}</b>
+              <span>{c.fee_cents ? "a month" : "pickup"}</span>
+            </span>
+          </Link>
         ))}
         {!list.length && <div className="card empty">No businesses here yet.</div>}
       </div>
@@ -144,7 +72,7 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
       {canEdit && (
         <section className="card" id="add" style={{ marginTop: "1rem" }}>
           <h2 style={{ marginTop: 0 }}>Add a business</h2>
-          <ActionForm action={saveClient} submit="Add business" className="grid-form"><input type="hidden" name="org_id" value={me.org_id!} /><Fields /></ActionForm>
+          <ActionForm action={saveClient} submit="Add business" className="grid-form"><input type="hidden" name="org_id" value={me.org_id!} /><ClientFields /></ActionForm>
         </section>
       )}
     </>
