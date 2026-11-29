@@ -6,7 +6,7 @@ import { readConsent } from "@/components/legal/CookieConsent";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import "./landing.css";
 
-const SITE = "https://matxchangeweb.vercel.app";
+const SITE = "https://matxchange.co.ke";
 
 const SOLUTIONS = [
   { title: "Collectors", img: "/brand/sol-collector.webp", alt: "Waste collector carrying bags of sorted recyclables through a city street",
@@ -156,8 +156,10 @@ function useReveal<T extends HTMLElement>() {
   return [ref, on] as const;
 }
 
+// Starts at the real figure, so search engines and AI crawlers (which do not run scripts) read the true
+// number; the count-up only plays for people, when the section scrolls into view.
 function useCount(target: number, run: boolean) {
-  const [v, setV] = useState(0);
+  const [v, setV] = useState(target);
   useEffect(() => {
     if (!run) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(target); return; }

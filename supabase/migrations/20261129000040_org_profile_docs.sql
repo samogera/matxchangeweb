@@ -51,3 +51,10 @@ create policy orgdoc_read on org_documents for select to authenticated using (is
 create policy orgdoc_write on org_documents for all to authenticated
   using (is_super_admin() or (org_id = auth_org() and has_role(variadic array['org_admin', 'finance']::app_role[])))
   with check (is_super_admin() or (org_id = auth_org() and has_role(variadic array['org_admin', 'finance']::app_role[])));
+
+-- Trigger functions are never called directly; signed-in-only functions are not open to anon.
+revoke execute on function client_invoice_paid(), client_invoice_prepare(), driver_report_notify() from public, anon, authenticated;
+revoke execute on function driver_log_fuel(numeric, bigint, numeric, text, numeric), handle_driver_report(uuid, text, text), is_fleet_of(uuid),
+  lot_journey(uuid), market_lots(), set_lot_photos(uuid, text[], text), delete_my_account(text) from public, anon;
+grant execute on function driver_log_fuel(numeric, bigint, numeric, text, numeric), handle_driver_report(uuid, text, text), is_fleet_of(uuid),
+  lot_journey(uuid), market_lots(), set_lot_photos(uuid, text[], text), delete_my_account(text) to authenticated;

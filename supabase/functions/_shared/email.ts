@@ -1,5 +1,5 @@
 // Branded MatXchange emails, sent through Resend.
-const SITE = () => Deno.env.get("SITE_URL") ?? "https://matxchangeweb.vercel.app";
+const SITE = () => Deno.env.get("SITE_URL") ?? "https://matxchange.co.ke";
 const FROM = () => Deno.env.get("RESEND_FROM") ?? "MatXchange <hello@matxchange.co.ke>";
 const REPLY_TO = () => Deno.env.get("RESEND_REPLY_TO") ?? "hello@matxchange.co.ke";
 
@@ -26,7 +26,7 @@ export function render(p: EmailParts): { html: string; text: string } {
 <span style="display:none!important;opacity:0;color:transparent;height:0;width:0;overflow:hidden">${esc(p.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 20px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-    <tr><td style="padding:0 0 28px"><a href="${site}"><img src="https://matxchangeweb.vercel.app/brand/mx-logo.png" width="40" height="25" alt="MatXchange" style="display:block;border:0;height:25px;width:auto"></a></td></tr>
+    <tr><td style="padding:0 0 28px"><a href="${site}"><img src="https://matxchange.co.ke/brand/mx-logo.png" width="40" height="25" alt="MatXchange" style="display:block;border:0;height:25px;width:auto"></a></td></tr>
     <tr><td style="padding:0 0 12px;font:700 22px/1.3 ${font};color:#1C1A17">${esc(p.heading)}</td></tr>
     <tr><td style="padding:0 0 20px;font:400 15px/1.65 ${font};color:#3F3A33">${p.intro}</td></tr>
     ${code}${btn}

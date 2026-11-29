@@ -4,7 +4,7 @@ import { FAQ } from "../(marketing)/faq";
 export const dynamic = "force-static";
 
 export function GET() {
-  const base = "https://matxchangeweb.vercel.app";
+  const base = "https://matxchange.co.ke";
   const body = `# MatXchange
 
 > MatXchange (Matxchange Ltd, Nairobi) is a waste traceability platform for Kenya's circular economy. It connects waste collectors, aggregators (yards), recyclers, producers and regulators on one verifiable system: every kilogram is weighed on a signed scale, priced, paid for over M-Pesa, tracked by truck to the recycler, and turned into auditable EPR credits anchored on the Stellar blockchain.
@@ -23,7 +23,7 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 
 ## Key pages
 - [Home](${base}/): overview, how it works, contact form
-- [Create an account](${base}/signup): choose a role; sign up with Google, email link, password or phone
+- [Create an account](${base}/signup): choose a role; sign up with Google, an email link or a password
 - [Sign in](${base}/login)
 - [Privacy Policy](${base}/privacy) (Kenya Data Protection Act, 2019)
 - [Terms of Service](${base}/terms)

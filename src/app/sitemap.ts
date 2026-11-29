@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://matxchangeweb.vercel.app";
+  const base = "https://matxchange.co.ke";
   const now = new Date("2026-11-28");
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },

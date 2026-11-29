@@ -7,7 +7,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 // Close to the condensed lettering on Kenyan number plates.
 const plate = Barlow_Condensed({ subsets: ["latin"], variable: "--font-plate", display: "swap", weight: ["600"] });
 
-const SITE = "https://matxchangeweb.vercel.app";
+const SITE = "https://matxchange.co.ke";
 const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: M-Pesa payouts to collectors in minutes, live truck tracking and verified EPR credits for producers.";
 
 export const metadata: Metadata = {
