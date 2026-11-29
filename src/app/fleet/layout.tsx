@@ -11,7 +11,7 @@ export default async function FleetLayout({ children }: { children: React.ReactN
         <section className="card empty" style={{ maxWidth: 560 }}>
           <h1 style={{ fontSize: "1.4rem" }}>No fleet yet</h1>
           <p className="muted">Trucks, drivers and live tracking appear once your organization says it runs its own vehicles.</p>
-          {me.role === "org_admin" ? <Link className="btn" href="/org/settings#fleet">Turn on fleet</Link> : <p className="muted">Ask your admin to turn it on under Team & sites.</p>}
+          {me.role === "org_admin" ? <Link className="btn" href="/org/settings/fleet">Turn on fleet</Link> : <p className="muted">Ask your admin to turn it on under Settings.</p>}
         </section>
       )}
     </Shell>

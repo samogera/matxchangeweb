@@ -27,8 +27,13 @@ export default function ReceiptSlip({ r, printing }: { r: ReceiptData; printing?
   const d = new Date(r.at);
   return (
     <div className={`rs-wrap${printing ? " printing" : ""}`}>
-      {printing && <div className="rs-slot" aria-hidden="true"><span /></div>}
-      <article className="rs" id="receipt-slip" aria-label={`Receipt ${r.receipt_no}`}>
+      {printing && (
+        <div className="rp" aria-hidden="true">
+          <div className="rp-top"><span className="rp-brand">MatXchange</span><span className="rp-led" /><span className="rp-btn" /></div>
+          <div className="rp-front"><span className="rp-slot" /><span className="rp-cutter" /></div>
+        </div>
+      )}
+      <div className={printing ? "rs-feed" : undefined}><article className="rs" id="receipt-slip" aria-label={`Receipt ${r.receipt_no}`}>
         <header className="rs-head">
           <div className="rs-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +65,7 @@ export default function ReceiptSlip({ r, printing }: { r: ReceiptData; printing?
           <Bars text={r.receipt_no} />
           <span>{r.receipt_no} · {Number(r.total_kg).toLocaleString("en-KE", { maximumFractionDigits: 1 })} kg recovered · matxchange.co.ke</span>
         </footer>
-      </article>
+      </article></div>
     </div>
   );
 }

@@ -35,11 +35,12 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
         <article className="iv" id="receipt-slip">
           <header className="iv-top">
             <div className="iv-from">
+              <span className="iv-mark" aria-hidden="true">{(org?.name ?? "?").split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("").toUpperCase()}</span>
               <b>{org?.name}</b>
               <span>{[org?.phone ? `+${org.phone.replace(/^\+/, "")}` : null, org?.email, org?.county].filter(Boolean).join(" · ")}</span>
               {org?.kra_pin && <span>KRA PIN {org.kra_pin}</span>}
             </div>
-            <div className="iv-title"><h1>Invoice</h1><span>{i.number}</span></div>
+            <div className="iv-title"><h1>Invoice</h1><span>{i.number}</span>{i.status === "paid" ? <em className="iv-tag paid">Paid</em> : late ? <em className="iv-tag late">Overdue</em> : null}</div>
           </header>
           <div className="iv-meta">
             <div><span>Billed to</span><b>{i.bill_to_name}</b>{[i.bill_to_address, i.bill_to_phone, i.bill_to_email].filter(Boolean).map((x: string) => <small key={x}>{x}</small>)}</div>
@@ -51,6 +52,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
             <tbody>{items.map((x, n) => <tr key={n}><td>{x.description}</td><td>{x.qty}</td><td>{money(x.unit_cents)}</td><td>{money(Math.round(x.qty * x.unit_cents))}</td></tr>)}</tbody>
           </table>
           <div className="iv-sum">
+            <div className="iv-due"><span>Amount due</span><b>{i.status === "paid" ? money(0) : money(i.total_cents)}</b>{i.due_on && i.status !== "paid" && <small>by {d(i.due_on)}</small>}</div>
             <div><span>Subtotal</span><b>{money(i.subtotal_cents)}</b></div>
             {Number(i.tax_pct) > 0 && <div><span>Tax ({Number(i.tax_pct)}%)</span><b>{money(i.tax_cents)}</b></div>}
             <div className="grand"><span>Total due</span><b>{money(i.total_cents)}</b></div>

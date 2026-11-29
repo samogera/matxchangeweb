@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -47,6 +48,7 @@ type Site = { id: string; name: string; ward: string | null; county: string | nu
 
 export default async function Company() {
   const me = await requirePortal("/company");
+  if (me.role === "org_admin") redirect("/org/settings");
   const db = await supabaseServer();
   const [{ data: org }, { data: sites }, { data: vehicles }, { count: members }] = await Promise.all([
     db.from("organizations").select("*").eq("id", me.org_id!).maybeSingle(),

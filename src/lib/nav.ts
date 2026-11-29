@@ -13,8 +13,8 @@ export const ORG_NAV: NavItem[] = [
   ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"],
   ["/money", "Finances", "finance"], ["/money/invoices", "Client invoices", "invoices"], ["/money/suppliers", "Suppliers", "orgs"],
   ["#", "Organization"],
-  ["/company", "Organization profile", "orgs"], ["/org/reports", "Performance report", "sales"], ["/reports", "Waste reports", "epr"],
-  ["/org/settings", "Team & sites", "team"], ["/audit", "Audit log", "audit"],
+  ["/org/reports", "Performance report", "sales"], ["/reports", "Waste reports", "epr"], ["/audit", "Audit log", "audit"],
+  ["/org/settings", "Settings", "team"],
 ];
 
 export const YARD_NAV: NavItem[] = [

@@ -99,7 +99,7 @@ export default async function OrgDashboard() {
           <section className="card">
             <div className="card-head"><h2>Moving material</h2></div>
             <p className="muted" style={{ marginTop: 0 }}>Recyclers collect from you, or you hire transport. If you run your own trucks or pickups, turn on fleet to add vehicles and drivers and track every load live.</p>
-            <Link className="btn secondary" href="/org/settings#fleet">We have vehicles</Link>
+            <Link className="btn secondary" href="/org/settings/fleet">We have vehicles</Link>
           </section>
         )}
         <section className="card">
