@@ -8,7 +8,7 @@ export const ORG_NAV: NavItem[] = [
   ["#", "Logistics"],
   ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet", "Fleet", "market"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/reports", "Driver reports", "audit"], ["/fleet/clients", "Businesses", "orgs"],
   ["#", "Commercial"],
-  ["/org/prices", "Prices", "prices"], ["/org/sales", "Sales & marketplace", "sales"], ["/org/epr", "EPR credits", "epr"],
+  ["/org/prices", "Prices", "prices"], ["/org/sales", "Sales & marketplace", "sales"], ["/org/market", "Marketplace view", "market"], ["/org/epr", "EPR credits", "epr"],
   ["#", "Money"],
   ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"],
   ["/money", "Finances", "finance"], ["/money/suppliers", "Suppliers", "orgs"],

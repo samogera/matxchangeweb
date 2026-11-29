@@ -5,6 +5,9 @@ import { kes, kesPerKg, kg, toCents, when } from "@/lib/format";
 import Status from "@/components/Status";
 import ActionForm from "@/components/ActionForm";
 import { rpc, type ActionState } from "@/lib/actions";
+import Link from "next/link";
+import { addLotPhotos, removeLotPhoto } from "./actions";
+import { photoUrl } from "@/components/market/data";
 
 async function list(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
@@ -39,7 +42,7 @@ export default async function Sales() {
   const me = await requirePortal("/org");
   const db = await supabaseServer();
   const [{ data: batches }, { data: bids }, { data: orders }, { data: customers }] = await Promise.all([
-    db.from("batches").select("id, code, status, weight_kg, ask_cents_per_kg, materials(name)").eq("org_id", me.org_id!)
+    db.from("batches").select("id, code, status, weight_kg, ask_cents_per_kg, photos, description, materials(name)").eq("org_id", me.org_id!)
       .in("status", ["closed", "listed"]).order("closed_at"),
     db.from("bids").select("id, batch_id, cents_per_kg, note, created_at, organizations!bids_buyer_org_id_fkey(name)")
       .eq("seller_org_id", me.org_id!).eq("status", "open").order("cents_per_kg", { ascending: false }),
@@ -52,7 +55,10 @@ export default async function Sales() {
 
   return (
     <>
-      <h1>Sales and marketplace</h1>
+      <header className="page-head">
+        <div className="titles"><h1>Sales and marketplace</h1><p>List closed batches, answer offers and see how buyers find you.</p></div>
+        <Link className="btn secondary" href="/org/market">View the marketplace as a buyer</Link>
+      </header>
 
       <h2>Closed batches</h2>
       <div className="card scroll">
@@ -95,6 +101,34 @@ export default async function Sales() {
             {!batches?.length && <tr><td colSpan={5} className="muted">Close a batch in Yard → Batches to sell it.</td></tr>}
           </tbody>
         </table>
+      </div>
+
+      <h2>Photos and descriptions</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Up to 4 photos per lot, JPG, PNG or WebP, 5 MB each. Show the bales or bags clearly in daylight. Lots with photos get more offers.</p>
+      <div className="lp-grid">
+        {(batches ?? []).map((b) => {
+          const photos = (b.photos ?? []) as string[];
+          return (
+            <section key={b.id} className="card lp-card" id={`lot-${b.id}`}>
+              <div className="card-head"><h3>{(b.materials as unknown as { name: string })?.name} <span className="muted">· {b.code}</span></h3><span className="spacer" />{b.status === "listed" && <Link href={`/org/market/${b.id}`}>See as a buyer</Link>}</div>
+              <div className="lp-photos">
+                {photos.map((p) => (
+                  <figure key={p}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoUrl(p)} alt="" loading="lazy" />
+                    <ActionForm action={removeLotPhoto} submit="Remove" variant="danger"><input type="hidden" name="id" value={b.id} /><input type="hidden" name="path" value={p} /></ActionForm>
+                  </figure>
+                ))}
+                {Array.from({ length: Math.max(0, 4 - photos.length) }, (_, i) => <span key={i} className="lp-empty" aria-hidden="true" />)}
+              </div>
+              <ActionForm action={addLotPhotos} submit="Save" className="grid-form one">
+                <input type="hidden" name="id" value={b.id} />
+                {photos.length < 4 && <label>Add photos ({4 - photos.length} left)<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple /></label>}
+                <label>Description <span className="opt">optional</span><textarea name="description" rows={2} maxLength={400} defaultValue={b.description ?? ""} placeholder="e.g. Clear PET, baled 60 kg, caps removed, dry" /></label>
+              </ActionForm>
+            </section>
+          );
+        })}
       </div>
 
       <h2>Orders</h2>
