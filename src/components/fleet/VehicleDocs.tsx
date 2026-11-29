@@ -40,7 +40,7 @@ export default async function VehicleDocs({ orgId, vehicleId, canEdit, regulator
                 <span className="cell-sub">{d.issuer ?? "Issuer not set"}{d.issued_on ? ` · issued ${new Date(d.issued_on).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}` : ""}{d.organizations && d.added_by_org !== orgId ? ` · added by ${d.organizations.name}` : ""}{old ? " · replaced" : ""}</span>
               </div>
               {st ? <span className={`doc ${old ? "none" : st.k}`}>{st.label}</span> : <span className="doc none">No expiry</span>}
-              {d.file_path && url.get(d.file_path) ? <a className="btn secondary sm" href={url.get(d.file_path)} target="_blank" rel="noreferrer">View</a> : <span />}
+              {d.file_path && url.get(d.file_path) ? <a className="btn secondary sm" href={url.get(d.file_path) ?? undefined} target="_blank" rel="noreferrer">View</a> : <span />}
               {mayDelete(d) ? (
                 <ActionForm action={deleteDocument} submit="Remove" variant="secondary" confirm="Remove this document and its file?">
                   <input type="hidden" name="id" value={d.id} /><input type="hidden" name="file_path" value={d.file_path ?? ""} /><input type="hidden" name="vehicle_id" value={vehicleId} />
