@@ -25,9 +25,13 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
       <aside className="side">
         <Link href="/" className="brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={55} height={30} />
+          <img src="/brand/mx-logo-white.png" alt="" width={55} height={30} />
           <span className="brand-name">Mat<span>X</span>change</span>
         </Link>
+        <div className="side-org" title={me.org_name ?? "MatXchange"}>
+          <span className="side-org-mark" aria-hidden="true">{initials(me.org_name ?? "MatXchange")}</span>
+          <span className="side-org-text"><b>{me.org_name ?? (me.role === "super_admin" ? "MatXchange HQ" : "Personal account")}</b><em>{ROLE_LABEL[me.role]}</em></span>
+        </div>
         <SideNav links={me.has_fleet || me.role === "super_admin" ? links : withoutFleet(links)} />
         <div className="side-foot">
           <div className="who">
@@ -36,11 +40,13 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
               <div className="avatar" aria-hidden="true">{me.avatar_url ? <img src={me.avatar_url} alt="" /> : initials(me.full_name)}</div>
               <div className="who-text">
                 <div className="who-name">{me.full_name ?? "Signed in"}</div>
-                <div className="who-org">{ROLE_LABEL[me.role]}{me.org_name ? `, ${me.org_name}` : ""}</div>
+                <div className="who-org">{me.email ?? ROLE_LABEL[me.role]}</div>
               </div>
             </Link>
             <form action={signOut}>
-              <button type="submit" className="secondary">Sign out</button>
+              <button type="submit" className="side-out" aria-label="Sign out" title="Sign out">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>
+              </button>
             </form>
           </div>
           <nav className="side-legal" aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><CookieSettingsLink /></nav>
