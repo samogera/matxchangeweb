@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { kes, kg } from "@/lib/format";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace } from "@/components/LiveMap";
-import UseMyLocation from "@/components/company/UseMyLocation";
+import LocationPicker from "@/components/LocationPicker";
 import type { ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Businesses" };
@@ -73,9 +73,7 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
       <label>Contact phone<input name="contact_phone" defaultValue={c?.contact_phone ?? ""} inputMode="tel" placeholder="0712 345 678" /></label>
       <label>Address or directions<input name="address" defaultValue={c?.address ?? ""} /></label>
       <label>Ward<input name="ward" defaultValue={c?.ward ?? ""} /></label>
-      <label>Latitude<input name="lat" inputMode="decimal" defaultValue={c?.lat ?? ""} placeholder="-1.2290" /></label>
-      <label>Longitude<input name="lng" inputMode="decimal" defaultValue={c?.lng ?? ""} placeholder="36.8760" /></label>
-      <UseMyLocation />
+      <LocationPicker lat={c?.lat} lng={c?.lng} height={220} />
       <fieldset className="chips-field"><legend>Pickup days</legend>
         {DAYS.map((d) => <label key={d} className="chip-ck"><input type="checkbox" name="days" value={d} defaultChecked={c?.pickup_days.includes(d)} /><span>{d}</span></label>)}
       </fieldset>

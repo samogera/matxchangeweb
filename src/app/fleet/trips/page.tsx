@@ -1,3 +1,5 @@
+import FuelTank from "@/components/FuelTank";
+import LocationPicker from "@/components/LocationPicker";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePortal } from "@/lib/session";
@@ -173,11 +175,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
 
           <div className="tp-right">
             <div className="tp-duo">
-              <div className="tp-fuel" style={{ ["--lvl" as string]: `${fuel ?? 0}%` }}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M8 7h4" /></svg>
-                <b>{fuel != null && v.fuel_tank_l ? `${Math.round((fuel / 100) * Number(v.fuel_tank_l))}/${Math.round(Number(v.fuel_tank_l))} L` : "—"}</b>
-                <span>{fuel != null ? `${Math.round(fuel)}% fuel${v.fuel_level_at ? `, ${when(v.fuel_level_at)}` : ""}` : "Log fuel on the vehicle page"}</span>
-              </div>
+              <FuelTank pct={fuel} tank={v.fuel_tank_l != null ? Number(v.fuel_tank_l) : null} litres={fuel != null && v.fuel_tank_l ? (fuel / 100) * Number(v.fuel_tank_l) : null} note={v.fuel_level_at ? when(v.fuel_level_at) : undefined} />
               <div className="tp-card tp-gauge">
                 <span className="tp-k">Load</span>
                 <svg viewBox="0 0 180 100" aria-hidden="true">
@@ -270,8 +268,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
           <label>Load (kg)<input name="load_kg" inputMode="decimal" placeholder="2400" /></label>
           <label>Material<input name="material_summary" placeholder="PET bales" /></label>
           <label>Expected arrival<input name="eta" type="datetime-local" /></label>
-          <label>Destination latitude (optional)<input name="lat" inputMode="decimal" placeholder="-1.2203" /></label>
-          <label>Destination longitude (optional)<input name="lng" inputMode="decimal" placeholder="36.8890" /></label>
+          <div className="lp-field"><span className="lp-label">Destination on the map <span className="opt">optional</span></span><LocationPicker height={200} /></div>
           <label className="ck-inline"><input type="checkbox" name="override" /> Plan anyway, even if a document or licence has expired</label>
         </ActionForm>
       </section>

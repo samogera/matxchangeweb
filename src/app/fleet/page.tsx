@@ -84,6 +84,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
     db.from("trips").select("planned_at, status, load_kg").eq("org_id", me.org_id!).gte("planned_at", since.toISOString()),
     db.from("trip_events").select("id, kind, label, at").eq("org_id", me.org_id!).order("at", { ascending: false }).limit(4),
   ]);
+  const { data: dreps } = await db.from("driver_reports").select("id, type, kind, urgency, description, created_at, vehicle_id").eq("org_id", me.org_id!).in("status", ["open", "seen"]).order("created_at", { ascending: false }).limit(3);
   const { data: fuelRows } = await db.from("fuel_logs").select("vehicle_id, litres, cost_cents, odometer_km, filled_at").eq("org_id", me.org_id!).gte("filled_at", new Date(Date.now() - 90 * 864e5).toISOString());
   const fuel = (fuelRows ?? []) as Fuel[];
   const fuelOf = (id: string) => fuel.filter((f) => f.vehicle_id === id);
@@ -125,6 +126,9 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
 
   // Alerts: trucks on a trip that stopped sending GPS, then the latest trip events.
   const alerts = [
+    ...((dreps ?? []) as { id: string; type: string; kind: string; urgency: string; description: string | null; created_at: string; vehicle_id: string | null }[]).map((r) => ({
+      key: `dr-${r.id}`, title: r.type === "renewal" ? `Renewed ${r.kind.replace(/_/g, " ")} to check` : `${r.urgency === "urgent" ? "Urgent: " : ""}driver reported ${r.kind.replace(/_/g, " ")}`,
+      text: `${vs.find((v) => v.id === r.vehicle_id)?.reg_no ?? "Driver"}${r.description ? `: ${r.description}` : ". Open Driver reports to accept it."}`, at: r.created_at, bad: r.urgency === "urgent" })),
     ...vs.flatMap((v) => ([["Insurance", v.insurance_expiry], ["Inspection", v.inspection_expiry]] as const)
       .filter(([, d]) => ["bad", "soon"].includes(docState(d).k))
       .map(([what, d]) => ({ key: `${what}-${v.id}`, title: `${what} ${docState(d).k === "bad" ? "expired" : "due soon"}`, text: `${v.reg_no}: ${docState(d).label.toLowerCase()}.`, at: null as string | null, bad: docState(d).k === "bad" }))),
@@ -152,18 +156,28 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           <h1>Fleet</h1>
           <p className="muted">{vs.length} vehicles · {onRoad.length} on the road · {kg(capacity)} total capacity</p>
         </div>
-        <nav className="fx-trucks" aria-label="Choose a truck">
-          {vs.map((v) => (
-            <Link key={v.id} href={`/fleet?v=${v.id}`} scroll={false} aria-current={v.id === sel?.id ? "true" : undefined}>
-              <i className={v.status} aria-hidden="true" />{v.reg_no}
-            </Link>
-          ))}
-        </nav>
         <div className="fx-actions">
           <Link className="btn secondary" href="/fleet/trips">All trips</Link>
           <Link className="btn" href="/fleet/trips#new">Plan a trip</Link>
         </div>
       </header>
+
+      <nav className="fx-vstrip" aria-label="Choose a vehicle">
+        {vs.map((v) => {
+          const t = tripBy.get(v.id);
+          const pct = t ? (100 * Number(t.load_kg)) / Number(v.capacity_kg) : 0;
+          return (
+            <Link key={v.id} className="fx-vcard" href={`/fleet?v=${v.id}`} scroll={false} aria-current={v.id === sel?.id ? "true" : undefined}>
+              <div>
+                <b>{v.reg_no}</b>
+                <span>{t ? `${t.material_summary ?? "Load"} ${kg(t.load_kg)}` : `${[v.make, v.model].filter(Boolean).join(" ") || v.kind} · ${kg(v.capacity_kg)}`}</span>
+                <em className={v.status}>{v.status === "on_trip" ? (t ? STATUS_LABEL[t.status] : "On a trip") : v.status === "maintenance" ? "In maintenance" : "At the yard"}</em>
+              </div>
+              <div className="fx-vimg"><Truck pct={pct} kind={v.kind} bare /></div>
+            </Link>
+          );
+        })}
+      </nav>
 
       <section className="fx-card fx-map">
         <LiveMap vehicles={mapVehicles} places={places} route={route} planned={planned} focusId={st ? sel?.id : undefined} height="100%" flush />
@@ -186,7 +200,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           )}
         </div>
         <div className="fx-float fx-alerts">
-          <span className="fx-k">Alerts and updates</span>
+          <span className="fx-k">Alerts and updates{(dreps ?? []).length > 0 && <Link href="/fleet/reports" style={{ float: "right" }}>Driver reports</Link>}</span>
           {alerts.map((a) => (
             <div key={a.key} className={a.bad ? "fx-alert bad" : "fx-alert"}>
               <div><b>{a.title}</b>{a.at && <time>{when(a.at)}</time>}</div>

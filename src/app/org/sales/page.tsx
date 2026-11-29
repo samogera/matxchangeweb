@@ -133,7 +133,7 @@ export default async function Sales() {
           <input type="hidden" name="org_id" value={me.org_id!} />
           <label>Name<input name="name" required /></label>
           <label>Phone<input name="phone" /></label>
-          <label>KRA PIN<input name="kra_pin" /></label>
+          <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" /></label>
         </ActionForm>
       </div>
     </>

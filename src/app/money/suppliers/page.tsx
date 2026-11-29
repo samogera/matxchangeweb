@@ -43,7 +43,7 @@ function Fields({ v }: { v?: V }) {
       <label>Phone<input name="phone" inputMode="tel" defaultValue={v?.phone ?? ""} placeholder="0722 000 000" /></label>
       <label>Email<input type="email" name="email" defaultValue={v?.email ?? ""} /></label>
       <label>Location<input name="location" defaultValue={v?.location ?? ""} placeholder="e.g. Industrial Area" /></label>
-      <label>KRA PIN<input name="kra_pin" defaultValue={v?.kra_pin ?? ""} /></label>
+      <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={v?.kra_pin ?? ""} /></label>
       <label>Notes<input name="notes" defaultValue={v?.notes ?? ""} placeholder="Terms, account number, opening hours" /></label>
     </>
   );

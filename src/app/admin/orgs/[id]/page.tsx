@@ -114,7 +114,7 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
               <label>County<input name="county" defaultValue={o.county ?? ""} /></label>
               <label>Phone<input name="phone" defaultValue={o.phone ?? ""} /></label>
               <label>Email<input name="email" defaultValue={o.email ?? ""} /></label>
-              <label>KRA PIN<input name="kra_pin" defaultValue={o.kra_pin ?? ""} /></label>
+              <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={o.kra_pin ?? ""} /></label>
               <label>Auto-pay limit (KES)<input name="limit" defaultValue={Number(o.payout_auto_limit_cents) / 100} /></label>
               <label className="check"><input type="checkbox" name="payouts" defaultChecked={o.payouts_enabled} /> M-Pesa payouts switched on</label>
             </ActionForm>

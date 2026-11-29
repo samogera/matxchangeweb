@@ -6,18 +6,34 @@ import ActionForm from "@/components/ActionForm";
 import type { ActionState } from "@/lib/actions";
 import AvatarUpload from "./AvatarUpload";
 import AccountSecurity from "./AccountSecurity";
+import DeleteAccount from "./DeleteAccount";
 
 export const metadata = { title: "My profile" };
 
 const ROLE_LABEL: Record<string, string> = { super_admin: "Platform admin", org_admin: "Organization admin", yard_operator: "Yard operator", finance: "Finance",
   collector: "Collector", buyer: "Recycler", producer: "Producer", auditor: "Auditor", driver: "Driver", regulator: "Regulator", fleet_manager: "Fleet manager" };
-const CATS: [string, string, string][] = [
-  ["payouts", "Payments", "Payouts sent, failed or waiting for approval"],
-  ["trips", "Trucks and deliveries", "Trucks on the way, arrived and delivered"],
-  ["marketplace", "Marketplace", "New bids, accepted and declined offers"],
-  ["reports", "Waste reports", "Updates on reports you filed"],
-  ["account", "Account", "Access approvals and important account changes"],
-];
+type Cat = [string, string, string];
+// What each role hears about. Keys match the notification categories the platform sends.
+function catsFor(role: string): Cat[] {
+  const C: Record<string, Cat> = {
+    payouts: ["payouts", "Payments", "Payouts sent, failed or waiting for approval"],
+    trips: ["trips", "Trucks and deliveries", "Trucks on the way, arrived and delivered"],
+    marketplace: ["marketplace", "Marketplace", "New bids, accepted and declined offers"],
+    reports: ["reports", "Waste reports", "Updates on reports you filed"],
+    account: ["account", "Account", "Access approvals and important account changes"],
+  };
+  const pick = (...k: string[]) => k.map((x) => C[x]);
+  switch (role) {
+    case "collector": return [["payouts", "Money paid to you", "When the yard pays you for a weigh-in, or a payment fails"], C.reports, C.account];
+    case "driver": return [["trips", "My trips and vehicle", "New trips, licence and insurance reminders, and replies to what you send your manager"], C.reports, C.account];
+    case "fleet_manager": return [["trips", "Fleet", "Trips, driver reports, renewals to check, and documents about to expire"], C.reports, C.account];
+    case "finance": return pick("payouts", "marketplace", "account");
+    case "buyer": return [["marketplace", "Marketplace", "New lots, accepted and declined bids"], ["trips", "Deliveries to you", "Trucks on the way and arrived at your gate"], ["payouts", "Invoices and payments", "Invoices raised and payments made"], C.account];
+    case "producer": return [["reports", "EPR and waste reports", "Credits issued and updates on reports"], C.marketplace, C.account];
+    case "regulator": return [["reports", "Waste reports", "New reports in your area and their updates"], ["trips", "Vehicles and licences", "Licences you issued that are about to expire"], C.account];
+    default: return pick("payouts", "trips", "marketplace", "reports", "account");
+  }
+}
 
 async function saveDetails(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
@@ -39,8 +55,10 @@ async function saveNotify(_: ActionState, f: FormData): Promise<ActionState> {
   const db = await supabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { error: "Please sign in again." };
-  const email = Object.fromEntries(CATS.map(([k]) => [k, f.get(k) === "on"]));
-  const { error } = await db.from("profiles").update({ notify: { email, digest: f.get("digest") === "on" } }).eq("id", user.id);
+  const { data: cur } = await db.from("profiles").select("role, notify").eq("id", user.id).single();
+  const keys = catsFor(cur?.role ?? "").map(([k]) => k);
+  const email = { ...((cur?.notify as { email?: Record<string, boolean> } | null)?.email ?? {}), ...Object.fromEntries(keys.map((k) => [k, f.get(k) === "on"])) };
+  const { error } = await db.from("profiles").update({ notify: { ...((cur?.notify as object) ?? {}), email } }).eq("id", user.id);
   if (error) return { error: error.message };
   revalidatePath("/profile");
   return { ok: "Email settings saved" };
@@ -92,7 +110,7 @@ export default async function Profile() {
         <p className="muted" style={{ marginTop: 0 }}>Everything also appears under the bell at the top of the page. Choose what we email you.</p>
         <ActionForm action={saveNotify} submit="Save email settings" className="notify-form">
           <div className="toggles">
-            {CATS.map(([k, label, hint]) => (
+            {catsFor(me.role).map(([k, label, hint]) => (
               <label key={k} className="ck-row">
                 <div><b>{label}</b><span>{hint}</span></div>
                 <input type="checkbox" role="switch" className="ck-switch" name={k} defaultChecked={prefs[k] !== false} />
@@ -104,8 +122,10 @@ export default async function Profile() {
 
       <section className="card subtle">
         <h2 style={{ marginTop: 0 }}>Your data</h2>
-        <p style={{ margin: 0 }}>You can ask for a copy of your data or for your account to be deleted at any time. <a href={`mailto:hello@matxchange.co.ke?subject=${encodeURIComponent("Data request")}&body=${encodeURIComponent(`Account: ${me.email ?? me.id}`)}`}>Email a data request</a>. Records the law requires us to keep, such as payment receipts, stay for 7 years. See our <a href="/privacy">Privacy Policy</a>.</p>
+        <p style={{ margin: 0 }}>You can ask for a copy of your data at any time. <a href={`mailto:hello@matxchange.co.ke?subject=${encodeURIComponent("Data request")}&body=${encodeURIComponent(`Account: ${me.email ?? me.id}`)}`}>Email a data request</a>. Records the law requires us to keep, such as payment receipts, stay for 7 years. See our <a href="/privacy">Privacy Policy</a>.</p>
       </section>
+
+      <DeleteAccount />
     </>
   );
 }

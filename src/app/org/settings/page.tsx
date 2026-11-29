@@ -101,7 +101,7 @@ export default async function Settings() {
           <input type="hidden" name="org_id" value={me.org_id!} />
           <label>Phone<input name="phone" defaultValue={org?.phone ?? ""} /></label>
           <label>Email<input name="email" defaultValue={org?.email ?? ""} /></label>
-          <label>KRA PIN<input name="kra_pin" defaultValue={org?.kra_pin ?? ""} /></label>
+          <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={org?.kra_pin ?? ""} /></label>
           <label>Auto-pay limit (KES)<input name="limit" inputMode="numeric" defaultValue={(org?.payout_auto_limit_cents ?? 0) / 100} style={{ width: 120 }} /></label>
         </ActionForm>
         <p className="muted">

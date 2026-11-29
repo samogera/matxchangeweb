@@ -6,7 +6,7 @@ import { kg } from "@/lib/format";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 import Plate from "@/components/Plate";
-import UseMyLocation from "@/components/company/UseMyLocation";
+import LocationPicker from "@/components/LocationPicker";
 import type { ActionState } from "@/lib/actions";
 
 export const metadata = { title: "Organization profile" };
@@ -31,7 +31,8 @@ async function saveOrg(_: ActionState, f: FormData): Promise<ActionState> {
 async function saveSite(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const lat = Number(f.get("lat")), lng = Number(f.get("lng"));
-  if (!(lat > -5 && lat < 5.5 && lng > 33.5 && lng < 42.5)) return { error: "That location isn't in Kenya. Check the latitude and longitude." };
+  if (!f.get("lat")) return { error: "Pin the location first: search, use your location, or tap the map." };
+  if (!(lat > -5 && lat < 5.5 && lng > 33.5 && lng < 42.5)) return { error: "That pin isn't in Kenya. Move it to the right place." };
   const db = await supabaseServer();
   const row = { name: String(f.get("name") ?? "").trim() || "Main site", ward: f.get("ward") || null, county: f.get("county") || null, lat, lng };
   const id = String(f.get("id") ?? "");
@@ -62,6 +63,33 @@ export default async function Company() {
   const mv: MapVehicle[] = o.has_fleet ? vs.map((v) => ({ id: v.id, reg_no: v.reg_no, status: v.status, lat: v.last_lat, lng: v.last_lng, kind: v.kind })) : [];
   const initials = o.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
+  // Drivers see who they work for and where, not the company's settings.
+  if (me.role === "driver") {
+    return (
+      <>
+        <header className="co-head">
+          <span className="co-mark" aria-hidden="true">{initials}</span>
+          <div><h1>{o.name}</h1><p className="muted">{KIND[o.kind] ?? o.kind}{o.county ? ` · ${o.county}` : ""} · you drive for this company</p></div>
+        </header>
+        <div className="co-grid">
+          <section className="card co-map">
+            <div className="card-head"><h2>Where we are</h2></div>
+            {places.length ? <LiveMap places={places} vehicles={mv} height={360} live={false} /> : <p className="empty">The company hasn't pinned its yard yet.</p>}
+          </section>
+          <section className="card">
+            <h2 style={{ marginTop: 0 }}>Contact</h2>
+            <dl className="co-contact">
+              {o.phone && <div><dt>Office</dt><dd><a href={`tel:+${o.phone.replace(/\D/g, "")}`}>{o.phone}</a></dd></div>}
+              {o.email && <div><dt>Email</dt><dd><a href={`mailto:${o.email}`}>{o.email}</a></dd></div>}
+              {ss.map((x) => <div key={x.id}><dt>{x.name}</dt><dd>{[x.ward, x.county].filter(Boolean).join(", ") || "—"}</dd></div>)}
+            </dl>
+            <Link className="btn secondary" href="/drive#issue">Tell your manager about a problem</Link>
+          </section>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <header className="co-head">
@@ -86,13 +114,14 @@ export default async function Company() {
             <input type="hidden" name="id" value={o.id} />
             <label>Name<input name="name" defaultValue={o.name} required disabled={!canEdit} /></label>
             <label>Phone<input name="phone" defaultValue={o.phone ?? ""} inputMode="tel" placeholder="0712 345 678" disabled={!canEdit} /></label>
-            <label>Email<input name="email" type="email" defaultValue={o.email ?? ""} disabled={!canEdit} /></label>
+            <label>Email <span className="opt">optional</span><input name="email" type="email" defaultValue={o.email ?? ""} disabled={!canEdit} /></label>
             <label>County
               <select name="county" defaultValue={o.county ?? ""} disabled={!canEdit}>
                 <option value="">Choose…</option>{COUNTIES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </label>
-            <label>KRA PIN<input name="kra_pin" defaultValue={o.kra_pin ?? ""} placeholder="P051234567X" disabled={!canEdit} /></label>
+            <label>KRA PIN <span className="opt">optional</span><input name="kra_pin" defaultValue={o.kra_pin ?? ""} placeholder="P051234567X" disabled={!canEdit} /></label>
+            <p className="form-note">Email and KRA PIN are optional. Your KRA PIN only appears on invoices you send. It is never shown to collectors, buyers, other companies or on the map.</p>
           </ActionForm>
         </section>
       </div>
@@ -106,9 +135,7 @@ export default async function Company() {
               <label>Site name<input name="name" defaultValue={s.name} disabled={!canEdit} /></label>
               <label>Ward<input name="ward" defaultValue={s.ward ?? ""} disabled={!canEdit} /></label>
               <label>County<input name="county" defaultValue={s.county ?? o.county ?? ""} disabled={!canEdit} /></label>
-              <label>Latitude<input name="lat" inputMode="decimal" defaultValue={s.lat ?? ""} required disabled={!canEdit} /></label>
-              <label>Longitude<input name="lng" inputMode="decimal" defaultValue={s.lng ?? ""} required disabled={!canEdit} /></label>
-              {canEdit && <UseMyLocation />}
+              <LocationPicker lat={s.lat} lng={s.lng} required disabled={!canEdit} />
             </ActionForm>
           ))}
           {canEdit && (
@@ -117,9 +144,7 @@ export default async function Company() {
               <label>Site name<input name="name" placeholder="e.g. Dandora hub" required /></label>
               <label>Ward<input name="ward" /></label>
               <label>County<input name="county" defaultValue={o.county ?? ""} /></label>
-              <label>Latitude<input name="lat" inputMode="decimal" placeholder="-1.2547" required /></label>
-              <label>Longitude<input name="lng" inputMode="decimal" placeholder="36.8796" required /></label>
-              <UseMyLocation />
+              <LocationPicker required />
             </ActionForm>
           )}
         </div>

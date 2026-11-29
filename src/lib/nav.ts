@@ -6,7 +6,7 @@ export const ORG_NAV: NavItem[] = [
   ["#", "Operations"],
   ["/yard", "Weigh-in", "scale"], ["/yard/receipts", "Receipts", "receipts"], ["/yard/batches", "Batches & stock", "batches"],
   ["#", "Logistics"],
-  ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet", "Fleet", "market"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/clients", "Businesses", "orgs"],
+  ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet", "Fleet", "market"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/reports", "Driver reports", "audit"], ["/fleet/clients", "Businesses", "orgs"],
   ["#", "Commercial"],
   ["/org/prices", "Prices", "prices"], ["/org/sales", "Sales & marketplace", "sales"], ["/org/epr", "EPR credits", "epr"],
   ["#", "Money"],
@@ -51,8 +51,8 @@ export function fullNav(role: Role): NavItem[] {
     case "collector": return [["/me", "My earnings", "earnings"], ["/me/wallet", "Wallet", "payouts"], ["/me/sell", "Where to sell", "orgs"], ["/reports", "My reports", "epr"]];
     case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ["/money", "Finances", "finance"], ["/money/suppliers", "Suppliers", "orgs"], ...REPORTS, ...COMPANY];
     case "producer": return [["/producer", "EPR credits", "epr"], ["/money", "Finances", "finance"], ["/money/suppliers", "Suppliers", "orgs"], ...REPORTS, ...COMPANY];
-    case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/clients", "Businesses", "orgs"], ["/money", "Finances", "finance"], ["/money/suppliers", "Suppliers", "orgs"], ...REPORTS, ...COMPANY];
-    case "driver": return [["/drive", "My trip", "orders"], ["/reports", "Reports", "epr"], ...COMPANY];
+    case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/reports", "Driver reports", "audit"], ["/fleet/clients", "Businesses", "orgs"], ["/money", "Finances", "finance"], ["/money/suppliers", "Suppliers", "orgs"], ...REPORTS, ...COMPANY];
+    case "driver": return [["/drive", "My vehicle", "orders"], ["/reports", "Reports", "epr"], ...COMPANY];
     default: return [["/audit", "Audit log", "audit"], ...REPORTS];
   }
 }
