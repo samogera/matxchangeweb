@@ -171,11 +171,11 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
             <span className="muted-l">at the last 30 days&apos; pace</span>
           </div>
           <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="16" />
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#f1ebe4" strokeWidth="16" />
             <circle cx="60" cy="60" r="48" fill="none" stroke="url(#rw)" strokeWidth="16" strokeLinecap="round" pathLength="100"
               strokeDasharray={`${Math.min(100, ((runway ?? 0) / 30) * 100)} 100`} transform="rotate(-90 60 60)" />
             <defs><linearGradient id="rw"><stop offset="0" stopColor="#f0a556" /><stop offset="1" stopColor="#9a5418" /></linearGradient></defs>
-            <text x="60" y="66" textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">{runway == null ? "—" : `${Math.min(100, Math.round(((runway ?? 0) / 30) * 100))}%`}</text>
+            <text x="60" y="66" textAnchor="middle" fill="#6b3609" fontSize="20" fontWeight="800">{runway == null ? "—" : `${Math.min(100, Math.round(((runway ?? 0) / 30) * 100))}%`}</text>
           </svg>
         </section>
       </div>

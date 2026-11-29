@@ -6,12 +6,12 @@ export const ORG_NAV: NavItem[] = [
   ["#", "Operations"],
   ["/yard", "Weigh-in", "scale"], ["/yard/receipts", "Receipts", "receipts"], ["/yard/batches", "Batches & stock", "batches"],
   ["#", "Logistics"],
-  ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet", "Fleet", "market"], ["/fleet/drivers", "Drivers", "users"],
+  ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet", "Fleet", "market"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/clients", "Businesses", "orgs"],
   ["#", "Commercial"],
   ["/org/prices", "Prices", "prices"], ["/org/sales", "Sales & marketplace", "sales"], ["/org/epr", "EPR credits", "epr"],
   ["#", "Money"],
   ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"],
-  ["/money", "Profit & spending", "finance"],
+  ["/money", "Finances", "finance"],
   ["#", "Organization"],
   ["/company", "Organization profile", "orgs"], ["/org/reports", "Performance report", "sales"], ["/reports", "Waste reports", "epr"],
   ["/org/settings", "Team & sites", "team"], ["/audit", "Audit log", "audit"],
@@ -46,12 +46,12 @@ export function fullNav(role: Role): NavItem[] {
     case "super_admin": return ADMIN_NAV;
     case "org_admin": return ORG_NAV;
     case "yard_operator": return [...YARD_NAV, ...REPORTS, ...COMPANY];
-    case "finance": return [["/finance", "Wallet", "finance"], ["/money", "Profit & spending", "finance"], ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"], ...REPORTS, ...COMPANY];
+    case "finance": return [["/finance", "Wallet", "finance"], ["/money", "Finances", "finance"], ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"], ...REPORTS, ...COMPANY];
     case "regulator": return [["/reports", "Waste reports", "epr"], ["/map", "Network map", "orgs"], ["/regulator/vehicles", "Vehicles & licences", "market"], ["#", "Records"], ["/audit", "Audit log", "audit"], ...COMPANY];
     case "collector": return [["/me", "My earnings", "earnings"], ["/me/wallet", "Wallet", "payouts"], ["/me/sell", "Where to sell", "orgs"], ["/reports", "My reports", "epr"]];
-    case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ["/money", "Profit & spending", "finance"], ...REPORTS, ...COMPANY];
-    case "producer": return [["/producer", "EPR credits", "epr"], ["/money", "Profit & spending", "finance"], ...REPORTS, ...COMPANY];
-    case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet/drivers", "Drivers", "users"], ["/money", "Profit & spending", "finance"], ...REPORTS, ...COMPANY];
+    case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ["/money", "Finances", "finance"], ...REPORTS, ...COMPANY];
+    case "producer": return [["/producer", "EPR credits", "epr"], ["/money", "Finances", "finance"], ...REPORTS, ...COMPANY];
+    case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ["/fleet/drivers", "Drivers", "users"], ["/fleet/clients", "Businesses", "orgs"], ["/money", "Finances", "finance"], ...REPORTS, ...COMPANY];
     case "driver": return [["/drive", "My trip", "orders"], ["/reports", "Reports", "epr"], ...COMPANY];
     default: return [["/audit", "Audit log", "audit"], ...REPORTS];
   }

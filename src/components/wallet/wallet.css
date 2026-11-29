@@ -186,3 +186,7 @@
 .tx-ico.in { background: #e7f1e7; color: #2e7a4f; } .tx-ico.bad { background: #fbe9e7; color: #b3261e; } .tx-ico.wait { background: #fbf1e4; color: #9a5418; }
 .tx-amt { display: grid; justify-items: end; gap: .2rem; } .tx-amt b { font-variant-numeric: tabular-nums; } .tx-amt b.up { color: #2e7a4f; }
 @media (max-width: 720px) { .wl-sum { grid-template-columns: 1fr 1fr; } .wl-sum > div:nth-child(3) { border-left: 0; } .wl-sum > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.runway { background: #fff; color: var(--ink); }
+.runway .muted-l { color: var(--muted); }
+.runway svg circle:first-child { stroke: #f1ebe4 !important; }
+.runway svg text { fill: #6b3609 !important; }

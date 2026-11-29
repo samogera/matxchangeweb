@@ -7,7 +7,7 @@ import ActionForm from "@/components/ActionForm";
 import Donut, { PALETTE } from "@/components/Donut";
 import type { ActionState } from "@/lib/actions";
 
-export const metadata = { title: "Profit & spending" };
+export const metadata = { title: "Finances" };
 
 async function addEntry(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
@@ -19,7 +19,7 @@ async function addEntry(_: ActionState, f: FormData): Promise<ActionState> {
     org_id: f.get("org_id"), direction: f.get("direction") === "in" ? "in" : "out", category: String(f.get("category") || "Other"),
     description: String(f.get("description") || f.get("category") || "Entry"), counterparty: f.get("counterparty") || null, amount_cents: amount,
     status: due ? "due" : "paid", due_on: due ? f.get("date") || null : null, paid_on: due ? null : f.get("date") || new Date().toISOString().slice(0, 10),
-    reference: f.get("reference") || null,
+    reference: f.get("reference") || null, repeats: f.get("repeats") || "none",
   });
   if (error) return { error: error.message };
   revalidatePath("/money");
@@ -29,14 +29,26 @@ async function addEntry(_: ActionState, f: FormData): Promise<ActionState> {
 async function markPaid(_: ActionState, f: FormData): Promise<ActionState> {
   "use server";
   const db = await supabaseServer();
-  const { error } = await db.from("money_entries").update({ status: "paid", paid_on: new Date().toISOString().slice(0, 10) }).eq("id", String(f.get("id")));
+  const { data: e, error } = await db.from("money_entries").update({ status: "paid", paid_on: new Date().toISOString().slice(0, 10) }).eq("id", String(f.get("id"))).select("*").single();
   if (error) return { error: error.message };
+  // A recurring bill: once paid, the next one is added automatically.
+  if (e && e.repeats && e.repeats !== "none") {
+    const next = new Date(e.due_on ?? new Date().toISOString().slice(0, 10));
+    if (e.repeats === "weekly") next.setDate(next.getDate() + 7);
+    else if (e.repeats === "monthly") next.setMonth(next.getMonth() + 1);
+    else if (e.repeats === "quarterly") next.setMonth(next.getMonth() + 3);
+    else next.setFullYear(next.getFullYear() + 1);
+    await db.from("money_entries").insert({ org_id: e.org_id, direction: e.direction, category: e.category, description: e.description, counterparty: e.counterparty,
+      amount_cents: e.amount_cents, status: "due", due_on: next.toISOString().slice(0, 10), repeats: e.repeats });
+    revalidatePath("/money");
+    return { ok: `Marked paid. The next one is due ${next.toLocaleDateString("en-KE", { day: "numeric", month: "short" })}.` };
+  }
   revalidatePath("/money");
   return { ok: "Marked paid" };
 }
 
-type Entry = { id: string; direction: "in" | "out"; category: string; description: string; counterparty: string | null; amount_cents: number; status: "paid" | "due"; due_on: string | null; paid_on: string | null; created_at: string };
-type Line = { at: string; dir: "in" | "out"; cat: string; label: string; who: string | null; cents: number; due?: string | null; id?: string; status: "paid" | "due" };
+type Entry = { repeats?: string; id: string; direction: "in" | "out"; category: string; description: string; counterparty: string | null; amount_cents: number; status: "paid" | "due"; due_on: string | null; paid_on: string | null; created_at: string };
+type Line = { repeats?: string; at: string; dir: "in" | "out"; cat: string; label: string; who: string | null; cents: number; due?: string | null; id?: string; status: "paid" | "due" };
 const PERIODS: [string, string, number][] = [["30", "30 days", 30], ["90", "3 months", 90], ["365", "12 months", 365]];
 const OUT_CATS = ["Rent", "Wages", "Utilities", "Maintenance", "Licences", "Logistics", "Energy", "Internet & phones", "Equipment", "Taxes", "Other"];
 const IN_CATS = ["Sales", "Other income", "Grants", "Services"];
@@ -57,7 +69,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   // Every shilling in and out, from all sources, as one list.
   type Inv = { id: string; invoice_no: string; org_id: string; amount_cents: number; status: string; created_at: string; paid_at: string | null; due_date: string; organizations: { name: string } | null; sales_orders: { buyer_org_id: string | null; customers: { name: string } | null } | null };
   const lines: Line[] = [
-    ...((entries ?? []) as Entry[]).map((e): Line => ({ at: e.paid_on ?? e.due_on ?? e.created_at.slice(0, 10), dir: e.direction, cat: e.category, label: e.description, who: e.counterparty, cents: Number(e.amount_cents), due: e.due_on, id: e.id, status: e.status })),
+    ...((entries ?? []) as Entry[]).map((e): Line => ({ at: e.paid_on ?? e.due_on ?? e.created_at.slice(0, 10), dir: e.direction, cat: e.category, label: e.description, who: e.counterparty, cents: Number(e.amount_cents), due: e.due_on, id: e.id, status: e.status, repeats: e.repeats })),
     ...((pays ?? []) as { amount_cents: number; paid_at: string }[]).map((x): Line => ({ at: x.paid_at, dir: "out", cat: "Collector pay", label: "Collector payout", who: null, cents: Number(x.amount_cents), status: "paid" })),
     ...((fuel ?? []) as { cost_cents: number; filled_at: string; station: string | null }[]).map((x): Line => ({ at: x.filled_at, dir: "out", cat: "Fuel", label: "Fuel", who: x.station, cents: Number(x.cost_cents), status: "paid" })),
     ...((invs ?? []) as unknown as Inv[]).map((i): Line => i.org_id === me.org_id
@@ -93,7 +105,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <header className="mo-head">
-        <div><h1>Profit & spending</h1><p className="muted">Everything {me.org_name ?? "your organization"} earns and spends, in one place: sales, collector pay, fuel, purchases and bills.</p></div>
+        <div><h1>Finances</h1><p className="muted">Everything {me.org_name ?? "your organization"} earns and spends, in one place: sales, collector pay, fuel, purchases and bills.</p></div>
         <nav className="seg" aria-label="Period" style={{ margin: 0 }}>
           {PERIODS.map(([k, l]) => <Link key={k} href={`/money?p=${k}`} aria-current={k === period[0] ? "page" : undefined}>{l}</Link>)}
         </nav>
@@ -139,7 +151,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
               const late = b.due && Date.parse(b.due) < Date.now() - 864e5;
               return (
                 <li key={b.id ?? `b${i}`}>
-                  <div><b>{b.label}</b><span className="cell-sub">{b.who ?? b.cat}{b.due ? ` · due ${new Date(b.due).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : ""}</span></div>
+                  <div><b>{b.label}</b><span className="cell-sub">{b.repeats && b.repeats !== "none" ? `Repeats ${b.repeats} · ` : ""}{b.who ?? b.cat}{b.due ? ` · due ${new Date(b.due).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : ""}</span></div>
                   {late && <span className="pill bad">overdue</span>}
                   <b className="mo-amt">{kes(b.cents)}</b>
                   {b.id && canWrite ? <ActionForm action={markPaid} submit="Mark paid" variant="secondary"><input type="hidden" name="id" value={b.id} /></ActionForm> : <span />}
@@ -167,6 +179,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
       {canWrite && (
         <section className="card" id="add">
           <h2 style={{ marginTop: 0 }}>Add a bill, expense or income</h2>
+          <p className="cell-sub" style={{ marginTop: 0 }}>Recurring bills such as rent, wages or internet come back on their own: mark one paid and the next is added.</p>
           <ActionForm action={addEntry} submit="Save" className="grid-form">
             <input type="hidden" name="org_id" value={me.org_id!} />
             <label>Type
@@ -186,6 +199,12 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             </label>
             <label>Date (paid on, or due on)<input name="date" type="date" /></label>
             <label>Reference<input name="reference" placeholder="M-Pesa code or invoice number" /></label>
+            <label>Repeats
+              <select name="repeats" defaultValue="none">
+                <option value="none">Just once</option><option value="weekly">Every week</option><option value="monthly">Every month</option>
+                <option value="quarterly">Every 3 months</option><option value="yearly">Every year</option>
+              </select>
+            </label>
           </ActionForm>
           <p className="cell-sub" style={{ marginBottom: 0 }}>Collector payouts, fuel, sales invoices and material purchases are added automatically.</p>
         </section>
