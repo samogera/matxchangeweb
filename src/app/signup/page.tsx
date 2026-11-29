@@ -49,7 +49,12 @@ export default function Signup() {
     return (
       <AuthShell title="Check your email" subtitle={`We sent a link to ${email}.`}
         footer={<button type="button" className="linklike" onClick={() => setSent(null)}>Use a different email</button>}>
-        <p style={{ margin: 0 }}>Open it on this device to {sent === "email" ? "finish signing up. No password needed." : "confirm your account."} {choice.after}</p>
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => db().auth.verifyOtp({ email: email.trim(), token: code.replace(/\D/g, ""), type: sent === "email" ? "email" : "signup" }), () => router.replace("/")); }}>
+          <p style={{ margin: 0 }}>Tap the link in the email to {sent === "email" ? "finish signing up" : "confirm your account"}, or type the code from it here. {choice.after}</p>
+          <Field label="Code from the email" inputMode="numeric" value={code} onChange={setCode} autoComplete="one-time-code" placeholder="123456" autoFocus required />
+          {msg && <div className="msg err" role="alert">{msg}</div>}
+          <button className="btn" disabled={busy || code.replace(/\D/g, "").length < 6}>{busy ? "Checking…" : "Continue with code"}</button>
+        </form>
       </AuthShell>
     );
   }

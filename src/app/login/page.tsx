@@ -38,7 +38,13 @@ export default function Login() {
   if (sent === "email") {
     return (
       <AuthShell title="Check your email" subtitle={`We sent a sign-in link to ${email}.`} footer={<button type="button" className="linklike" onClick={() => setSent(null)}>Use a different email</button>}>
-        <p style={{ margin: 0 }}>Open the link on this device to sign in. It works once and expires in an hour.</p>
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); run(() => db().auth.verifyOtp({ email: email.trim(), token: code.replace(/\D/g, ""), type: "email" }), () => router.replace("/")); }}>
+          <p style={{ margin: 0 }}>Tap the link in the email, or type the code from it here. Handy if you opened the email on another device.</p>
+          <Field label="Code from the email" inputMode="numeric" value={code} onChange={setCode} autoComplete="one-time-code" placeholder="123456" autoFocus required />
+          {msg && <div className="msg err" role="alert">{msg}</div>}
+          <button className="btn" disabled={busy || code.replace(/\D/g, "").length < 6}>{busy ? "Checking…" : "Sign in with code"}</button>
+          <button type="button" className="linklike" disabled={busy} onClick={() => run(() => db().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/auth/callback` } }), () => setMsg(null))}>Send a new code</button>
+        </form>
       </AuthShell>
     );
   }

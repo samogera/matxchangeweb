@@ -21,18 +21,18 @@ function build(type: string, d: Payload["email_data"], u: Payload["user"], hash:
   switch (type) {
     case "signup":
       return ["Confirm your email for MatXchange", {
-        preheader: "One tap and your account is ready.", heading: "Welcome to MatXchange",
-        intro: `${hi}thanks for joining the network that traces every kilo. Confirm your email to finish setting up your account.`,
-        button: { label: "Confirm my email", url },
+        preheader: `Confirm with one tap, or use code ${token}.`, heading: "Welcome to MatXchange",
+        intro: `${hi}thanks for joining the network that traces every kilo. Confirm your email to finish setting up your account, or enter this code on the sign-up page:`,
+        code: token, button: { label: "Confirm my email", url },
         after: u.user_metadata?.organization ? `Once you're in, we'll check <b>${esc(u.user_metadata.organization)}</b> and switch on your dashboard, usually within one working day.` : undefined,
         footnote: "This link expires in 24 hours. If you didn't sign up, ignore this email and no account will be created.",
       }];
     case "magiclink":
-      return ["Your MatXchange sign-in link", {
-        preheader: `Sign in with one tap, or use code ${token}.`, heading: "Sign in to MatXchange",
-        intro: `${hi}tap the button to sign in. No password needed. You can also enter this code on the sign-in page:`,
+      return ["Your MatXchange sign-in code", {
+        preheader: `Your code is ${token}.`, heading: "Sign in to MatXchange",
+        intro: `${hi}tap the button to sign in, or enter this code on the sign-in page:`,
         code: token, button: { label: "Sign in", url },
-        footnote: "This link works once and expires in 1 hour. If you didn't ask to sign in, you can ignore this email; your account is safe.",
+        footnote: "The link and code work once and expire in 1 hour. If you didn't ask to sign in, you can ignore this email; your account is safe.",
       }];
     case "recovery":
       return ["Reset your MatXchange password", {
