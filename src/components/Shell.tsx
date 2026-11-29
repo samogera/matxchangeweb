@@ -5,6 +5,7 @@ import { signOut } from "@/lib/actions";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import SideNav, { type NavItem } from "./SideNav";
 import NotificationBell from "./NotificationBell";
+import NavToggle from "./NavToggle";
 
 const ROLE_LABEL: Record<string, string> = {
   super_admin: "Platform admin", org_admin: "Admin", yard_operator: "Yard operator", finance: "Finance",
@@ -23,7 +24,7 @@ function withoutFleet(links: NavItem[]): NavItem[] {
 export default function Shell({ me, links, children }: { me: Me; links: NavItem[]; children: React.ReactNode }) {
   return (
     <div className="app">
-      <aside className="side">
+      <aside className="side" id="side">
         <Link href="/" className="brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={55} height={30} />
@@ -57,6 +58,12 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
       </aside>
       <div className="content">
         <div className="topbar">
+          <NavToggle />
+          <Link href="/" className="topbar-brand" aria-label="MatXchange home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" width={44} height={24} />
+          </Link>
+          <span className="topbar-gap" />
           <NotificationBell userId={me.id} />
           <Link href="/profile" className="topbar-me" aria-label="My profile">
             {/* eslint-disable-next-line @next/next/no-img-element */}
