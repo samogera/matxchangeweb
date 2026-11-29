@@ -8,15 +8,15 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 const plate = Barlow_Condensed({ subsets: ["latin"], variable: "--font-plate", display: "swap", weight: ["600"] });
 
 const SITE = "https://matxchange.co.ke";
-const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: M-Pesa payouts to collectors in minutes, live truck tracking and verified EPR credits for producers.";
+const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: mobile money payouts to collectors, live truck tracking and verified EPR credits.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "MatXchange: waste traceability and M-Pesa payouts for Kenya", template: "%s · MatXchange" },
+  title: { default: "MatXchange: waste traceability platform for Kenya", template: "%s · MatXchange" },
   description: DESCRIPTION,
   applicationName: "MatXchange",
   keywords: ["waste management Kenya", "recycling marketplace", "EPR Kenya", "extended producer responsibility", "waste traceability",
-    "M-Pesa payouts", "scrap yard software", "waste pickers", "NEMA", "circular economy Africa", "fleet tracking"],
+    "mobile money payouts", "scrap yard software", "waste pickers", "NEMA", "circular economy Africa", "fleet tracking"],
   authors: [{ name: "MatXchange" }],
   openGraph: { type: "website", url: SITE, siteName: "MatXchange", title: "MatXchange · Every kilo, traced", description: DESCRIPTION, locale: "en_KE" },
   twitter: { card: "summary_large_image", title: "MatXchange · Every kilo, traced", description: DESCRIPTION },
@@ -32,11 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${jakarta.variable} ${plate.variable}`}>
       <body>
         {children}<CookieConsent />
-        {/* Vercel Web Analytics and Speed Insights (cookie-free). Turn both on in the Vercel project to start collecting. */}
-        {process.env.VERCEL === "1" && <>
-          <script defer src="/_vercel/insights/script.js" />
-          <script defer src="/_vercel/speed-insights/script.js" />
-        </>}
       </body>
     </html>
   );

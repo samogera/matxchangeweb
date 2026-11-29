@@ -15,7 +15,7 @@ export default async function OG() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 76, fontWeight: 800, color: "#232125", lineHeight: 1.05, letterSpacing: -2 }}>Every kilo, traced.</div>
-          <div style={{ fontSize: 34, color: "#58555b" }}>Weigh, pay on M-Pesa, track trucks live and issue EPR credits.</div>
+          <div style={{ fontSize: 34, color: "#58555b" }}>Weigh, pay by mobile money, track trucks live and issue EPR credits.</div>
         </div>
         <div style={{ display: "flex", gap: 14 }}>
           {["Yards", "Collectors", "Recyclers", "Producers", "Regulators"].map((t) => (

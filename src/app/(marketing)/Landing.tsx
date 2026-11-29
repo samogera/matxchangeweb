@@ -11,19 +11,19 @@ const SITE = "https://matxchange.co.ke";
 
 const SOLUTIONS = [
   { title: "Collectors", img: "/brand/sol-collector.webp", alt: "Waste collector carrying bags of sorted recyclables through a city street",
-    text: "Log every kilogram you collect, build a verified track record, and get paid instantly over M-Pesa, no middlemen, no waiting." },
+    text: "Log every kilogram you collect, build a verified track record, and get paid instantly by mobile money, no middlemen, no waiting." },
   { title: "Aggregators", img: "/brand/sol-aggregator.webp", alt: "Aggregator moving a bulk bag of recyclables at night",
     text: "Coordinate collection routes, consolidate volumes, and hand recyclers fully transparent, auditable records, every batch traceable to its source, anchored on-chain as a RECO token." },
   { title: "Recyclers", img: "/brand/sol-recycler.webp", alt: "Sorted cardboard at a recycling-only collection point",
     text: "Secure a steady, verified supply of sorted material and follow every truck from the yard to your gate." },
-  { title: "Organizations", img: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1100&q=70", alt: "Team reviewing sustainability data together in a bright office",
+  { title: "Organizations", img: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=640&q=65", alt: "Team reviewing sustainability data together in a bright office",
     text: "Make data-driven ESG decisions, meet EPR obligations, and demonstrate verified impact with audit-ready circular-economy data." },
 ];
 
 const STEPS = [
   { n: "01", t: "Trace", d: "Every kilogram is logged at the point of collection, weighed, photographed, and recorded.", tone: "amber",
     icon: <><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z" /><path d="M9.5 12l1.8 1.8L15 10" /></> },
-  { n: "02", t: "Connect", d: "Collectors, aggregators, recyclers and producers link up, M-Pesa pays out the moment a transaction confirms.", tone: "green",
+  { n: "02", t: "Connect", d: "Collectors, aggregators, recyclers and producers link up, mobile money pays out the moment a transaction confirms.", tone: "green",
     icon: <><circle cx="6" cy="7" r="2.4" /><circle cx="18" cy="7" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8 8.2l3 8M16 8.2l-3 8M8.4 7h7.2" /></> },
   { n: "03", t: "Verify", d: "Each transaction is anchored to the Stellar blockchain as a RECO token, tamper-proof and auditable.", tone: "amber",
     icon: <><path d="M12 3l6 2.5v5c0 3.5-2.5 5.8-6 7-3.5-1.2-6-3.5-6-7v-5z" /><path d="M12 8v4l2.5 1.5" /></> },
@@ -41,10 +41,10 @@ const ABOUT = [
 
 const PARTNERS = [
   { k: "gallant" },
-  { k: "tef", src: "/brand/partner-tef.webp", alt: "The Tony Elumelu Foundation", h: 44 },
-  { k: "kawr", src: "/brand/partner-kawr.webp", alt: "KAWR", h: 50 },
-  { k: "frappe", src: "/brand/partner-frappe.webp", alt: "Frappe", h: 28 },
-  { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26 },
+  { k: "tef", src: "/brand/partner-tef.webp", alt: "The Tony Elumelu Foundation", h: 44, w: 84 },
+  { k: "kawr", src: "/brand/partner-kawr.webp", alt: "KAWR", h: 50, w: 56 },
+  { k: "frappe", src: "/brand/partner-frappe.webp", alt: "Frappe", h: 28, w: 52 },
+  { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26, w: 102 },
 ];
 
 // Hand-drawn style scenes for mission, problem and vision. A turbulence filter gives the ink a sketched wobble.
@@ -57,7 +57,7 @@ const Ink = ({ id }: { id: string }) => (
   </defs>
 );
 const ART = [
-  // Mission: a collector carrying a full sack, paid on M-Pesa the moment it's weighed
+  // Mission: a collector carrying a full sack, paid by mobile money the moment it's weighed
   <svg key="m" viewBox="0 0 260 180" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <Ink id="ink-m" />
     <g filter="url(#ink-m)">
@@ -206,7 +206,7 @@ export default function Landing() {
         sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/", "https://www.producthunt.com/products/matxchange", "https://peerpush.com/p/matxchange"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "MatXchange", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-KE" },
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",
-        description: "Waste traceability, M-Pesa payouts, fleet tracking and EPR credits for Kenya's circular economy.",
+        description: "Waste traceability, mobile money payouts, fleet tracking and EPR credits for Kenya's circular economy.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "KES" }, publisher: { "@id": `${SITE}/#org` } },
       { "@type": "FAQPage", "@id": `${SITE}/#faq`, mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
@@ -221,7 +221,7 @@ export default function Landing() {
         <nav className="mx-nav" aria-label="Main">
           <Link href="/" className="mx-logo" aria-label="Matxchange home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mx-logo.webp" alt="Matxchange" width={46} height={28} />
+            <img src="/brand/mx-logo-sm.webp" alt="Matxchange" width={46} height={28} />
           </Link>
           <div className="mx-links">
             <a href="#top" className="active"><span className="dot" />Home</a>
@@ -252,11 +252,11 @@ export default function Landing() {
           </div>
           <div ref={heroRef} className={`mx-banner reveal ${heroOn ? "on" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/hero-planetb.webp" alt="Protester holding a hand-painted sign reading There is No Planet B" fetchPriority="high" width={1125} height={750} />
+            <img src="/brand/hero-planetb.webp" srcSet="/brand/hero-planetb-640.webp 640w, /brand/hero-planetb.webp 1125w" sizes="(max-width: 900px) 92vw, 560px" alt="Protester holding a hand-painted sign reading There is No Planet B" fetchPriority="high" width={1125} height={750} />
             <div className="mx-banner-shade" />
             <ul className="mx-banner-tags">
               <li><span style={{ background: "#5FBF7A" }} />Verified on-chain</li>
-              <li><span style={{ background: "#F0A940" }} />Instant M-Pesa payouts</li>
+              <li><span style={{ background: "#F0A940" }} />Instant mobile money payouts</li>
               <li><span style={{ background: "#7FB0E8" }} />Full material traceability</li>
             </ul>
           </div>
@@ -271,12 +271,12 @@ export default function Landing() {
                   {p.k === "gallant" ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/brand/gallant-lion.webp" alt={r ? "" : "Gallant"} style={{ height: 38 }} />
+                      <img src="/brand/gallant-lion.webp" alt={r ? "" : "Gallant"} width={35} height={38} style={{ height: 38, width: "auto" }} />
                       <span className="mx-gallant"><b>Gallant</b><small>Corporate services</small></span>
                     </>
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={p.src} alt={r ? "" : p.alt} style={{ height: p.h }} loading="lazy" />
+                    <img src={p.src} alt={r ? "" : p.alt} width={p.w} height={p.h} style={{ height: p.h, width: "auto" }} loading="lazy" decoding="async" />
                   )}
                 </div>
               )))}
@@ -321,7 +321,7 @@ export default function Landing() {
 
         <section id="how" className="mx-how">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/sol-recycler.webp" alt="" aria-hidden="true" className="bg" loading="lazy" />
+          <img src="/brand/sol-recycler.webp" alt="" aria-hidden="true" className="bg" loading="lazy" decoding="async" />
           <div className="bgshade" />
           <div className="mx-wrap rel">
             <h2 className="mx-h2 light">How it <span className="mint">works</span></h2>
@@ -496,7 +496,7 @@ function Contact() {
   return (
     <section id="contact" className="mx-contact">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1600&q=70" alt="Forest canopy" className="bg" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1280&q=60" alt="Forest canopy" className="bg" loading="lazy" />
       <div className="bgshade" />
       <div className="mx-contact-inner">
         <h2 className="mx-h2 light">How can we <span className="mint">help you</span> make impact?</h2>

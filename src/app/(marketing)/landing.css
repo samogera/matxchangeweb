@@ -226,7 +226,7 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-foot-cols h3 { font-size: 13px; font-weight: 700; color: #6B655C; margin: 0 0 16px; }
 .mx-foot-cols a { display: block; color: #F5F1E8 !important; text-decoration: none; font-size: 15px; margin-bottom: 12px; }
 .mx-foot-cols a:hover { color: #8FC79A !important; }
-.mx-foot-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 44px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; color: #6B655C; }
+.mx-foot-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 44px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; color: #A39C8F; }
 
 /* mobile bottom nav */
 .mx-bottomnav { display: none; }

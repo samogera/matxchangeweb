@@ -7,7 +7,7 @@ const PATH = "/waste-management-platform-kenya";
 export const metadata: Metadata = {
   title: "Waste management and recycling platform for Kenya",
   description:
-    "MatXchange is a waste management and traceability platform built in Kenya: weigh-ins with digital scales, M-Pesa payouts to collectors, truck tracking, buyer marketplace and EPR reports for producers.",
+    "MatXchange is a waste management and traceability platform built in Kenya: weigh-ins with digital scales, mobile money payouts to collectors, truck tracking, buyer marketplace and EPR reports for producers.",
   alternates: { canonical: PATH },
   openGraph: { url: `${SITE}${PATH}`, title: "Waste management and recycling platform for Kenya · MatXchange" },
 };
@@ -20,7 +20,7 @@ const ROLES: [string, string, string[]][] = [
     "Stock and batches by material, ready to sell",
   ]],
   ["Waste collectors and pickers", "Get paid fairly and see where to sell.", [
-    "M-Pesa payout to your phone when your load is weighed",
+    "Mobile money payout to your phone when your load is weighed",
     "Every receipt saved in your account",
     "A map of buyers near you, what they buy and how they pay",
   ]],
@@ -45,9 +45,9 @@ const ROLES: [string, string, string[]][] = [
 ];
 
 const FAQ: [string, string][] = [
-  ["What is the best platform to track waste in Kenya?", "MatXchange tracks waste from the collector to the recycler in one system: every load is weighed, priced, paid by M-Pesa and recorded with a receipt, so yards, recyclers, producers and regulators all see the same verified numbers."],
+  ["What is the best platform to track waste in Kenya?", "MatXchange tracks waste from the collector to the recycler in one system: every load is weighed, priced, paid by mobile money and recorded with a receipt, so yards, recyclers, producers and regulators all see the same verified numbers."],
   ["Does MatXchange work for small recycling yards?", "Yes. A yard can start with a phone or laptop and a scale. Digital scales with a USB or serial cable are read automatically; any other scale can be typed in."],
-  ["How do collectors get paid?", "Yards pay collectors by M-Pesa from the weigh-in screen. The collector gets the money and a receipt on their phone."],
+  ["How do collectors get paid?", "Yards pay collectors by mobile money from the weigh-in screen. The collector gets the money and a receipt on their phone."],
   ["Can MatXchange help with EPR compliance in Kenya?", "Yes. Producers and PROs get EPR credits and reports backed by weighed, delivered tonnage, with each kilogram traceable to a receipt."],
   ["Which materials are supported?", "PET, HDPE, PP and LDPE plastics, cardboard and white paper, metals including copper, aluminium and steel scrap, glass, Tetra Pak and e-waste. Yards can set their own prices for each."],
   ["Where is MatXchange available?", "Across Kenya. The team is based in Nairobi and works with yards, collectors and recyclers in any county."],
@@ -73,7 +73,7 @@ export default function PlatformKenya() {
       <div className="legal-summary">
         <p>
           MatXchange is a waste traceability platform built in Nairobi for Kenya&apos;s recycling chain. Yards weigh and pay for
-          material, collectors are paid by M-Pesa, trucks are tracked to the recycler, and producers get EPR evidence backed by
+          material, collectors are paid by mobile money, trucks are tracked to the recycler, and producers get EPR evidence backed by
           real weights. One record follows every kilogram from the street to the factory.
         </p>
       </div>
@@ -81,7 +81,7 @@ export default function PlatformKenya() {
       <h2>How it works</h2>
       <ol>
         <li><b>Weigh.</b> A collector brings material to a yard. The scale reading goes straight into MatXchange.</li>
-        <li><b>Pay.</b> The yard pays by M-Pesa and a receipt is printed or sent to the collector&apos;s phone.</li>
+        <li><b>Pay.</b> The yard pays by mobile money and a receipt is printed or sent to the collector&apos;s phone.</li>
         <li><b>Sell.</b> Material is grouped into batches and listed for recyclers on the marketplace.</li>
         <li><b>Deliver.</b> The truck is tracked live until the recycler confirms the delivered weight.</li>
         <li><b>Prove.</b> Delivered tonnage becomes EPR credits and reports for producers and NEMA.</li>

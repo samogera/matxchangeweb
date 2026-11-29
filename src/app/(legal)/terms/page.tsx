@@ -13,7 +13,7 @@ export default function Terms() {
     <LegalDoc title="Terms of Service" updated="28 November 2026"
       summary={<p>These terms are an agreement between you and Matxchange Ltd for using MatXchange. By creating an account or using the platform you accept them. If you use MatXchange for an organization, you confirm you can bind that organization.</p>}
       sections={[
-        { id: "service", h: "The service", body: <p>MatXchange lets yards weigh and pay for recyclables, sell batches to recyclers, track trucks, report waste, and issue Extended Producer Responsibility (EPR) credits backed by delivered tonnage. Some features depend on third parties such as Safaricom M-Pesa, SMS providers and mapping services, and are available only while they are.</p> },
+        { id: "service", h: "The service", body: <p>MatXchange lets yards weigh and pay for recyclables, sell batches to recyclers, track trucks, report waste, and issue Extended Producer Responsibility (EPR) credits backed by delivered tonnage. Some features depend on third parties such as mobile money providers, SMS providers and mapping services, and are available only while they are.</p> },
         { id: "accounts", h: "Accounts and roles", body: (
           <ul>
             <li>Give accurate details and keep your sign-in secure. You are responsible for activity under your account.</li>
@@ -34,7 +34,7 @@ export default function Terms() {
         { id: "payments", h: "Payments and fees", body: (
           <ul>
             <li>Yards fund their own payout float. MatXchange sends payouts on your instruction and is not a bank or a deposit-taker.</li>
-            <li>Payouts above an organization&apos;s threshold need a second approver. Once M-Pesa confirms a payment it can&apos;t be recalled through MatXchange.</li>
+            <li>Payouts above an organization&apos;s threshold need a second approver. Once the mobile money provider confirms a payment it can&apos;t be recalled through MatXchange.</li>
             <li>Marketplace sales are contracts between buyer and seller. MatXchange records them but isn&apos;t a party to them.</li>
             <li>Fees, if any, are shown before you agree to them. Prices are in Kenya shillings and include VAT where it applies.</li>
           </ul>) },

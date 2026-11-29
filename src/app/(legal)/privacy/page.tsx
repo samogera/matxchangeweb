@@ -17,8 +17,8 @@ export default function Privacy() {
         { id: "collect", h: "What we collect", body: (
           <ul>
             <li><b>Account details:</b> name, email, phone number, organization, role, and how you sign in (email, phone code, Google or company single sign-on).</li>
-            <li><b>Collector records:</b> name, M-Pesa number, national ID number where a yard must verify identity, and the material you deliver: weights, grades, prices, receipts and photos taken at the scale.</li>
-            <li><b>Payment details:</b> M-Pesa transaction references and, for bank accounts or cards, only the bank or card brand and the last four digits. We never store full card or account numbers.</li>
+            <li><b>Collector records:</b> name, mobile money number, national ID number where a yard must verify identity, and the material you deliver: weights, grades, prices, receipts and photos taken at the scale.</li>
+            <li><b>Payment details:</b> mobile money transaction references and, for bank accounts or cards, only the bank or card brand and the last four digits. We never store full card or account numbers.</li>
             <li><b>Location:</b> GPS positions from drivers&apos; phones while a trip is active, yard and recycler addresses, and, only if a collector agrees, an approximate home-area point rounded to about 100 metres for the network map.</li>
             <li><b>Waste reports:</b> what you report, where, and any photos you add.</li>
             <li><b>Technical data:</b> IP address, device and browser type, sign-in times and security logs.</li>
@@ -36,7 +36,7 @@ export default function Privacy() {
           <>
             <p>Only with people who need it to deliver the service, under written agreements that require them to protect it:</p>
             <ul>
-              <li><b>Safaricom (M-Pesa)</b> to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and sign-in codes.</li>
+              <li><b>Mobile money providers</b> (such as Safaricom) to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and sign-in codes.</li>
               <li><b>Supabase</b> (database, sign-in and file storage) and <b>Vercel</b> (website hosting).</li>
               <li><b>Google</b> or your employer&apos;s identity provider, only if you choose to sign in with them.</li>
               <li><b>Organizations you work with on the platform:</b> a yard sees its collectors&apos; deliveries and payouts; a recycler sees the batches and trucks it buys from; a producer sees the evidence behind EPR credits it owns.</li>
