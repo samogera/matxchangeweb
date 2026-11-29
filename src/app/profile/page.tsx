@@ -90,7 +90,7 @@ export default async function Profile() {
       <section className="card" id="notifications">
         <h2 style={{ marginTop: 0 }}>Email notifications</h2>
         <p className="muted" style={{ marginTop: 0 }}>Everything also appears under the bell at the top of the page. Choose what we email you.</p>
-        <ActionForm action={saveNotify} submit="Save email settings">
+        <ActionForm action={saveNotify} submit="Save email settings" className="notify-form">
           <div className="toggles">
             {CATS.map(([k, label, hint]) => (
               <label key={k} className="ck-row">

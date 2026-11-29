@@ -1205,3 +1205,35 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .bars .b .row1 b { font-variant-numeric: tabular-nums; }
 .flow-v { font-size: 12px; font-weight: 800; fill: #6b3609; }
 .flow-x span.on { background: #6b3609; }
+
+/* Email notification switches */
+.notify-form { display: grid; gap: 1.1rem; justify-items: start; }
+.notify-form .toggles { width: 100%; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.notify-form .ck-row { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1rem 1.15rem; margin: 0; cursor: pointer; border: 0; border-radius: 0; background: var(--panel); }
+.notify-form .ck-row + .ck-row { border-top: 1px solid var(--line); }
+.notify-form .ck-row:hover { background: #fbf9f6; }
+.notify-form .ck-row b { display: block; font-size: .92rem; font-weight: 650; }
+.notify-form .ck-row span { display: block; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+input.ck-switch[type="checkbox"] { appearance: none !important; -webkit-appearance: none !important; width: 48px !important; height: 28px !important; min-width: 48px; max-width: 48px;
+  margin: 0; padding: 0 !important; border: 0 !important; border-radius: 99px !important; background: #dcd7d1 !important; position: relative; flex: none; cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.12) !important; transition: background .25s ease; }
+input.ck-switch[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,.22); transition: transform .25s cubic-bezier(.3,.7,.2,1.2); }
+input.ck-switch[type="checkbox"]:checked { background: linear-gradient(135deg, #9a5418, #c98a4f) !important; }
+input.ck-switch[type="checkbox"]:checked::after { transform: translateX(20px);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 2.8 6-6.3' fill='none' stroke='%239a5418' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat; }
+input.ck-switch[type="checkbox"]:focus-visible { outline: 2.5px solid var(--copper); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { input.ck-switch[type="checkbox"], input.ck-switch[type="checkbox"]::after { transition: none; } }
+
+/* Where to sell */
+.sell-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 1rem; }
+.sell { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 1.15rem 1.2rem; display: grid; gap: .9rem; }
+.sell header { display: flex; align-items: flex-start; gap: .8rem; } .sell header > div { flex: 1; min-width: 0; }
+.sell h2 { margin: 0; font-size: 1.05rem; } .sell header p { margin: .15rem 0 0; font-size: .8rem; }
+.sell-price { display: grid; justify-items: end; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sell-price em { font-style: normal; font-size: .66rem; font-weight: 700; color: #2e7a4f; background: #e7f1e7; padding: .1rem .45rem; border-radius: 99px; margin-top: .15rem; }
+.sell-price.best { color: #2e7a4f; }
+.sell-prices { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .84rem; }
+.sell-prices li { display: flex; justify-content: space-between; gap: .6rem; padding: .3rem .5rem; border-radius: 8px; }
+.sell-prices li.on { background: var(--copper-soft); } .sell-prices b { font-variant-numeric: tabular-nums; }
+.sell-actions { display: flex; gap: .5rem; } .sell-actions .btn { flex: 1; text-align: center; }

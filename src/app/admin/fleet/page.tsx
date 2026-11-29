@@ -30,7 +30,7 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
   const statuses = v === "done" ? ["delivered"] : ["planned", "loading", "in_transit", "arrived"];
   const [{ data: vehicles }, { data: trips }, { count: delivered }] = await Promise.all([
     db.from("vehicles").select("id, reg_no, kind, make_model, status, capacity_kg, last_lat, last_lng, last_ping_at, last_speed_kmh, driver_name, driver_phone, organizations(name, county)").eq("active", true).order("status"),
-    db.from("trips").select("*, organizations(name), vehicles(reg_no, driver_name, driver_phone, capacity_kg, last_lat, last_lng)")
+    db.from("trips").select("*, organizations!trips_org_id_fkey(name), vehicles(reg_no, driver_name, driver_phone, capacity_kg, last_lat, last_lng)")
       .in("status", statuses).order(v === "done" ? "delivered_at" : "planned_at", { ascending: false }).limit(60),
     db.from("trips").select("id", { count: "exact", head: true }).eq("status", "delivered"),
   ]);

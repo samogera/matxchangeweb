@@ -46,7 +46,7 @@ export function fullNav(role: Role): NavItem[] {
     case "yard_operator": return [...YARD_NAV, ...REPORTS, ["/map", "Network map", "orgs"]];
     case "finance": return [["/finance", "Wallet", "finance"], ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"], ...REPORTS];
     case "regulator": return [["/reports", "Waste reports", "epr"], ["/map", "Network map", "orgs"], ["#", "Records"], ["/audit", "Audit log", "audit"]];
-    case "collector": return [["/me", "My earnings", "earnings"], ["/reports", "My reports", "epr"]];
+    case "collector": return [["/me", "My earnings", "earnings"], ["/me/wallet", "Wallet", "payouts"], ["/me/sell", "Where to sell", "orgs"], ["/reports", "My reports", "epr"]];
     case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ...REPORTS];
     case "producer": return [["/producer", "EPR credits", "epr"], ...REPORTS];
     case "fleet_manager": return [["#", "Logistics"], ["/fleet", "Fleet & drivers", "market"], ["/fleet/trips", "Trips & tracking", "orders"], ...REPORTS, ["/map", "Network map", "orgs"]];

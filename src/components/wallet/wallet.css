@@ -167,3 +167,22 @@
 .wallet-balance b { font-family: var(--font-mono), ui-monospace, monospace; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; }
 .wallet-balance b small { font-size: .9rem; font-weight: 500; color: var(--muted); }
 .wallet-balance em { font-style: normal; font-size: .8rem; color: var(--muted); }
+
+/* Collector wallet */
+.wallet-link { display: block; color: inherit; text-decoration: none; border-radius: 28px; }
+.wallet-link:focus-visible { outline: 3px solid var(--copper); outline-offset: 4px; }
+.wl-head { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.wl-head > div { flex: 1; min-width: 220px; } .wl-head h1 { margin: 0; } .wl-head p { margin: .2rem 0 0; }
+.wl-cards { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-bottom: 1.25rem; }
+.wl-card { display: grid; gap: .5rem; color: inherit; text-decoration: none; border-radius: 18px; }
+.wl-card:not([aria-current]) .xcard { opacity: .78; } .wl-card:hover .xcard { opacity: 1; }
+.wl-by { font-size: .76rem; color: var(--muted); padding-left: .2rem; }
+.wl-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; }
+.wl-sum > div { padding: .85rem 1rem; } .wl-sum > div + div { border-left: 1px solid var(--line); }
+.wl-sum span { display: block; font-size: .74rem; color: var(--muted); }
+.wl-sum b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.wl-detail .txl li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: .8rem; align-items: center; }
+.tx-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.tx-ico.in { background: #e7f1e7; color: #2e7a4f; } .tx-ico.bad { background: #fbe9e7; color: #b3261e; } .tx-ico.wait { background: #fbf1e4; color: #9a5418; }
+.tx-amt { display: grid; justify-items: end; gap: .2rem; } .tx-amt b { font-variant-numeric: tabular-nums; } .tx-amt b.up { color: #2e7a4f; }
+@media (max-width: 720px) { .wl-sum { grid-template-columns: 1fr 1fr; } .wl-sum > div:nth-child(3) { border-left: 0; } .wl-sum > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
