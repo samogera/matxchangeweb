@@ -2070,23 +2070,7 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 /* Invoice: shared */
 .iv-logo { max-height: 52px; max-width: 180px; object-fit: contain; display: block; }
 .iv-logo-txt { width: 48px; height: 48px; border-radius: 12px; background: var(--copper-tint); color: var(--copper-deep); display: grid; place-items: center; font-weight: 800; }
-.iv-style { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; } .iv-style form button { width: 100%; }
 /* Minimal */
-.ivm { background: #fff; color: #1b1a1c; padding: clamp(1.6rem, 5vw, 3.4rem); border-radius: 18px; box-shadow: 0 30px 60px -44px rgba(35,33,37,.5), 0 0 0 1px #eeebe7; display: grid; gap: 1.6rem; }
-.ivm-top { display: flex; justify-content: space-between; align-items: flex-start; } .ivm-no { font-size: .9rem; letter-spacing: .04em; color: #3a383b; }
-.ivm-title { margin: .4rem 0 0; font-size: clamp(3rem, 9vw, 4.6rem); font-weight: 900; letter-spacing: -.02em; line-height: .9; }
-.ivm-date { margin: 0; font-size: .9rem; display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
-.ivm-tag { font-size: .7rem; font-weight: 700; padding: .15rem .55rem; border-radius: 99px; margin-left: .4rem; } .ivm-tag.paid { background: #e5f4e6; color: #1f6b2c; } .ivm-tag.late { background: #fdeae6; color: #a3271a; }
-.ivm-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; font-size: .9rem; } .ivm-parties div { display: grid; gap: .15rem; } .ivm-parties b { margin-bottom: .15rem; }
-.ivm-items { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.ivm-items thead th { background: #e6e4e1; font-weight: 500; text-align: left; padding: .8rem .9rem; border: 0; color: #2b292c; }
-.ivm-items td { padding: .8rem .9rem; border: 0; }
-.ivm-items th:not(:first-child), .ivm-items td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ivm-items tbody tr:last-child td { padding-bottom: 1.1rem; }
-.ivm-items tfoot td { border-top: 1px solid #dcd8d3; padding: .7rem .9rem; }
-.ivm-total td { font-size: 1.05rem; }
-.ivm-notes p { margin: 0 0 .4rem; font-size: .9rem; }
-.ivm-foot { font-size: .7rem; color: #a39d97; border-top: 1px solid #f0ede9; padding-top: .9rem; }
 /* Classic */
 .ivc { background: #fff; color: #222; padding: clamp(1.4rem, 4vw, 2.6rem); box-shadow: 0 30px 60px -44px rgba(35,33,37,.5), 0 0 0 1px #e6e3df; display: grid; gap: 1.4rem; font-size: .86rem; }
 .ivc-top { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
@@ -2107,18 +2091,8 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 .ivc-paid { margin: 0; justify-self: end; color: #1f6b2c; border: 2px solid #1f6b2c; padding: .25rem .8rem; font-weight: 800; letter-spacing: .06em; transform: rotate(-3deg); }
 .ivc-pay { display: grid; gap: .1rem; } .ivc-pay h3 { margin: 0 0 .3rem; font-size: .8rem; } .ivc-pay p { margin: .4rem 0 0; }
 .ivc-foot { text-align: center; color: #444; display: grid; gap: .5rem; } .ivc-foot small { color: #9a9a9a; font-size: .68rem; }
-@media (max-width: 700px) { .ivm-parties { grid-template-columns: 1fr; } }
-@media print { #receipt-slip.ivm, #receipt-slip.ivc { box-shadow: none; width: 100%; border-radius: 0; } }
+@media print { #receipt-slip.ivc { box-shadow: none; width: 100%; border-radius: 0; } }
 /* style picker in the form */
-.ivf-styles { display: flex; gap: .8rem; flex-wrap: wrap; }
-.ivf-style { display: grid; gap: .4rem; justify-items: center; cursor: pointer; font-size: .84rem; }
-.ivf-style input { position: absolute; opacity: 0; }
-.ivf-thumb { width: 120px; height: 150px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); padding: 12px; display: grid; align-content: start; gap: 6px; transition: border-color .2s, box-shadow .2s; }
-.ivf-style input:checked + .ivf-thumb { border-color: var(--copper); box-shadow: 0 0 0 3px var(--copper-tint); }
-.ivf-style input:focus-visible + .ivf-thumb { outline: 2px solid var(--copper); }
-.ivf-thumb i { width: 22px; height: 8px; border-radius: 2px; background: #cfcac4; } .ivf-thumb b { font-size: .9rem; font-weight: 900; letter-spacing: -.01em; }
-.ivf-thumb em { height: 6px; border-radius: 2px; background: #ebe8e4; } .ivf-thumb.min em:first-of-type { height: 10px; background: #dcd9d5; margin-top: 8px; }
-.ivf-thumb.cls b { justify-self: end; color: #9a9a9a; font-size: .8rem; } .ivf-thumb.cls em { border: 1px solid #bbb; background: #f2f1ef; } .ivf-thumb.cls em:first-of-type { margin-top: 10px; height: 40px; background: #fff; }
 /* printer v2: crisp edges, side faces, metal cutter, feet */
 .lp3 { filter: none; }
 .lp3-top { height: 62px; margin: 0 18px; border-radius: 22px 22px 3px 3px; border: 1px solid #d3cfc8; border-bottom-color: #c4bfb8;

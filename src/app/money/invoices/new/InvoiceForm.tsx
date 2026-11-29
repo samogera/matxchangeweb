@@ -72,14 +72,6 @@ export default function InvoiceForm({ orgId, clients, pick }: { orgId: string; c
       </section>
 
       <section className="card">
-        <h2>Style</h2>
-        <div className="ivf-styles">
-          <label className="ivf-style"><input type="radio" name="style" value="minimal" defaultChecked /><span className="ivf-thumb min"><i /><b>INVOICE</b><em /><em /><em /></span><span>Minimal</span></label>
-          <label className="ivf-style"><input type="radio" name="style" value="classic" /><span className="ivf-thumb cls"><i /><b>INVOICE</b><em /><em /><em /></span><span>Classic</span></label>
-        </div>
-      </section>
-
-      <section className="card">
         <h2>Dates and notes</h2>
         <div className="grid-form">
           <label>Invoice date<input type="date" name="issued_on" defaultValue={new Date().toISOString().slice(0, 10)} /></label>

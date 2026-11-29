@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import ActionForm from "@/components/ActionForm";
 import InvoiceShare from "./InvoiceShare";
 import { logoUrl } from "@/lib/logo";
-import { setInvoiceStatus, setInvoiceStyle } from "../actions";
+import { setInvoiceStatus } from "../actions";
 
 export const metadata = { title: "Invoice" };
 
@@ -40,7 +40,6 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
     <>
       <div className="crumbs no-print"><Link href="/money/invoices">Client invoices</Link><span>›</span><span>{i.number}</span></div>
       <div className="iv-wrap">
-        {i.style === "classic" ? (
           <article className="ivc" id="receipt-slip">
             <header className="ivc-top">
               <div className="ivc-from">
@@ -70,37 +69,9 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
             <section className="ivc-pay"><h3>How to pay</h3>{payLines.map((x) => <span key={x}>{x}</span>)}{i.notes && <p>{i.notes}</p>}</section>
             <footer className="ivc-foot">If you have any questions about this invoice, contact {org?.contact_name ?? org?.name}{org?.phone ? `, +${org.phone.replace(/^\+/, "")}` : ""}{org?.email ? `, ${org.email}` : ""}.<small>Made with MatXchange · matxchange.co.ke</small></footer>
           </article>
-        ) : (
-          <article className="ivm" id="receipt-slip">
-            <header className="ivm-top">{logo}<span className="ivm-no">No. {i.number}</span></header>
-            <h1 className="ivm-title">INVOICE</h1>
-            <p className="ivm-date"><b>Date:</b> {d(i.issued_on)}{i.due_on && <> · <b>Due:</b> {d(i.due_on)}</>}{i.status === "paid" ? <span className="ivm-tag paid">Paid</span> : late ? <span className="ivm-tag late">Overdue</span> : null}</p>
-            <div className="ivm-parties">
-              <div><b>Billed to:</b>{toLines.map((x) => <span key={x}>{x}</span>)}</div>
-              <div><b>From:</b><span>{org?.name}</span>{fromLines.map((x) => <span key={x}>{x}</span>)}</div>
-            </div>
-            <table className="ivm-items">
-              <thead><tr><th>Item</th><th>Quantity</th><th>Price</th><th>Amount</th></tr></thead>
-              <tbody>{items.map((x, n) => <tr key={n}><td>{x.description}</td><td>{x.qty}</td><td>{money(x.unit_cents)}</td><td>{money(Math.round(x.qty * x.unit_cents))}</td></tr>)}</tbody>
-              <tfoot>
-                {Number(i.tax_pct) > 0 && <><tr><td colSpan={2} /><td>Subtotal</td><td>{money(i.subtotal_cents)}</td></tr><tr><td colSpan={2} /><td>Tax ({Number(i.tax_pct)}%)</td><td>{money(i.tax_cents)}</td></tr></>}
-                <tr className="ivm-total"><td colSpan={2} /><td><b>Total</b></td><td><b>{money(i.total_cents)}</b></td></tr>
-              </tfoot>
-            </table>
-            <div className="ivm-notes">
-              <p><b>Payment method:</b> {payLines.join(" · ") || "Contact us for payment details"}</p>
-              <p><b>Note:</b> {i.notes || "Thank you for choosing us!"}</p>
-            </div>
-            <footer className="ivm-foot">Made with MatXchange · matxchange.co.ke</footer>
-          </article>
-        )}
 
         <aside className="iv-side no-print">
           <div className={`ci-st big ${late ? "late" : i.status}`}>{late ? "Overdue" : i.status === "sent" ? "Unpaid" : i.status === "void" ? "Cancelled" : i.status[0].toUpperCase() + i.status.slice(1)}</div>
-          <div className="iv-style" role="group" aria-label="Invoice style">
-            <ActionForm action={setInvoiceStyle} submit="Minimal" variant={i.style === "minimal" ? undefined : "secondary"}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="style" value="minimal" /></ActionForm>
-            <ActionForm action={setInvoiceStyle} submit="Classic" variant={i.style === "classic" ? undefined : "secondary"}><input type="hidden" name="id" value={i.id} /><input type="hidden" name="style" value="classic" /></ActionForm>
-          </div>
           <InvoiceShare number={i.number} text={text} email={i.bill_to_email} phone={i.bill_to_phone} />
           {["org_admin", "finance", "fleet_manager", "yard_operator"].includes(me.role) && (
             <div className="iv-acts">
