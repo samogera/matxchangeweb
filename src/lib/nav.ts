@@ -47,7 +47,7 @@ export function fullNav(role: Role): NavItem[] {
     case "org_admin": return ORG_NAV;
     case "yard_operator": return [...YARD_NAV, ...REPORTS, ...COMPANY];
     case "finance": return [["/finance", "Wallet", "finance"], ["/money", "Profit & spending", "finance"], ["/finance/payouts", "Payouts", "payouts"], ["/finance/invoices", "Invoices", "invoices"], ...REPORTS, ...COMPANY];
-    case "regulator": return [["/reports", "Waste reports", "epr"], ["/map", "Network map", "orgs"], ["#", "Records"], ["/audit", "Audit log", "audit"], ...COMPANY];
+    case "regulator": return [["/reports", "Waste reports", "epr"], ["/map", "Network map", "orgs"], ["/regulator/vehicles", "Vehicles & licences", "market"], ["#", "Records"], ["/audit", "Audit log", "audit"], ...COMPANY];
     case "collector": return [["/me", "My earnings", "earnings"], ["/me/wallet", "Wallet", "payouts"], ["/me/sell", "Where to sell", "orgs"], ["/reports", "My reports", "epr"]];
     case "buyer": return [["/buyer", "Overview", "overview"], ["/buyer/market", "Marketplace", "market"], ["/buyer/orders", "Orders & deliveries", "orders"], ["/money", "Profit & spending", "finance"], ...REPORTS, ...COMPANY];
     case "producer": return [["/producer", "EPR credits", "epr"], ["/money", "Profit & spending", "finance"], ...REPORTS, ...COMPANY];

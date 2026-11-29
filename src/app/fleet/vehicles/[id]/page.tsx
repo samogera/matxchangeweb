@@ -11,6 +11,8 @@ import ActionForm from "@/components/ActionForm";
 import BarChart from "@/components/BarChart";
 import type { ActionState } from "@/lib/actions";
 import { docState, per100, type Fuel } from "@/lib/fleet";
+import VehicleDocs from "@/components/fleet/VehicleDocs";
+import { saveLogbook, saveTracking } from "../actions";
 
 export const metadata = { title: "Vehicle" };
 
@@ -48,7 +50,8 @@ async function logFuel(_: ActionState, f: FormData): Promise<ActionState> {
 type V = {
   id: string; org_id: string; reg_no: string; kind: string; make: string | null; model: string | null; make_model: string | null; year: number | null; color: string | null;
   capacity_kg: number; fuel_type: string; insurer: string | null; insurance_policy: string | null; insurance_expiry: string | null; inspection_expiry: string | null;
-  odometer_km: number | null; status: string; driver_name: string | null; driver_phone: string | null; last_ping_at: string | null; last_speed_kmh: number | null;
+  odometer_km: number | null; status: string; body_type: string | null; chassis_no: string | null; engine_no: string | null; logbook_no: string | null;
+  owner_name: string | null; registered_on: string | null; last_inspected_on: string | null; tracking_mode: string; gps_device_id: string | null; fuel_tank_l: number | null; fuel_level_pct: number | null; fuel_level_at: string | null; driver_name: string | null; driver_phone: string | null; last_ping_at: string | null; last_speed_kmh: number | null;
 };
 
 export default async function Vehicle({ params }: { params: Promise<{ id: string }> }) {
@@ -89,7 +92,7 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
 
       <div className="grid">
         <Kpi label="Insurance" value={<span className={`doc ${ins.k}`}>{ins.k === "ok" ? "Valid" : ins.k === "soon" ? "Due soon" : ins.k === "bad" ? "Expired" : "—"}</span>} hint={`${x.insurer ?? "Insurer not set"} · ${ins.label}`} />
-        <Kpi label="Inspection" value={<span className={`doc ${insp.k}`}>{insp.k === "ok" ? "Valid" : insp.k === "soon" ? "Due soon" : insp.k === "bad" ? "Expired" : "—"}</span>} hint={insp.label} />
+        <Kpi label="Inspection" value={<span className={`doc ${insp.k}`}>{insp.k === "ok" ? "Valid" : insp.k === "soon" ? "Due soon" : insp.k === "bad" ? "Expired" : "—"}</span>} hint={`${insp.label}${x.last_inspected_on ? ` · last done ${new Date(x.last_inspected_on).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}` : ""}`} />
         <Kpi label="Fuel, 30 days" value={`${Math.round(litres30)} L`} hint={`${ksh(cost30)} across ${d30.length} fill-ups`} />
         <Kpi label="Consumption" value={eff != null ? `${eff.toFixed(1)} L/100km` : "—"} hint={x.odometer_km != null ? `odometer ${Math.round(Number(x.odometer_km)).toLocaleString("en-KE")} km` : "log odometer readings to measure"} />
       </div>
@@ -144,26 +147,54 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
         </section>
       </div>
 
-      <section className="card">
-        <div className="card-head"><h2>Vehicle records</h2></div>
-        <ActionForm action={saveRecords} submit={canEdit ? "Save records" : "Only fleet managers can edit"} className="grid-form">
-          <input type="hidden" name="id" value={x.id} />
-          <label>Make<input name="make" defaultValue={x.make ?? ""} disabled={!canEdit} /></label>
-          <label>Model<input name="model" defaultValue={x.model ?? ""} disabled={!canEdit} /></label>
-          <label>Year<input name="year" inputMode="numeric" defaultValue={x.year ?? ""} disabled={!canEdit} /></label>
-          <label>Colour<input name="color" defaultValue={x.color ?? ""} disabled={!canEdit} /></label>
-          <label>Payload (kg)<input name="capacity_kg" inputMode="numeric" required defaultValue={x.capacity_kg} disabled={!canEdit} /></label>
-          <label>Fuel
-            <select name="fuel_type" defaultValue={x.fuel_type} disabled={!canEdit}>
-              <option value="diesel">Diesel</option><option value="petrol">Petrol</option><option value="electric">Electric</option><option value="none">None</option>
-            </select>
-          </label>
-          <label>Insurer<input name="insurer" defaultValue={x.insurer ?? ""} disabled={!canEdit} /></label>
-          <label>Policy number<input name="insurance_policy" defaultValue={x.insurance_policy ?? ""} disabled={!canEdit} /></label>
-          <label>Insurance valid to<input type="date" name="insurance_expiry" defaultValue={x.insurance_expiry ?? ""} disabled={!canEdit} /></label>
-          <label>Inspection valid to<input type="date" name="inspection_expiry" defaultValue={x.inspection_expiry ?? ""} disabled={!canEdit} /></label>
-        </ActionForm>
+      <section className="card" id="documents">
+        <div className="card-head"><h2>Documents</h2><span className="spacer" /><span className="muted">insurance, inspection, licences and logbook</span></div>
+        <VehicleDocs orgId={x.org_id} vehicleId={x.id} canEdit={canEdit} />
       </section>
+
+      <div className="split">
+        <section className="card" id="logbook">
+          <div className="card-head"><h2>Logbook</h2><span className="spacer" /><span className="muted">as on the NTSA logbook</span></div>
+          <ActionForm action={saveLogbook} submit={canEdit ? "Save logbook" : "Only fleet managers can edit"} className="grid-form">
+            <input type="hidden" name="vehicle_id" value={x.id} /><input type="hidden" name="org_id" value={x.org_id} />
+            <label>Make<input name="make" defaultValue={x.make ?? ""} placeholder="Isuzu" disabled={!canEdit} /></label>
+            <label>Model<input name="model" defaultValue={x.model ?? ""} placeholder="FRR 90" disabled={!canEdit} /></label>
+            <label>Body type<input name="body_type" defaultValue={x.body_type ?? ""} placeholder="Box body" disabled={!canEdit} /></label>
+            <label>Colour<input name="color" defaultValue={x.color ?? ""} disabled={!canEdit} /></label>
+            <label>Year of manufacture<input name="year" inputMode="numeric" defaultValue={x.year ?? ""} disabled={!canEdit} /></label>
+            <label>Date registered<input type="date" name="registered_on" defaultValue={x.registered_on ?? ""} disabled={!canEdit} /></label>
+            <label>Chassis / VIN<input name="chassis_no" defaultValue={x.chassis_no ?? ""} disabled={!canEdit} /></label>
+            <label>Engine number<input name="engine_no" defaultValue={x.engine_no ?? ""} disabled={!canEdit} /></label>
+            <label>Logbook number<input name="logbook_no" defaultValue={x.logbook_no ?? ""} disabled={!canEdit} /></label>
+            <label>Registered owner<input name="owner_name" defaultValue={x.owner_name ?? ""} disabled={!canEdit} /></label>
+            <label>Payload (kg)<input name="capacity_kg" inputMode="numeric" defaultValue={x.capacity_kg} disabled={!canEdit} /></label>
+            <label>Fuel
+              <select name="fuel_type" defaultValue={x.fuel_type} disabled={!canEdit}>
+                <option value="diesel">Diesel</option><option value="petrol">Petrol</option><option value="electric">Electric</option><option value="none">None</option>
+              </select>
+            </label>
+            {canEdit && <label className="wide">Logbook scan (PDF or photo)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" /></label>}
+          </ActionForm>
+        </section>
+
+        <section className="card" id="tracking">
+          <div className="card-head"><h2>Tracking and fuel</h2></div>
+          <ActionForm action={saveTracking} submit={canEdit ? "Save" : "Only fleet managers can edit"} className="grid-form one">
+            <input type="hidden" name="vehicle_id" value={x.id} />
+            <label>How this vehicle is tracked
+              <select name="tracking_mode" defaultValue={x.tracking_mode} disabled={!canEdit}>
+                <option value="manual">By hand: drivers or staff update each stage</option>
+                <option value="driver_app">Automatically from the driver app GPS</option>
+                <option value="gps_device">Automatically from a GPS tracker in the truck</option>
+              </select>
+            </label>
+            <label>GPS tracker ID (if fitted)<input name="gps_device_id" defaultValue={x.gps_device_id ?? ""} placeholder="IMEI or device ID" disabled={!canEdit} /></label>
+            <label>Fuel tank size (litres)<input name="fuel_tank_l" inputMode="decimal" defaultValue={x.fuel_tank_l ?? ""} disabled={!canEdit} /></label>
+            <label>Fuel level now (%)<input name="fuel_level_pct" type="number" min={0} max={100} placeholder={x.fuel_level_pct != null ? String(Math.round(Number(x.fuel_level_pct))) : "75"} disabled={!canEdit} /></label>
+            <p className="cell-sub" style={{ margin: 0 }}>{x.fuel_level_pct != null ? `Last recorded ${Math.round(Number(x.fuel_level_pct))}% ${x.fuel_level_at ? `on ${new Date(x.fuel_level_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" })}` : ""}.` : "No fuel level recorded yet."} A GPS tracker with a fuel sensor can send this automatically.</p>
+          </ActionForm>
+        </section>
+      </div>
     </>
   );
 }

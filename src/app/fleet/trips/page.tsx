@@ -165,7 +165,7 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
             </div>
           </div>
 
-          <div className="tp-truck">
+          <div className="tph-truck">
             <Plate reg={v.reg_no} />
             <Truck pct={loadPct} kind={v.kind} label={`${v.reg_no} ${Math.round(loadPct)}% loaded`} />
             <p>{[v.make, v.model].filter(Boolean).join(" ") || v.kind} · {kg(sel.load_kg)} of {kg(v.capacity_kg)} · {sel.material_summary ?? "mixed load"}</p>
