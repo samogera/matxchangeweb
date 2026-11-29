@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Icon from "./Icon";
 
 /** [href, label, icon] for a link; ["#", "Section title"] for a section heading. */
 export type NavItem = [string, string, string?];
@@ -19,8 +18,7 @@ export default function SideNav({ links }: { links: NavItem[] }) {
         href === "#" ? (
           <div key={`s${i}`} className="nav-section">{label}</div>
         ) : (
-          <Link key={href} href={href} aria-current={href === active ? "page" : undefined}>
-            <Icon name={icon ?? "overview"} />
+          <Link key={href} href={href} aria-current={href === active ? "page" : undefined} data-icon={icon}>
             {label}
           </Link>
         ),

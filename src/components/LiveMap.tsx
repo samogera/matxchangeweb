@@ -4,7 +4,16 @@ import "leaflet/dist/leaflet.css";
 import type { LatLng } from "leaflet";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-export type MapVehicle = { id: string; reg_no: string; lat: number | null; lng: number | null; status: string; label?: string };
+export type MapVehicle = { id: string; reg_no: string; lat: number | null; lng: number | null; status: string; label?: string; kind?: string | null };
+/** Top-down vehicle shapes, nose up; each turns with the heading (--h). */
+const vehicleShape = (kind?: string | null) => (kind === "pickup" || kind === "van" ? "pickup" : kind === "car" ? "car" : kind === "motorbike" || kind === "tuktuk" ? "moto" : "truck");
+const VEHICLE_SVG: Record<string, string> = {
+  truck: `<svg class="mt-truck" viewBox="0 0 24 44" aria-hidden="true"><rect x="1" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/><rect x="20.6" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/><rect x="3.5" y="2" width="17" height="11.5" rx="3.6" class="mt-cab"/><rect x="5.5" y="4" width="13" height="3.6" rx="1.4" class="mt-glass"/><rect x="3" y="14.6" width="18" height="27.4" rx="1.8" class="mt-box"/><path d="M6 19h12M6 24h12M6 29h12M6 34h12" class="mt-rib"/></svg>`,
+  pickup: `<svg class="mt-truck pickup" viewBox="0 0 22 38" aria-hidden="true"><rect x="1" y="10" width="2.2" height="2.6" rx=".8" class="mt-mirror"/><rect x="18.8" y="10" width="2.2" height="2.6" rx=".8" class="mt-mirror"/><rect x="3" y="1.5" width="16" height="35" rx="4.5" class="mt-cab"/><rect x="5" y="8" width="12" height="4" rx="1.4" class="mt-glass"/><rect x="5" y="13" width="12" height="6" rx="1" class="mt-roof"/><rect x="5" y="21" width="12" height="13" rx="1" class="mt-bed"/></svg>`,
+  car: `<svg class="mt-truck car" viewBox="0 0 20 34" aria-hidden="true"><rect x="2.5" y="1.5" width="15" height="31" rx="6" class="mt-cab"/><rect x="4.5" y="8" width="11" height="4.2" rx="1.6" class="mt-glass"/><rect x="5" y="13" width="10" height="8" rx="1.5" class="mt-roof"/><rect x="4.8" y="22" width="10.4" height="3.4" rx="1.4" class="mt-glass"/></svg>`,
+  moto: `<svg class="mt-truck moto" viewBox="0 0 14 30" aria-hidden="true"><rect x="5" y="1" width="4" height="7" rx="2" class="mt-mirror"/><rect x="5" y="22" width="4" height="7" rx="2" class="mt-mirror"/><path d="M1.5 9h11" class="mt-rib" stroke-width="1.6"/><rect x="3.5" y="7" width="7" height="16" rx="3.5" class="mt-cab"/><circle cx="7" cy="13" r="2.2" class="mt-glass"/></svg>`,
+};
+
 export type MapPlace = { lat: number; lng: number; label: string; kind: "origin" | "destination" | "site" | "yard" | "recycler" | "report" };
 
 const NAIROBI: [number, number] = [-1.2864, 36.8172];
@@ -48,6 +57,7 @@ export default function LiveMap({
         light: L.layerGroup([esri("Canvas/World_Light_Gray_Base", { attribution: "&copy; Esri, HERE, Garmin, OpenStreetMap" }), esri("Canvas/World_Light_Gray_Reference")]),
         sat: L.layerGroup([esri("World_Imagery", { attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }),
           esri("Reference/World_Boundaries_and_Places"), esri("Reference/World_Transportation", { opacity: 0.7 })]),
+        terrain: L.layerGroup([esri("World_Topo_Map", { attribution: "&copy; Esri, HERE, Garmin, USGS, OpenStreetMap contributors" })]),
       };
       let current = "map";
       let failed = 0;
@@ -60,7 +70,10 @@ export default function LiveMap({
       const Switch = L.Control.extend({
         onAdd() {
           const box = L.DomUtil.create("div", "map-switch");
-          box.innerHTML = `<button type="button" aria-pressed="true" data-k="map">Map</button><button type="button" aria-pressed="false" data-k="light">Light</button><button type="button" aria-pressed="false" data-k="sat">Satellite</button>`;
+          // Thumbnails are real tiles of central Nairobi at zoom 12, so each option previews what you get.
+          const thumb = (svc: string) => `https://server.arcgisonline.com/ArcGIS/rest/services/${svc}/MapServer/tile/12/2062/2466`;
+          const opts: [string, string, string][] = [["map", "Default", thumb("World_Street_Map")], ["sat", "Satellite", thumb("World_Imagery")], ["terrain", "Terrain", thumb("World_Topo_Map")], ["light", "Light", thumb("Canvas/World_Light_Gray_Base")]];
+          box.innerHTML = opts.map(([k, label, src]) => `<button type="button" aria-pressed="${k === "map"}" data-k="${k}" title="${label}"><img src="${src}" alt="" loading="lazy"><span>${label}</span></button>`).join("");
           L.DomEvent.disableClickPropagation(box);
           box.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.addEventListener("click", () => {
             const k = b.dataset.k!;
@@ -77,10 +90,7 @@ export default function LiveMap({
       const truckIcon = (v: MapVehicle, focus: boolean) => L.divIcon({
         className: "",
         // A truck seen from above, nose up; it turns with the heading (--h).
-        html: `<div class="mt ${v.status} ${focus ? "focus" : ""}" style="--h:0deg"><span class="mt-pulse"></span><svg class="mt-truck" viewBox="0 0 24 44" aria-hidden="true">
-          <rect x="1" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/><rect x="20.6" y="9" width="2.4" height="3" rx=".8" class="mt-mirror"/>
-          <rect x="3.5" y="2" width="17" height="11.5" rx="3.6" class="mt-cab"/><rect x="5.5" y="4" width="13" height="3.6" rx="1.4" class="mt-glass"/>
-          <rect x="3" y="14.6" width="18" height="27.4" rx="1.8" class="mt-box"/><path d="M6 19h12M6 24h12M6 29h12M6 34h12" class="mt-rib"/></svg><span class="mt-tag">${v.reg_no}</span></div>`,
+        html: `<div class="mt ${v.status} ${focus ? "focus" : ""} k-${vehicleShape(v.kind)}" style="--h:0deg"><span class="mt-pulse"></span>${VEHICLE_SVG[vehicleShape(v.kind)]}<span class="mt-tag">${v.reg_no}</span></div>`,
         iconSize: [44, 44], iconAnchor: [22, 22],
       });
       const placeIcon = (kind: string) => L.divIcon({ className: "", html: `<div class="map-pin ${kind}"><span></span></div>`, iconSize: [28, 36], iconAnchor: [14, 34] });

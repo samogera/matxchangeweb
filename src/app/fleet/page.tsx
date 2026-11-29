@@ -4,6 +4,7 @@ import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kg, normalisePhone, when } from "@/lib/format";
 import Truck from "@/components/Truck";
+import Plate from "@/components/Plate";
 import Status from "@/components/Status";
 import ActionForm from "@/components/ActionForm";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
@@ -116,7 +117,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
   const progress = st?.status === "in_transit" && left != null && total ? Math.max(5, Math.min(95, 100 * (1 - left / total))) : st?.status === "arrived" ? 100 : 0;
   const mins = st?.eta ? Math.max(0, Math.round((Date.parse(st.eta) - Date.now()) / 60000)) : left != null ? Math.round((left / 35) * 60) : null;
 
-  const mapVehicles: MapVehicle[] = vs.map((v) => ({ id: v.id, reg_no: v.reg_no, status: v.status, lat: v.last_lat, lng: v.last_lng, label: `${v.reg_no}${v.driver_name ? ` · ${v.driver_name}` : ""}` }));
+  const mapVehicles: MapVehicle[] = vs.map((v) => ({ id: v.id, reg_no: v.reg_no, status: v.status, lat: v.last_lat, lng: v.last_lng, kind: v.kind, label: `${v.reg_no}${v.driver_name ? ` · ${v.driver_name}` : ""}` }));
   const places: MapPlace[] = ((sites ?? []) as { name: string; lat: number | null; lng: number | null }[])
     .filter((x) => x.lat != null && x.lng != null).map((x) => ({ lat: Number(x.lat), lng: Number(x.lng), label: x.name, kind: "yard" }));
   if (d && st) places.push({ lat: d[0], lng: d[1], label: st.destination_name, kind: "destination" });
@@ -300,7 +301,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             <section key={v.id} className="card" style={{ marginBottom: 0 }}>
               <div className="row">
                 <div>
-                  <Link className="plate" href={`/fleet/vehicles/${v.id}`}>{v.reg_no}</Link>
+                  <Plate reg={v.reg_no} href={`/fleet/vehicles/${v.id}`} />
                   <div className="cell-sub" style={{ marginTop: ".3rem" }}>{[v.make, v.model].filter(Boolean).join(" ") || v.make_model || v.kind}{v.year ? `, ${v.year}` : ""} · {kg(v.capacity_kg)}</div>
                 </div>
                 <span className="spacer" />

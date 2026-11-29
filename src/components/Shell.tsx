@@ -25,7 +25,7 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
       <aside className="side">
         <Link href="/" className="brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mx-logo-white.png" alt="" width={55} height={30} />
+          <img src="/logo.png" alt="" width={55} height={30} />
           <span className="brand-name">Mat<span>X</span>change</span>
         </Link>
         <div className="side-org" title={me.org_name ?? "MatXchange"}>

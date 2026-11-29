@@ -5,6 +5,7 @@ import { kg, when } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 import Kpi from "@/components/Kpi";
 import Truck from "@/components/Truck";
+import Plate from "@/components/Plate";
 import LiveMap, { type MapPlace, type MapVehicle } from "@/components/LiveMap";
 
 export const metadata = { title: "Live fleet" };
@@ -42,7 +43,7 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
   const vs = (vehicles ?? []) as unknown as V[];
   const ts = (trips ?? []) as unknown as T[];
   const sel = ts.find((x) => x.id === t) ?? ts[0];
-  const mv: MapVehicle[] = vs.map((x) => ({ id: x.id, reg_no: x.reg_no, status: x.status, lat: x.last_lat, lng: x.last_lng, label: `${x.reg_no} · ${x.organizations?.name}` }));
+  const mv: MapVehicle[] = vs.map((x) => ({ id: x.id, reg_no: x.reg_no, status: x.status, lat: x.last_lat, lng: x.last_lng, kind: x.kind, label: `${x.reg_no} · ${x.organizations?.name}` }));
   const { data: pings } = sel ? await db.from("vehicle_pings").select("lat, lng").eq("trip_id", sel.id).order("at").limit(800) : { data: [] };
   const route = ((pings ?? []) as { lat: number; lng: number }[]).map((p) => [Number(p.lat), Number(p.lng)] as [number, number]);
   const places: MapPlace[] = [];
@@ -140,7 +141,7 @@ export default async function AdminFleet({ searchParams }: { searchParams: Promi
           return (
             <article key={x.id} className={`fv ${x.status}`}>
               <header>
-                <div><b className="fv-reg">{x.reg_no}</b><span className="cell-sub">{x.make_model ?? x.kind} · {kg(x.capacity_kg)} max</span></div>
+                <div><Plate reg={x.reg_no} size="sm" /><span className="cell-sub">{x.make_model ?? x.kind} · {kg(x.capacity_kg)} max</span></div>
                 <span className={`fv-state ${x.status}`}>{x.status === "on_trip" ? "On route" : x.status === "maintenance" ? "Maintenance" : "Available"}</span>
               </header>
               <Truck pct={load} kind={x.kind} label={`${x.reg_no} ${Math.round(load)}% loaded`} />

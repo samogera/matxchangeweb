@@ -50,6 +50,8 @@ export const PORTAL_ROLES: Record<string, Role[]> = {
   "/audit": ["auditor", "org_admin", "super_admin"],
   "/fleet": ["org_admin", "yard_operator", "fleet_manager"],
   "/drive": ["driver"],
+  "/company": ["org_admin", "yard_operator", "finance", "auditor", "buyer", "producer", "fleet_manager", "regulator", "driver"],
+  "/money": ["org_admin", "finance", "buyer", "producer", "fleet_manager", "auditor"],
 };
 
 export async function getMe(): Promise<Me | null> {

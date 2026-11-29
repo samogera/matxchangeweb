@@ -5,6 +5,7 @@ import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { kg, when } from "@/lib/format";
 import Truck from "@/components/Truck";
+import Plate from "@/components/Plate";
 import Kpi from "@/components/Kpi";
 import ActionForm from "@/components/ActionForm";
 import BarChart from "@/components/BarChart";
@@ -79,7 +80,7 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
       <div className="crumbs"><Link href="/fleet">Fleet</Link><span>›</span><span>{x.reg_no}</span></div>
       <header className="veh-head">
         <div>
-          <span className="plate lg">{x.reg_no}</span>
+          <Plate reg={x.reg_no} size="lg" />
           <h1>{[x.make, x.model].filter(Boolean).join(" ") || x.make_model || x.kind}{x.year ? <span className="muted"> · {x.year}</span> : null}</h1>
           <p className="muted">{x.color ? `${x.color} ` : ""}{x.kind} · {kg(x.capacity_kg)} payload · {x.fuel_type} · driver {x.driver_name ?? "not assigned"}</p>
         </div>

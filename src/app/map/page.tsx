@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireMe } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import PageHeader from "@/components/PageHeader";
@@ -12,6 +13,8 @@ type Rep = { lat: number; lng: number; ref: string; kind: string; status: string
 
 export default async function NetworkMap() {
   const me = await requireMe();
+  // The network map is for MatXchange admins and regulators; everyone else sees their own organization page.
+  if (me.role !== "super_admin" && me.role !== "regulator") redirect(me.role === "collector" ? "/me/sell" : "/company");
   const db = await supabaseServer();
   const { data } = await db.rpc("network_map");
   const m = (data ?? { sites: [], collectors: [], reports: [] }) as { sites: Site[]; collectors: [number, number, string][]; reports: Rep[] };
