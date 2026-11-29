@@ -12,7 +12,7 @@ const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "MatXchange · Every kilo, traced", template: "%s · MatXchange" },
+  title: { default: "MatXchange: waste traceability and M-Pesa payouts for Kenya", template: "%s · MatXchange" },
   description: DESCRIPTION,
   applicationName: "MatXchange",
   keywords: ["waste management Kenya", "recycling marketplace", "EPR Kenya", "extended producer responsibility", "waste traceability",
