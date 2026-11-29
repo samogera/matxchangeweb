@@ -7,7 +7,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <header className="legal-top">
         <Link href="/" className="authx-brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={44} height={24} />
+          <img src="/logo-sm.png" alt="" width={44} height={24} />
                   </Link>
         <nav aria-label="Site">
           <Link href="/waste-management-platform-kenya">Platform</Link><Link href="/help/roles">Help</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>

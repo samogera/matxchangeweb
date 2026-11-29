@@ -668,7 +668,7 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .legal-toc { margin: 1.5rem 0 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; }
 .legal-toc ol { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; font-size: var(--step--1); }
 .legal-toc a { color: var(--graphite-2); }
-.legal-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; max-width: 1100px; width: 100%; margin: 0 auto; padding: 1.25rem 1.5rem; color: var(--muted); font-size: var(--step--1); }
+.legal-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; max-width: 1100px; width: 100%; margin: 0 auto; padding: 1.25rem 1.5rem; color: var(--graphite-2); font-size: var(--step--1); }
 @media (max-width: 560px) { .legal-toc ol { columns: 1; } }
 
 /* cookie consent */

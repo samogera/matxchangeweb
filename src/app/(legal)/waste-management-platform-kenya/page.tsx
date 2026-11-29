@@ -5,7 +5,7 @@ const SITE = "https://matxchange.co.ke";
 const PATH = "/waste-management-platform-kenya";
 
 export const metadata: Metadata = {
-  title: "Waste management and recycling platform for Kenya",
+  title: "Waste management platform for Kenya",
   description:
     "Waste management platform for Kenya: digital weigh-ins, mobile money payouts to collectors, truck tracking and EPR reports.",
   alternates: { canonical: PATH },

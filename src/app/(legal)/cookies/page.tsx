@@ -4,7 +4,7 @@ import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
-  description: "Which cookies MatXchange uses, why, and how to change your choices.",
+  description: "Which cookies MatXchange uses, why we use them, and how to change your cookie choices at any time.",
   alternates: { canonical: "/cookies" },
 };
 

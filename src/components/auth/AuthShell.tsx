@@ -10,7 +10,7 @@ export default function AuthShell({ title, subtitle, children, footer }: {
       <header className="authx-top">
         <Link href="/" className="authx-brand" aria-label="MatXchange home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="MatXchange" width={55} height={30} />
+          <img src="/logo-sm.png" alt="MatXchange" width={55} height={30} />
         </Link>
         <Link href="/" className="authx-back"><span aria-hidden="true">←</span> Back to home</Link>
       </header>
