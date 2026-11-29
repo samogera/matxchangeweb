@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getMe, HOME } from "@/lib/session";
 import Landing from "./(marketing)/Landing";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const me = await getMe().catch(() => null);

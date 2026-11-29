@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   keywords: ["waste management Kenya", "recycling marketplace", "EPR Kenya", "extended producer responsibility", "waste traceability",
     "M-Pesa payouts", "scrap yard software", "waste pickers", "NEMA", "circular economy Africa", "fleet tracking"],
   authors: [{ name: "MatXchange" }],
-  alternates: { canonical: "/" },
   openGraph: { type: "website", url: SITE, siteName: "MatXchange", title: "MatXchange · Every kilo, traced", description: DESCRIPTION, locale: "en_KE" },
   twitter: { card: "summary_large_image", title: "MatXchange · Every kilo, traced", description: DESCRIPTION },
   robots: { index: true, follow: true },

@@ -9,8 +9,8 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={44} height={24} />
                   </Link>
-        <nav aria-label="Legal">
-          <Link href="/help/roles">Help</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>
+        <nav aria-label="Site">
+          <Link href="/waste-management-platform-kenya">Platform</Link><Link href="/help/roles">Help</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link>
         </nav>
       </header>
       <main className="legal-main">{children}</main>

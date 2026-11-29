@@ -899,7 +899,7 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .legal-main:has(.help-doc) { max-width: 1040px; }
 .help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; }
 .help-card { border: 1px solid var(--line); border-radius: 20px; padding: 1.4rem; scroll-margin-top: 1rem; display: grid; align-content: start; gap: .2rem; }
-.help-card h2 { margin: .6rem 0 .2rem; font-size: 1.15rem; }
+.help-card h2, .help-card h3 { margin: .6rem 0 .2rem; font-size: 1.15rem; }
 .help-who { color: var(--graphite-2); margin: 0 0 .4rem; font-size: .92rem; }
 .help-card ul { padding-left: 1.1rem; margin: .2rem 0 .6rem; font-size: .92rem; }
 .help-card dl { margin: 0 0 1rem; display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; font-size: .85rem; }
