@@ -5,6 +5,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { readConsent } from "@/components/legal/CookieConsent";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import "./landing.css";
+import { FAQ } from "./faq";
 
 const SITE = "https://matxchange.co.ke";
 
@@ -207,6 +208,7 @@ export default function Landing() {
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",
         description: "Waste traceability, M-Pesa payouts, fleet tracking and EPR credits for Kenya's circular economy.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "KES" }, publisher: { "@id": `${SITE}/#org` } },
+      { "@type": "FAQPage", "@id": `${SITE}/#faq`, mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
   };
 
@@ -358,6 +360,19 @@ export default function Landing() {
           </div>
         </section>
 
+        <section id="faq" className="mx-faq" aria-labelledby="faq-h">
+          <div className="mx-wrap">
+            <h2 id="faq-h">Questions people ask</h2>
+            <div className="mx-faq-list">
+              {FAQ.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <Contact />
       </main>

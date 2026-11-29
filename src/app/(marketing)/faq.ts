@@ -4,5 +4,7 @@ export const FAQ: [string, string][] = [
   ["How do collectors get paid?", "When a yard weighs a delivery, the collector is paid to their M-Pesa number automatically and gets an SMS receipt."],
   ["Can recyclers track deliveries?", "Yes. Recyclers see every inbound truck on a live map, with its load, route and arrival time."],
   ["Does MatXchange help with EPR compliance?", "Yes. Producers and PROs buy EPR credits backed by weighed, delivered tonnage, with an evidence trail back to each receipt."],
+  ["Which scales work with MatXchange?", "Most digital platform and bench scales with a USB or serial output. The yard connects the scale once in settings and weights are read automatically during weigh-in."],
+  ["Is MatXchange only for Nairobi?", "No. MatXchange is built for all of Kenya. Yards, collectors and recyclers in any county can sign up and use it."],
   ["Who can use MatXchange?", "Collectors, yards and aggregators, recyclers, producers, drivers, and county or NEMA regulators. Each gets its own dashboard."],
 ];

@@ -13,7 +13,7 @@ export default async function FleetSettings() {
   return (
     <>
       <section className="card st-sec">
-        <div className="st-h"><h2>Fleet</h2><p>{org?.has_fleet ? "You run your own vehicles. Fleet, trips, drivers, businesses and live tracking are switched on." : "Turn this on if you run trucks, pickups, tuk-tuks or handcarts, to add vehicles and drivers, plan trips and track them."}</p></div>
+        <div className="st-h"><h2>Fleet</h2><p>{org?.has_fleet ? "You run your own vehicles. Fleet, trips, drivers, businesses and live tracking are switched on." : "Turn this on if you run trucks, pickups, vans, tuk-tuks or company cars, to add vehicles and drivers, plan trips and track them."}</p></div>
         <ActionForm action={setFleet} submit={org?.has_fleet ? "We no longer run vehicles" : "Yes, we have vehicles"} variant={org?.has_fleet ? "secondary" : undefined}>
           <input type="hidden" name="org_id" value={me.org_id!} />
           <input type="hidden" name="has_fleet" value={org?.has_fleet ? "false" : "true"} />

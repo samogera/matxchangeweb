@@ -1,8 +1,15 @@
 import type { MetadataRoute } from "next";
 
+const PUBLIC = ["/", "/login", "/signup", "/privacy", "/terms", "/cookies", "/help", "/llms.txt"];
+const PRIVATE = ["/admin", "/org", "/yard", "/finance", "/buyer", "/producer", "/me", "/drive", "/audit", "/reports", "/map", "/certificate", "/account", "/auth", "/welcome", "/fleet", "/company", "/money", "/profile", "/notifications", "/regulator"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: ["/", "/login", "/signup", "/privacy", "/terms", "/cookies", "/help", "/llms.txt"], disallow: ["/admin", "/org", "/yard", "/finance", "/buyer", "/producer", "/me", "/drive", "/audit", "/reports", "/map", "/certificate", "/account", "/auth", "/welcome", "/fleet"] }],
+    rules: [
+      // AI search and answer engines: allowed on public pages so MatXchange can be found and cited.
+      { userAgent: ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "Google-Extended", "Applebot-Extended", "Bingbot"], allow: PUBLIC, disallow: PRIVATE },
+      { userAgent: "*", allow: PUBLIC, disallow: PRIVATE },
+    ],
     sitemap: "https://matxchange.co.ke/sitemap.xml",
   };
 }

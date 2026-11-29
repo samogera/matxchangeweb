@@ -31,7 +31,14 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${plate.variable}`}>
-      <body>{children}<CookieConsent /></body>
+      <body>
+        {children}<CookieConsent />
+        {/* Vercel Web Analytics and Speed Insights (cookie-free). Turn both on in the Vercel project to start collecting. */}
+        {process.env.VERCEL === "1" && <>
+          <script defer src="/_vercel/insights/script.js" />
+          <script defer src="/_vercel/speed-insights/script.js" />
+        </>}
+      </body>
     </html>
   );
 }

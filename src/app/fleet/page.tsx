@@ -65,7 +65,7 @@ const km = (a: [number, number], b: [number, number]) => {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 };
 const initials = (n: string | null) => (n ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
-const KIND_LABEL: Record<string, string> = { truck: "Truck", lorry: "Lorry", pickup: "Pickup", van: "Van", tuktuk: "Tuk-tuk", handcart: "Handcart", car: "Car", motorbike: "Motorbike" };
+const KIND_LABEL: Record<string, string> = { truck: "Truck", lorry: "Lorry", pickup: "Pickup", van: "Van", tuktuk: "Tuk-tuk", car: "Car", motorbike: "Motorbike" };
 const STATUS_LABEL: Record<string, string> = { planned: "Planned", loading: "Loading", in_transit: "On route", arrived: "At the gate", delivered: "Delivered" };
 
 type LiveTrip = Trip & {
@@ -374,7 +374,7 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
             <label>Type
               <select name="kind" defaultValue="truck">
                 <option value="truck">Truck</option><option value="lorry">Lorry</option><option value="pickup">Pickup</option>
-                <option value="van">Van</option><option value="tuktuk">Tuk-tuk</option><option value="handcart">Handcart</option>
+                <option value="van">Van</option><option value="tuktuk">Tuk-tuk</option>
                 <option value="car">Car</option><option value="motorbike">Motorbike</option>
               </select>
             </label>
