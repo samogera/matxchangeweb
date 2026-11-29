@@ -2024,3 +2024,4 @@ code, kbd, pre, samp { font-family: inherit; } :root { --font-mono: var(--font-j
 .rs-wrap.printing .rs { animation: rsDrop .7s 1.7s cubic-bezier(.2,.8,.2,1) both; }
 .rs-feed::before { display: none; }
 @keyframes rsDrop { from { opacity: 0; transform: translateY(-24px) scale(.97); } to { opacity: 1; transform: none; } }
+.rsh-ico.img { background: none !important; } .rsh-ico.img img { width: 30px; height: 30px; }

@@ -19,7 +19,7 @@ const BRAND: Record<string, string> = { pdf: "pdf", doc: "word", wa: "whatsapp",
 function I({ k }: { k: string }) {
   const [img, setImg] = useState(!!BRAND[k]);
   return (
-    <span className={`rsh-ico ${k}`} aria-hidden="true">
+    <span className={`rsh-ico ${k}${img ? " img" : ""}`} aria-hidden="true">
       {img
         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/brands/${BRAND[k]}.png`} alt="" onError={() => setImg(false)} />
         : <svg viewBox="0 0 24 24"><path d={ICON[k]} /></svg>}
