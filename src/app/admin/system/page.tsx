@@ -59,7 +59,7 @@ export default async function System() {
           </section>
         ))}
       </div>
-      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page data: <a href="/api/health" target="_blank" rel="noreferrer">/api/health</a>. Payment and SMS checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
+      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page: <a href="/status" target="_blank" rel="noreferrer">matxchange.co.ke/status</a> (updated every 10 minutes). Payment and SMS checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
       <div className="insights" style={{ marginBottom: "1rem" }}>
         <div className={`insight ${bad ? "bad" : "good"}`}><div className="k">Background jobs</div><div className="v">{ok} healthy calls, {bad} failed</div><p>in the last hour</p></div>
         <div className={`insight ${daraja === "connected" ? "good" : "warn"}`}><div className="k">M-Pesa (Daraja)</div><div className="v">{daraja === "connected" ? "Connected" : "Credentials not set"}</div><p>Add the Daraja secrets in Supabase to start paying out.</p></div>
