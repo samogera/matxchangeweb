@@ -30,7 +30,7 @@ const DEFS: Def[] = [
   { id: "functions", name: "Background services", group: "Supabase", what: "Scales, payouts, SMS and email workers", run: () => probe(`${SUPABASE_URL}/functions/v1/`, { method: "GET", headers: anon }, (s) => s < 500) },
   { id: "realtime", name: "Live updates", group: "Supabase", what: "Truck positions and notifications", run: () => probe(`${SUPABASE_URL}/realtime/v1/api/health`, { headers: anon }, (s) => s < 500) },
   { id: "paystack", name: "Paystack", group: "Payments & messages", what: "Card and mobile money checkout", run: () => probe("https://api.paystack.co/", {}, (s) => s < 500) },
-  { id: "daraja", name: "M-Pesa (Daraja)", group: "Payments & messages", what: "Payouts to collectors", run: () => probe("https://api.safaricom.co.ke/", { method: "GET" }, (s) => s < 500) },
+  { id: "daraja", name: "M-Pesa (Daraja)", group: "Payments & messages", what: "Payouts to collectors", run: () => probe("https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials", {}, (s) => s < 500) },
   { id: "sms", name: "SMS (Africa's Talking)", group: "Payments & messages", what: "Receipts and alerts by text", run: () => probe("https://api.africastalking.com/", {}, (s) => s < 500) },
   { id: "email", name: "Email (Resend)", group: "Payments & messages", what: "Account and notification emails", run: () => probe("https://api.resend.com/", {}, (s) => s < 500) },
   { id: "tiles", name: "Map tiles", group: "Maps", what: "Satellite and street maps", run: () => probe("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer?f=json", {}, (s) => s === 200) },
