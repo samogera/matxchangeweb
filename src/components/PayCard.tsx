@@ -1,5 +1,5 @@
 import "./wallet/wallet.css";
-import { maskPhone, networkFrom, type Network } from "@/lib/cards";
+import { maskPhone, networkFrom, networkName, type Network } from "@/lib/cards";
 
 // A payment method drawn as the real thing: a Visa or Mastercard debit card, a bank account,
 // or an M-Pesa / Airtel Money line. Only masked digits are ever shown or stored.
@@ -25,6 +25,7 @@ export function Chip() {
 export function Contactless() {
   return <svg className="xc-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8a6 6 0 0 1 0 8M11 5.5a10 10 0 0 1 0 13M14.5 3a14 14 0 0 1 0 18" /></svg>;
 }
+const WORD: Partial<Record<Exclude<Network, null>, string>> = { discover: "DISCOVER", unionpay: "UnionPay", jcb: "JCB", diners: "DINERS", maestro: "maestro", verve: "Verve", rupay: "RuPay", elo: "elo", mir: "МИР" };
 export function NetworkMark({ kind }: { kind: Network }) {
   if (kind === "mastercard") return (
     <span className="xc-net mcw" aria-label="Mastercard">
@@ -34,7 +35,7 @@ export function NetworkMark({ kind }: { kind: Network }) {
   );
   if (kind === "visa") return <span className="xc-net visa" aria-label="Visa">VISA</span>;
   if (kind === "amex") return <span className="xc-net plain" aria-label="American Express">AMEX</span>;
-  if (kind) return <span className="xc-net plain">{kind.toUpperCase()}</span>;
+  if (kind) return <span className={`xc-net plain n-${kind}`} aria-label={networkName[kind]}>{WORD[kind] ?? networkName[kind]}</span>;
   return null;
 }
 

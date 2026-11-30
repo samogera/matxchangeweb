@@ -10,7 +10,7 @@
 .xcard.card.visa .xc-slant { position: absolute; z-index: -1; top: 26%; bottom: -10%; left: 58%; right: -30%; transform: skewX(-32deg);
   background: linear-gradient(160deg, #1f5fb0 0%, #13305f 70%); border-left: 2px solid #c8925a; opacity: .9; }
 /* Mastercard and others: black with soft arcs */
-.xcard.card.mastercard, .xcard.card.plain, .xcard.card.amex, .xcard.card.unionpay, .xcard.card.discover { background: radial-gradient(120% 90% at 100% 0%, #3a3a3c 0%, transparent 55%), linear-gradient(150deg, #1d1d1f 0%, #0b0b0c 100%); }
+.xcard.card:not(.visa) { background: radial-gradient(120% 90% at 100% 0%, #3a3a3c 0%, transparent 55%), linear-gradient(150deg, #1d1d1f 0%, #0b0b0c 100%); }
 .xcard.card.mastercard .xc-slant { position: absolute; z-index: -1; right: -18%; top: -30%; width: 75%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), rgba(255,255,255,.02) 60%, transparent 61%); box-shadow: -40px 60px 0 -10px rgba(255,255,255,.03); }
 .xcard.bank { background: linear-gradient(150deg, #2b2a2e 0%, #18171a 100%); }
@@ -190,3 +190,8 @@
 .runway .muted-l { color: var(--muted); }
 .runway svg circle:first-child { stroke: #f1ebe4 !important; }
 .runway svg text { fill: #6b3609 !important; }
+
+/* wordmarks for the other card networks */
+.xc-net.n-verve { font-style: italic; letter-spacing: 0; }
+.xc-net.n-elo, .xc-net.n-maestro { letter-spacing: 0; text-transform: none; }
+.xc-net.n-rupay, .xc-net.n-unionpay { font-style: italic; }

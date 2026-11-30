@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import PayCard from "../PayCard";
-import { detectNetwork, luhn, networkName } from "@/lib/cards";
+import { detectNetwork, formatCardNumber, maxCardLength, networkName, validCard } from "@/lib/cards";
 
 /**
  * Fields for a new payout method with a live preview. For cards the full number is typed into an input
@@ -17,7 +17,15 @@ export default function MethodFields({ holder, allowFloat }: { holder?: string |
   const digits = num.replace(/\D/g, "");
   const net = detectNetwork(digits);
   const brand = net ? networkName[net] : "";
-  const cardOk = digits.length >= 12 && luhn(digits);
+  const check = validCard(digits);
+  const cardOk = check.ok;
+  const typedEnough = digits.length >= 12;
+  const hint = !digits ? "Visa, Mastercard, Amex, UnionPay, JCB, Discover, Diners, Maestro, Verve, RuPay, Elo and Mir are detected as you type"
+    : !brand ? (digits.length >= 6 ? "We don't recognise this card network. Check the first digits" : "Keep typing…")
+    : !typedEnough ? `${brand} card`
+    : cardOk ? `${brand} card · number looks right`
+    : check.reason === "length" ? `${brand} card · keep typing or check the number of digits`
+    : `${brand} card · check the number, one digit looks wrong`;
 
   return (
     <div className="mf">
@@ -57,13 +65,13 @@ export default function MethodFields({ holder, allowFloat }: { holder?: string |
         {kind === "card" && (
           <>
             <label>Card number
-              <input value={num.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ")} onChange={(e) => setNum(e.target.value)} inputMode="numeric" autoComplete="cc-number" maxLength={23} placeholder="4000 0000 0000 0000" required />
-              <span className={`mf-hint ${digits.length >= 12 ? (cardOk ? "ok" : "bad") : ""}`}>
-                {brand ? `${brand} card` : "Visa and Mastercard are detected as you type"}{digits.length >= 12 ? (cardOk ? " · number looks right" : " · check the number") : ""}
-              </span>
+              <input value={formatCardNumber(num)} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, maxCardLength(net)))}
+                inputMode="numeric" autoComplete="cc-number" maxLength={maxCardLength(net) + 4} placeholder="4000 0000 0000 0000" required
+                aria-invalid={typedEnough && !cardOk} aria-describedby="card-hint" />
+              <span id="card-hint" role="status" className={`mf-hint ${typedEnough || (digits.length >= 6 && !brand) ? (cardOk ? "ok" : "bad") : ""}`}>{hint}</span>
             </label>
             <input type="hidden" name="number" value={digits.slice(-4)} />
-            <input type="hidden" name="provider" value={brand} />
+            <input type="hidden" name="provider" value={cardOk ? brand : ""} />
             <label>Issuing bank<input name="issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} placeholder="KCB" /></label>
             <label>Valid thru<input name="expiry" value={expiry} autoComplete="cc-exp" inputMode="numeric" placeholder="08/28" maxLength={5}
               onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); setExpiry(d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d); }} /></label>
