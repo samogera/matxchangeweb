@@ -41,8 +41,9 @@ const DEFS: Def[] = [
 export async function runChecks(): Promise<{ checked_at: string; overall: CheckState; checks: Check[] }> {
   const checks = await Promise.all(DEFS.map(async ({ run, ...d }) => {
     const r = await run();
-    const state: CheckState = !r.ok ? "down" : r.ms > SLOW_MS ? "degraded" : "up";
-    return { ...d, state, ms: r.ms, note: !r.ok ? ("err" in r && r.err ? r.err : `HTTP ${r.status}`) : r.ms > SLOW_MS ? "slow" : undefined } as Check;
+    const slow = d.group === "MatXchange" || d.group === "Supabase" ? SLOW_MS : 4500;
+    const state: CheckState = !r.ok ? "down" : r.ms > slow ? "degraded" : "up";
+    return { ...d, state, ms: r.ms, note: !r.ok ? ("err" in r && r.err ? r.err : `HTTP ${r.status}`) : r.ms > slow ? "slow" : undefined } as Check;
   }));
   const core = checks.filter((c) => c.group === "MatXchange" || c.group === "Supabase");
   const overall: CheckState = core.some((c) => c.state === "down") ? "down" : checks.some((c) => c.state !== "up") ? "degraded" : "up";
