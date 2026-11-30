@@ -3,6 +3,10 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { when } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 import Kpi from "@/components/Kpi";
+import AutoRefresh from "@/components/admin/AutoRefresh";
+import { runChecks, type Check } from "@/lib/health";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "System health" };
 
@@ -17,7 +21,9 @@ type H = {
 export default async function System() {
   await requirePortal("/admin");
   const db = await supabaseServer();
-  const { data, error } = await db.rpc("admin_system_health");
+  const [{ data, error }, live] = await Promise.all([db.rpc("admin_system_health"), runChecks()]);
+  const groups = ["MatXchange", "Supabase", "Payments & messages", "Maps"] as Check["group"][];
+  const down = live.checks.filter((c) => c.state === "down"), slow = live.checks.filter((c) => c.state === "degraded");
   const h = (data ?? {}) as H;
   const body = h.last_call?.body ?? "";
   const daraja = body.includes("Daraja credentials not set") ? "not connected" : h.payouts_queued || h.payouts_failed || body ? "connected" : "unknown";
@@ -26,8 +32,34 @@ export default async function System() {
 
   return (
     <>
-      <PageHeader title="System health" description="Background jobs, integrations and queues, checked live." />
+      <PageHeader title="System health" description="Every service MatXchange depends on, checked live from the server." />
       {error && <div className="banner">{error.message}</div>}
+      <section className={`hl-overall ${live.overall}`}>
+        <span className="hl-big" aria-hidden="true" />
+        <div>
+          <b>{live.overall === "up" ? "All systems operational" : live.overall === "down" ? `${down.length} service${down.length === 1 ? "" : "s"} down` : "Some services are slow or unreachable"}</b>
+          <span>{down.length ? down.map((c) => c.name).join(", ") : slow.length ? slow.map((c) => c.name).join(", ") : `${live.checks.length} services checked`}</span>
+        </div>
+        <AutoRefresh at={live.checked_at} every={60} />
+      </section>
+      <div className="hl-groups">
+        {groups.map((g) => (
+          <section key={g} className="card hl-group">
+            <h2>{g}</h2>
+            <ul>
+              {live.checks.filter((c) => c.group === g).map((c) => (
+                <li key={c.id}>
+                  <span className={`hl-dot ${c.state}`} aria-hidden="true" />
+                  <span className="hl-name"><b>{c.name}</b><small>{c.what}</small></span>
+                  <span className="hl-ms">{c.state === "down" ? (c.note ?? "down") : `${c.ms} ms`}</span>
+                  <span className={`hl-state ${c.state}`}>{c.state === "up" ? "Operational" : c.state === "degraded" ? "Slow" : "Down"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page data: <a href="/api/health" target="_blank" rel="noreferrer">/api/health</a>. Payment and SMS checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
       <div className="insights" style={{ marginBottom: "1rem" }}>
         <div className={`insight ${bad ? "bad" : "good"}`}><div className="k">Background jobs</div><div className="v">{ok} healthy calls, {bad} failed</div><p>in the last hour</p></div>
         <div className={`insight ${daraja === "connected" ? "good" : "warn"}`}><div className="k">M-Pesa (Daraja)</div><div className="v">{daraja === "connected" ? "Connected" : "Credentials not set"}</div><p>Add the Daraja secrets in Supabase to start paying out.</p></div>
