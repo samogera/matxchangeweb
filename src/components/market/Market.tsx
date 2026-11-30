@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { kesPerKg, kg } from "@/lib/format";
-import { PRICES, SIZES, SORTS, ago, applyFilters, photoUrl, tint, type Filters, type MarketLot } from "./data";
+import { PRICES, SIZES, SORTS, ago, applyFilters, photoUrl, stockPhoto, tint, type Filters, type MarketLot } from "./data";
 
 // The marketplace grid with a filter rail, shared by buyers (who buy) and sellers (who preview it as buyers see it).
 export default function Market({ all, f, base, mode, myOrg, offers }: {
@@ -92,7 +92,9 @@ export default function Market({ all, f, base, mode, myOrg, offers }: {
                   <div className="mx-img" style={{ background: t.bg, color: t.fg }}>
                     {l.photos[0]
                       ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={photoUrl(l.photos[0])} alt={`${l.material} from ${l.seller}`} loading="lazy" />
-                      : <span className="mx-ph"><b>{l.material_code}</b><span>{l.category}</span></span>}
+                      : stockPhoto(l.material_code, l.category)
+                        ? <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={stockPhoto(l.material_code, l.category)!} alt={`Example photo of ${l.material}`} loading="lazy" /><em className="mx-stock">Example photo</em></>
+                        : <span className="mx-ph"><b>{l.material_code}</b><span>{l.category}</span></span>}
                     {mine ? <em className="mx-tag mine">Your lot</em> : best ? <em className="mx-tag">Best price</em> : null}
                     {l.photos.length > 1 && <em className="mx-count">{l.photos.length} photos</em>}
                   </div>

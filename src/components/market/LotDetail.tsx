@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { kesPerKg, kg } from "@/lib/format";
-import { ago, photoUrl, tint, type MarketLot } from "./data";
+import { ago, photoUrl, stockPhoto, tint, type MarketLot } from "./data";
 
 export type Journey = {
   receipts: number; collectors: number; kg: number; paid_cents: number; first: string | null; last: string | null;
@@ -24,7 +24,9 @@ export default function LotDetail({ l, j, base, actions, mine }: { l: MarketLot;
           <div className="lx-main" style={{ background: t.bg, color: t.fg }}>
             {l.photos[0]
               ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={photoUrl(l.photos[0])} alt={`${l.material} lot ${l.code}`} />
-              : <span className="mx-ph big"><b>{l.material_code}</b><span>{mine ? "Add photos from Sales & marketplace" : "The seller hasn't added photos yet"}</span></span>}
+              : stockPhoto(l.material_code, l.category)
+                ? <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={stockPhoto(l.material_code, l.category, 1100)!} alt={`Example photo of ${l.material}`} /><em className="mx-stock">{mine ? "Example photo · add your own photos from Sales & marketplace" : "Example photo · the seller hasn't added photos yet"}</em></>
+                : <span className="mx-ph big"><b>{l.material_code}</b><span>{mine ? "Add photos from Sales & marketplace" : "The seller hasn't added photos yet"}</span></span>}
           </div>
           {l.photos.length > 1 && (
             <div className="lx-thumbs">

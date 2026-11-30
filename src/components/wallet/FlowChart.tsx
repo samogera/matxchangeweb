@@ -18,16 +18,16 @@ export default function FlowChart({ points, format }: { points: { label: string;
     <figure className="flow">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${p.label}: ${format(p.value)}`).join(", ")}>
         <defs>
-          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c98a4f" stopOpacity=".32" /><stop offset="1" stopColor="#c98a4f" stopOpacity="0" /></linearGradient>
-          <linearGradient id="fl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c98a4f" /><stop offset="1" stopColor="#6b3609" /></linearGradient>
+          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1fa98a" stopOpacity=".28" /><stop offset="1" stopColor="#1fa98a" stopOpacity="0" /></linearGradient>
+          <linearGradient id="fl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1fa98a" /><stop offset="1" stopColor="#2d4356" /></linearGradient>
         </defs>
-        {[0.25, 0.5, 0.75].map((t) => <line key={t} x1={pad} x2={W - pad} y1={pad + (H - pad * 2) * t} y2={pad + (H - pad * 2) * t} stroke="#efe9e2" strokeDasharray="3 5" />)}
+        {[0.25, 0.5, 0.75].map((t) => <line key={t} x1={pad} x2={W - pad} y1={pad + (H - pad * 2) * t} y2={pad + (H - pad * 2) * t} stroke="#e3e8ec" strokeDasharray="3 5" />)}
         <path d={`${d} L${last[0]},${H} L${pts[0][0]},${H}Z`} fill="url(#fg)" />
         <path d={d} fill="none" stroke="url(#fl)" strokeWidth="3" strokeLinecap="round" />
-        {pts.slice(0, -1).map(([px, py], i) => <circle key={i} cx={px} cy={py} r="2.5" fill="#fff" stroke="#c98a4f" strokeWidth="1.5" />)}
-        <line x1={last[0]} x2={last[0]} y1={last[1]} y2={H} stroke="#6b3609" strokeWidth="1" strokeDasharray="2 3" />
-        <circle cx={last[0]} cy={last[1]} r="10" fill="#f0a556" fillOpacity=".25" />
-        <circle cx={last[0]} cy={last[1]} r="5.5" fill="#fff" stroke="#6b3609" strokeWidth="3" />
+        {pts.slice(0, -1).map(([px, py], i) => <circle key={i} cx={px} cy={py} r="2.5" fill="#fff" stroke="#2d4356" strokeWidth="1.5" />)}
+        <line x1={last[0]} x2={last[0]} y1={last[1]} y2={H} stroke="#2d4356" strokeWidth="1" strokeDasharray="2 3" />
+        <circle cx={last[0]} cy={last[1]} r="10" fill="#f2a43a" fillOpacity=".25" />
+        <circle cx={last[0]} cy={last[1]} r="5.5" fill="#fff" stroke="#f2a43a" strokeWidth="3" />
         <text x={Math.min(last[0], W - 60)} y={Math.max(14, last[1] - 16)} textAnchor="middle" className="flow-v">{format(points[points.length - 1].value)}</text>
       </svg>
       <figcaption className="flow-x">{points.map((p, i) => <span key={p.label} className={i === points.length - 1 ? "on" : ""}>{p.label}</span>)}</figcaption>

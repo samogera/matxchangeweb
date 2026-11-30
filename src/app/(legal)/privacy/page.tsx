@@ -42,7 +42,7 @@ export default function Privacy() {
               <li><b>Supabase</b> (database, sign-in and file storage) and <b>Vercel</b> (website hosting).</li>
               <li><b>Google</b> or your employer&apos;s identity provider, only if you choose to sign in with them.</li>
               <li><b>Map services</b>: map pictures load from Esri and OpenStreetMap, place search and addresses come from Photon (komoot), and routes from OSRM. When you use a map they receive your IP address and the area or place you look at or search for, not your name or account.</li>
-              <li><b>Unsplash</b> serves two photos on our home page, so it receives your IP address when you open that page.</li>
+              <li><b>Unsplash</b> serves some photos on our home page and example photos in the marketplace, so it receives your IP address when you open those pages.</li>
               <li><b>Organizations you work with on the platform:</b> a yard sees its collectors&apos; deliveries and payouts; a recycler sees the batches and trucks it buys from; a producer sees the evidence behind EPR credits it owns.</li>
               <li><b>Regulators</b> (county governments, NEMA) see waste reports and anonymous network points, or more where the law requires it.</li>
             </ul>

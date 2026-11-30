@@ -822,7 +822,7 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .chain-step:hover { background: #fbfaf9; color: var(--ink); }
 .chain-step:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; width: 16px; height: 16px; background: #fff; border-top: 1px solid var(--line); border-right: 1px solid var(--line); transform: translateY(-50%) rotate(45deg); z-index: 1; }
 .chain-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: #fff; background: var(--graphite); margin-bottom: .35rem; }
-.chain-step.collect .chain-n { background: #5F8A5A; } .chain-step.aggregate .chain-n { background: #9a5418; } .chain-step.move .chain-n { background: #1a73e8; } .chain-step.recycle .chain-n { background: #2f7a3a; } .chain-step.certify .chain-n { background: #232125; }
+.chain-title { color: var(--muted); font-weight: 600; letter-spacing: .01em; }
 .chain-title { font-weight: 700; font-size: var(--step--1); }
 .chain-step b { font-size: clamp(1.2rem, 2.2vw, 1.6rem); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .chain-small, .chain-who { font-size: var(--step--2); color: var(--muted); }
@@ -2150,3 +2150,22 @@ img { height: auto; }
   main, .topbar { max-width: 1680px; }
 }
 @media (min-width: 3200px) { html { font-size: 150%; } }
+
+/* ───── charts: flat style (slate, teal, amber) ───── */
+:root { --ch-ink: #2d4356; --ch-teal: #1fa98a; --ch-amber: #f2a43a; --ch-track: #eef1f4; --ch-grid: #e3e8ec; }
+.chart.flat .grid-line { stroke: var(--ch-grid); stroke-width: 1; }
+.chart.flat .axis { font-family: inherit; font-variant-numeric: tabular-nums; font-size: 10px; fill: #8a96a2; }
+.chart.flat .track { fill: var(--ch-track); }
+.chart.flat .bar { fill: var(--ch-ink); transform-origin: bottom; transform-box: fill-box; }
+.chart.flat .col:hover .bar { fill: #3f5a71; }
+.chart.flat .peak .bar { fill: var(--ch-teal); }
+.chart.flat .marker rect, .chart.flat .marker path { fill: var(--ch-teal); }
+.chart.flat .marker text { font-family: inherit; font-size: 10.5px; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .chart.flat .bar { animation: grow .6s cubic-bezier(.2,.7,.2,1) both; } }
+.donut .donut-total { fill: var(--ch-ink); }
+.bars .b .rail { background: var(--ch-track); }
+.bars .b .rail span, .bars .b:first-child .rail span { background: var(--ch-ink); }
+.bars .b:first-child .rail span { background: var(--ch-teal); }
+.spark rect, .kpi.lead .spark rect { fill: #d9e0e6; } .spark rect.on, .kpi.lead .spark rect.on { fill: var(--ch-teal); }
+.mx-stock { position: absolute; bottom: .6rem; left: .6rem; font-style: normal; font-size: .66rem; font-weight: 600; padding: .2rem .55rem; border-radius: 999px; background: rgba(28,26,29,.62); color: #fff; backdrop-filter: blur(4px); max-width: calc(100% - 1.2rem); }
+.lx-main { position: relative; }

@@ -5,17 +5,17 @@ export default function Donut({ slices, total, caption, format = (n: number) => 
   slices: Slice[]; total?: string; caption: string; format?: (n: number) => string;
 }) {
   const sum = slices.reduce((a, s) => a + s.value, 0);
-  const R = 54, C = 2 * Math.PI * R, gap = slices.filter((s) => s.value > 0).length > 1 ? 3 : 0;
+  const R = 54, C = 2 * Math.PI * R, gap = slices.filter((s) => s.value > 0).length > 1 ? 2 : 0;
   let acc = 0;
   return (
     <div className="donut">
       <svg viewBox="0 0 140 140" role="img" aria-label={caption}>
-        <circle cx="70" cy="70" r={R} fill="none" stroke="#f2ece5" strokeWidth="13" />
+        <circle cx="70" cy="70" r={R} fill="none" stroke="#e7ecf0" strokeWidth="16" />
         {sum > 0 && slices.map((s) => {
           const len = (C * s.value) / sum;
           const el = (
-            <circle key={s.label} className="donut-seg" cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="13" strokeLinecap="round"
-              strokeDasharray={`${Math.max(0.01, len - gap - 6)} ${C}`} strokeDashoffset={-(acc + 3)} transform="rotate(-90 70 70)">
+            <circle key={s.label} className="donut-seg" cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="16" strokeLinecap="butt"
+              strokeDasharray={`${Math.max(0.01, len - gap)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)">
               <title>{`${s.label}: ${format(s.value)} (${Math.round((100 * s.value) / sum)}%)`}</title>
             </circle>
           );
@@ -38,4 +38,5 @@ export default function Donut({ slices, total, caption, format = (n: number) => 
   );
 }
 
-export const PALETTE = ["#5a2c05", "#9a5418", "#c98a4f", "#f0a556", "#5F8A5A", "#8FC79A", "#232125", "#b5aea6"];
+// Flat chart palette: deep slate, teal, amber, then softer tints.
+export const PALETTE = ["#2d4356", "#1fa98a", "#f2a43a", "#7d8f9f", "#7fd1bd", "#f7cd8a", "#b9c5cf", "#465d70"];

@@ -28,9 +28,8 @@ export default async function ValueChain() {
   ];
   return (
     <section className="chain" aria-label="Value chain, last 30 days">
-      {steps.map((s, i) => (
+      {steps.map((s) => (
         <Link key={s.k} href={s.href} className={`chain-step ${s.k}`}>
-          <span className="chain-n">{i + 1}</span>
           <span className="chain-title">{s.title}</span>
           <b>{s.big}</b>
           <span className="chain-small">{s.small}</span>
