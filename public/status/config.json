@@ -83,5 +83,6 @@
       ]
     }
   ],
-  "data_base": "https://raw.githubusercontent.com/samogera/matxchange_status/main/data/"
+  "data_base": "https://raw.githubusercontent.com/samogera/matxchange_status/main/data/",
+  "logo_has_name": true
 }
