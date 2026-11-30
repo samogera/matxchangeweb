@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalDoc title="Privacy Policy" updated="29 November 2026"
+    <LegalDoc title="Privacy Policy" updated="30 November 2026"
       summary={<p>Matxchange Ltd (&ldquo;MatXchange&rdquo;, &ldquo;we&rdquo;) runs a platform that records, pays for and traces recyclable material in Kenya. We collect only what we need to do that, we never sell personal data, and you can ask to see, correct or delete yours at any time. This policy follows Kenya&apos;s Data Protection Act, 2019 and its regulations.</p>}
       sections={[
         { id: "who", h: "Who we are", body: <p>Matxchange Ltd, Nairobi, Kenya, is the data controller for personal data processed through matxchange.co.ke and the MatXchange web and mobile apps. Contact our data protection lead at <a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a>.</p> },
@@ -36,6 +36,7 @@ export default function Privacy() {
           <>
             <p>Only with people who need it to deliver the service, under written agreements that require them to protect it:</p>
             <ul>
+              <li><b>Paystack</b> to process card and mobile money payments for MatXchange fees. Card details go straight to Paystack and we never see or store the full card number.</li>
               <li><b>Mobile money providers</b> (such as Safaricom) to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and alerts.</li>
               <li><b>Resend</b> to send account and notification emails.</li>
               <li><b>Supabase</b> (database, sign-in and file storage) and <b>Vercel</b> (website hosting).</li>

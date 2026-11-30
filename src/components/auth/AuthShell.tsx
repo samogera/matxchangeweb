@@ -20,7 +20,7 @@ export default function AuthShell({ title, subtitle, children, footer }: {
         <div className="authx-card">{children}</div>
         {footer && <div className="authx-foot">{footer}</div>}
       </main>
-      <footer className="authx-legal">© {new Date().getFullYear()} Matxchange Ltd · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/cookies">Cookies</Link> · <Link href="/help/roles">Help</Link></footer>
+      <footer className="authx-legal">© {new Date().getFullYear()} Matxchange Ltd · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/refunds">Refunds</Link> · <Link href="/cookies">Cookies</Link> · <Link href="/help/roles">Help</Link></footer>
       <HelpFab />
     </div>
   );

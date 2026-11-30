@@ -24,6 +24,7 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 ## Key pages
 - [Home](${base}/): overview, how it works, contact form
 - [Waste management platform for Kenya](${base}/waste-management-platform-kenya): what MatXchange does for each role, how it works, FAQ
+- [Refund and Cancellation Policy](${base}/refunds)
 - [Choosing your role](${base}/help/roles)
 - [Create an account](${base}/signup): choose a role; sign up with Google, an email link or a password
 - [Sign in](${base}/login)

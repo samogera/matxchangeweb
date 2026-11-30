@@ -129,7 +129,7 @@ export default function Signup() {
         </div>
       )}
       {msg && <div className="msg err" role="alert">{msg}</div>}
-      <p className="authx-legalnote">By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>
+      <p className="authx-legalnote">By continuing you agree to our <Link href="/terms">Terms</Link>, <Link href="/privacy">Privacy Policy</Link> and <Link href="/refunds">Refund Policy</Link>.</p>
     </AuthShell>
   );
 }

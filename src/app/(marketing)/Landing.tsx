@@ -202,7 +202,7 @@ export default function Landing() {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${SITE}/#org`, name: "Matxchange Ltd", alternateName: "MatXchange", url: SITE, logo: `${SITE}/brand/mx-logo.webp`,
-        email: "hello@matxchange.co.ke", telephone: "+254794984941", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+        legalName: "MATXCHANGE LTD", identifier: "PVT-J612D72O", foundingDate: "2025-06-03", email: "hello@matxchange.co.ke", telephone: "+254794984941", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
         sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/", "https://www.producthunt.com/products/matxchange", "https://peerpush.com/p/matxchange"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "MatXchange", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-KE" },
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",
@@ -409,11 +409,11 @@ export default function Landing() {
               <div><h3>Platform</h3><Link href="/waste-management-platform-kenya">Platform overview</Link><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/login">Log In</Link></div>
               <div><h3>Solutions</h3><a href="#solutions">Collectors</a><a href="#solutions">Aggregators</a><a href="#solutions">Recyclers</a><a href="#solutions">Organizations</a></div>
               <div><h3>Get Started</h3><Link href="/signup">Sign Up</Link><a href="#contact">Contact Us</a><a href="mailto:hello@matxchange.co.ke">Email us</a></div>
-              <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/cookies">Cookie Policy</Link><CookieSettingsLink className="mx-footbtn" /></div>
+              <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/refunds">Refund Policy</Link><Link href="/cookies">Cookie Policy</Link><CookieSettingsLink className="mx-footbtn" /></div>
             </div>
           </div>
           <div className="mx-foot-bottom">
-            <span>&copy; {new Date().getFullYear()} Matxchange Ltd. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} MATXCHANGE LTD · Company No. PVT-J612D72O · All rights reserved.</span>
             <span className="mx-foot-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="mx-footbtn inline" /></span>
           </div>
         </div>

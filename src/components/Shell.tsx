@@ -53,7 +53,7 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
               </button>
             </form>
           </div>
-          <nav className="side-legal" aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><CookieSettingsLink /></nav>
+          <nav className="side-legal" aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><CookieSettingsLink /></nav>
         </div>
       </aside>
       <div className="content">
