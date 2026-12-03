@@ -13,7 +13,7 @@ const SOLUTIONS = [
   { title: "Collectors", img: "/brand/sol-collector.webp", alt: "Waste collector carrying bags of sorted recyclables through a city street",
     text: "Log every kilogram you collect, build a verified track record, and get paid instantly by mobile money, no middlemen, no waiting." },
   { title: "Aggregators", img: "/brand/sol-aggregator.webp", alt: "Aggregator moving a bulk bag of recyclables at night",
-    text: "Coordinate collection routes, consolidate volumes, and hand recyclers fully transparent, auditable records, every batch traceable to its source, anchored on-chain as a RECO token." },
+    text: "Coordinate collection routes, consolidate volumes, and hand recyclers fully transparent, auditable records, every batch traceable to its source." },
   { title: "Recyclers", img: "/brand/sol-recycler.webp", alt: "Sorted cardboard at a recycling-only collection point",
     text: "Secure a steady, verified supply of sorted material and follow every truck from the yard to your gate." },
   { title: "Organizations", img: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=640&q=65", alt: "Team reviewing sustainability data together in a bright office",
@@ -25,7 +25,7 @@ const STEPS = [
     icon: <><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z" /><path d="M9.5 12l1.8 1.8L15 10" /></> },
   { n: "02", t: "Connect", d: "Collectors, aggregators, recyclers and producers link up, mobile money pays out the moment a transaction confirms.", tone: "green",
     icon: <><circle cx="6" cy="7" r="2.4" /><circle cx="18" cy="7" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8 8.2l3 8M16 8.2l-3 8M8.4 7h7.2" /></> },
-  { n: "03", t: "Verify", d: "Each transaction is anchored to the Stellar blockchain as a RECO token, tamper-proof and auditable.", tone: "amber",
+  { n: "03", t: "Verify", d: "Every kilo keeps its weigh-in, photo and location on record, so anyone can audit it.", tone: "amber",
     icon: <><path d="M12 3l6 2.5v5c0 3.5-2.5 5.8-6 7-3.5-1.2-6-3.5-6-7v-5z" /><path d="M12 8v4l2.5 1.5" /></> },
   { n: "04", t: "Measure", d: "Real-time dashboards show kilograms collected, payouts made, and tokens minted, live impact data.", tone: "mint",
     icon: <path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7" /> },
@@ -44,7 +44,6 @@ const PARTNERS = [
   { k: "tef", src: "/brand/partner-tef.webp", alt: "The Tony Elumelu Foundation", h: 44, w: 84 },
   { k: "kawr", src: "/brand/partner-kawr.webp", alt: "KAWR", h: 50, w: 56 },
   { k: "frappe", src: "/brand/partner-frappe.webp", alt: "Frappe", h: 28, w: 52 },
-  { k: "stellar", src: "/brand/partner-stellar.webp", alt: "Stellar Development Foundation", h: 26, w: 102 },
 ];
 
 // Hand-drawn style scenes for mission, problem and vision. A turbulence filter gives the ink a sketched wobble.

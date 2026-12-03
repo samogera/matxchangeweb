@@ -186,7 +186,7 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
           <div>
             <h2>{kes(receipt.total_cents)} to {collector?.full_name}</h2>
             <p className="muted">{receipt.offline ? "No connection. It will sync and pay automatically when the network is back."
-              : receipt.payout_status === "queued" ? "M-Pesa payment is on the way. An SMS receipt has been sent."
+              : receipt.payout_status === "queued" ? "Mobile money payment is on the way. The collector gets a receipt in the app."
               : receipt.payout_status === "pending_approval" ? "Above the auto-pay limit: finance approves it before it is paid."
               : "Recorded."}</p>
           </div>

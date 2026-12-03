@@ -116,7 +116,6 @@ export default async function AdminOverview() {
               <div key={k} style={{ display: "contents" }}><dt>{label}</dt><dd>{st.orgs_by_kind?.[k] ?? 0}</dd></div>
             ))}
             <dt>People with logins</dt><dd>{st.users ?? 0}</dd>
-            <dt>SMS waiting</dt><dd>{st.sms_queued ?? 0}{st.sms_failed ? <span className="pill bad" style={{ marginLeft: ".5rem" }}>{st.sms_failed} failed</span> : null}</dd>
           </dl>
         </section>
       </div>

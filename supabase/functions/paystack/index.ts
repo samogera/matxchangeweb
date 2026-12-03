@@ -81,7 +81,19 @@ Deno.serve(async (req) => {
   if (sig) {
     if (!secret()) return off();
     if ((await hmac512(secret(), raw)) !== sig) return json({ error: "bad signature" }, 401);
-    const ev = JSON.parse(raw) as { event?: string; data?: { reference?: string } };
+    const ev = JSON.parse(raw) as { event?: string; data?: { reference?: string; transfer_code?: string; amount?: number; reason?: string } };
+    if (ev.data?.reference && /^transfer\.(success|failed|reversed)$/.test(ev.event ?? "")) {
+      // A collector payout finished. The yard's float carries Paystack's transfer fee.
+      const ok = ev.event === "transfer.success";
+      const amt = Number(ev.data.amount ?? 0);
+      const fee = amt <= 150_000 ? 2_000 : amt <= 2_000_000 ? 4_000 : 6_000;
+      const { error } = await adminClient().rpc("record_transfer_result", {
+        p_reference: ev.data.reference, p_ok: ok, p_desc: ok ? "Sent" : ev.event === "transfer.reversed" ? "Reversed by Paystack" : "Paystack could not send it",
+        p_transfer_code: ev.data.transfer_code ?? null, p_fee_cents: ok ? fee : null, p_raw: ev,
+      });
+      if (error) console.error("record_transfer_result", error.message);
+      return json({ received: true });
+    }
     if (ev.data?.reference && /^charge\./.test(ev.event ?? "")) {
       try { await confirm(ev.data.reference); } catch (e) { console.error("webhook confirm", ev.data.reference, (e as Error).message); }
     }

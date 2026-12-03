@@ -30,14 +30,14 @@ export default function Privacy() {
             <li>To keep tamper-evident records for audits, Extended Producer Responsibility (EPR) reporting, tax and anti-fraud checks (<i>legal obligation</i> and <i>legitimate interests</i>).</li>
             <li>To share anonymous, aggregated impact figures with producers, counties and NEMA (<i>legitimate interests</i>; no one can be identified from these).</li>
             <li>To show collectors on the network map, live driver tracking for fleet owners, and optional analytics cookies (<i>consent</i>, which you can withdraw at any time).</li>
-            <li>To answer messages and send service notices such as payout receipts by SMS (<i>performance of a contract</i>). We send marketing only if you opt in.</li>
+            <li>To answer messages and send service notices such as payout receipts in the app and by email (<i>performance of a contract</i>). We send marketing only if you opt in.</li>
           </ul>) },
         { id: "share", h: "Who we share it with", body: (
           <>
             <p>Only with people who need it to deliver the service, under written agreements that require them to protect it:</p>
             <ul>
               <li><b>Paystack</b> to process card and mobile money payments for MatXchange fees. Card details go straight to Paystack and we never see or store the full card number.</li>
-              <li><b>Mobile money providers</b> (such as Safaricom) to pay collectors, and <b>Africa&apos;s Talking</b> to send SMS receipts and alerts.</li>
+              <li><b>Paystack</b> to take card and mobile money payments and to send collector payouts to mobile money.</li>
               <li><b>Resend</b> to send account and notification emails.</li>
               <li><b>Supabase</b> (database, sign-in and file storage) and <b>Vercel</b> (website hosting).</li>
               <li><b>Google</b> or your employer&apos;s identity provider, only if you choose to sign in with them.</li>
@@ -46,7 +46,7 @@ export default function Privacy() {
               <li><b>Organizations you work with on the platform:</b> a yard sees its collectors&apos; deliveries and payouts; a recycler sees the batches and trucks it buys from; a producer sees the evidence behind EPR credits it owns.</li>
               <li><b>Regulators</b> (county governments, NEMA) see waste reports and anonymous network points, or more where the law requires it.</li>
             </ul>
-            <p>We don&apos;t sell personal data or share it for advertising. When a batch is anchored on the Stellar blockchain, only a cryptographic fingerprint of the evidence is published, never names, phone numbers or locations.</p>
+            <p>We don&apos;t sell personal data or share it for advertising.</p>
           </>) },
         { id: "transfers", h: "Transfers outside Kenya", body: <p>Some of our providers store data in data centres outside Kenya. Where that happens we rely on the safeguards in sections 48 to 50 of the Data Protection Act, 2019: appropriate contractual protections, encryption in transit and at rest, and providers with recognised security certifications.</p> },
         { id: "keep", h: "How long we keep it", body: (

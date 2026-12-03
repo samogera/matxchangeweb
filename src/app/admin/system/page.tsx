@@ -26,7 +26,6 @@ export default async function System() {
   const down = live.checks.filter((c) => c.state === "down"), slow = live.checks.filter((c) => c.state === "degraded");
   const h = (data ?? {}) as H;
   const body = h.last_call?.body ?? "";
-  const daraja = body.includes("Daraja credentials not set") ? "not connected" : h.payouts_queued || h.payouts_failed || body ? "connected" : "unknown";
   const ok = (h.calls_last_hour ?? []).filter((c) => c.status && c.status < 300).reduce((a, c) => a + c.n, 0);
   const bad = (h.calls_last_hour ?? []).filter((c) => !c.status || c.status >= 300).reduce((a, c) => a + c.n, 0);
 
@@ -59,11 +58,9 @@ export default async function System() {
           </section>
         ))}
       </div>
-      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page: <a href="/status" target="_blank" rel="noreferrer">matxchange.co.ke/status</a> (updated every 10 minutes). Payment and SMS checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
+      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page: <a href="/status" target="_blank" rel="noreferrer">matxchange.co.ke/status</a> (updated every 10 minutes). Payment checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
       <div className="insights" style={{ marginBottom: "1rem" }}>
         <div className={`insight ${bad ? "bad" : "good"}`}><div className="k">Background jobs</div><div className="v">{ok} healthy calls, {bad} failed</div><p>in the last hour</p></div>
-        <div className={`insight ${daraja === "connected" ? "good" : "warn"}`}><div className="k">M-Pesa (Daraja)</div><div className="v">{daraja === "connected" ? "Connected" : "Credentials not set"}</div><p>Add the Daraja secrets in Supabase to start paying out.</p></div>
-        <div className={`insight ${h.sms_failed ? "bad" : h.sms_queued ? "warn" : "good"}`}><div className="k">SMS</div><div className="v">{h.sms_queued ?? 0} queued, {h.sms_failed ?? 0} failed</div><p>Africa's Talking delivers receipts and payment confirmations.</p></div>
         <div className={`insight ${h.payouts_stuck ? "bad" : "good"}`}><div className="k">Payouts</div><div className="v">{h.payouts_stuck ?? 0} stuck</div><p>{h.payouts_queued ?? 0} queued, {h.payouts_failed ?? 0} failed</p></div>
       </div>
       <div className="split even">
@@ -94,7 +91,6 @@ export default async function System() {
           </table>
           <div className="grid" style={{ marginTop: "1rem", marginBottom: 0 }}>
             <Kpi label="Payouts queued" value={h.payouts_queued ?? 0} />
-            <Kpi label="SMS queued" value={h.sms_queued ?? 0} />
           </div>
         </section>
       </div>
