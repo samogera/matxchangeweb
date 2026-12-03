@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const PUBLIC = ["/", "/login", "/signup", "/privacy", "/terms", "/cookies", "/refunds", "/status", "/help", "/waste-management-platform-kenya", "/llms.txt"];
-const PRIVATE = ["/admin", "/org", "/yard", "/finance", "/buyer", "/producer", "/me", "/drive", "/audit", "/reports", "/map", "/certificate", "/account", "/auth", "/welcome", "/fleet", "/company", "/money", "/profile", "/notifications", "/regulator"];
+const PRIVATE = ["/admin", "/org", "/yard", "/finance", "/buyer", "/producer", "/me", "/drive", "/audit", "/reports", "/map", "/certificate", "/account", "/auth", "/welcome", "/fleet", "/company", "/money", "/profile", "/notifications", "/regulator", "/pay"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

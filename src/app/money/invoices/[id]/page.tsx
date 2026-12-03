@@ -6,6 +6,8 @@ import ActionForm from "@/components/ActionForm";
 import InvoiceShare from "./InvoiceShare";
 import { logoUrl } from "@/lib/logo";
 import { setInvoiceStatus } from "../actions";
+import { payLink } from "@/lib/pay";
+import CopyLink from "./CopyLink";
 
 export const metadata = { title: "Invoice" };
 
@@ -26,7 +28,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
   const items = (i.items ?? []) as Item[];
   type PM = { kind: string; label: string; provider: string | null; holder_name: string | null; last4: string | null; shortcode: string | null; branch: string | null };
   const pay = ((pms ?? []) as PM[]).filter((p) => p.kind === "mpesa" || p.kind === "bank").slice(0, 2);
-  const text = [`Invoice ${i.number} from ${org?.name}`, `To: ${i.bill_to_name}`, ...items.map((x) => `${x.description}: ${x.qty} x ${money(x.unit_cents)}`), `Total: ${money(i.total_cents)}`, i.due_on ? `Due ${d(i.due_on)}` : ""].filter(Boolean).join("\n");
+  const text = [`Invoice ${i.number} from ${org?.name}`, `To: ${i.bill_to_name}`, ...items.map((x) => `${x.description}: ${x.qty} x ${money(x.unit_cents)}`), `Total: ${money(i.total_cents)}`, i.due_on ? `Due ${d(i.due_on)}` : "", i.status !== "paid" && i.status !== "void" ? `Pay online by card or mobile money: ${payLink(i.pay_token)}` : ""].filter(Boolean).join("\n");
   const late = i.status === "sent" && i.due_on && i.due_on < new Date().toISOString().slice(0, 10);
   const initials = (org?.name ?? "?").split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("").toUpperCase();
   const logo = org?.logo_path
@@ -34,7 +36,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
     : <span className="iv-logo-txt">{initials}</span>;
   const fromLines = [org?.address, org?.county, org?.phone ? `+${org.phone.replace(/^\+/, "")}` : null, org?.email, org?.website, org?.kra_pin ? `KRA PIN ${org.kra_pin}` : null, org?.brs_no ? `Reg. ${org.brs_no}` : null].filter(Boolean) as string[];
   const toLines = [i.bill_to_name, i.bill_to_address, i.bill_to_phone, i.bill_to_email].filter(Boolean) as string[];
-  const payLines = [...pay.map((p) => p.kind === "mpesa" ? `M-Pesa ${p.shortcode ? `Paybill/Till ${p.shortcode}` : p.label}` : `${p.provider ?? p.label}${p.branch ? `, ${p.branch}` : ""}${p.last4 ? `, account ending ${p.last4}` : ""}`), `Reference ${i.number}`];
+  const payLines = [...(i.status !== "paid" && i.status !== "void" ? [`Card or mobile money: ${payLink(i.pay_token)}`] : []), ...pay.map((p) => p.kind === "mpesa" ? `M-Pesa ${p.shortcode ? `Paybill/Till ${p.shortcode}` : p.label}` : `${p.provider ?? p.label}${p.branch ? `, ${p.branch}` : ""}${p.last4 ? `, account ending ${p.last4}` : ""}`), `Reference ${i.number}`];
 
   return (
     <>
@@ -72,6 +74,13 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
 
         <aside className="iv-side no-print">
           <div className={`ci-st big ${late ? "late" : i.status}`}>{late ? "Overdue" : i.status === "sent" ? "Unpaid" : i.status === "void" ? "Cancelled" : i.status[0].toUpperCase() + i.status.slice(1)}</div>
+          {i.status !== "paid" && i.status !== "void" && (
+            <div className="iv-paylink">
+              <b>Online payment link</b>
+              <span>Your client pays by card or mobile money. The invoice is marked paid and the money lands in your wallet automatically.</span>
+              <CopyLink url={payLink(i.pay_token)} />
+            </div>
+          )}
           <InvoiceShare number={i.number} text={text} email={i.bill_to_email} phone={i.bill_to_phone} />
           {["org_admin", "finance", "fleet_manager", "yard_operator"].includes(me.role) && (
             <div className="iv-acts">

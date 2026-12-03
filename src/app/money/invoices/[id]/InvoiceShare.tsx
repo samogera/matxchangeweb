@@ -4,7 +4,7 @@ import { useState } from "react";
 /** Download as PDF (print), send by email, WhatsApp or SMS, or copy. */
 export default function InvoiceShare({ number, text, email, phone }: { number: string; text: string; email: string | null; phone: string | null }) {
   const [copied, setCopied] = useState(false);
-  const enc = encodeURIComponent(`${text}\n\n${typeof location !== "undefined" ? location.href : ""}`);
+  const enc = encodeURIComponent(text);
   const p = (phone ?? "").replace(/\D/g, "");
   return (
     <div className="iv-share">

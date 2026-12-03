@@ -12,6 +12,7 @@ import FlowChart from "@/components/wallet/FlowChart";
 import TxIcon from "@/components/wallet/TxIcon";
 import ActionForm from "@/components/ActionForm";
 import { rpc, type ActionState } from "@/lib/actions";
+import { topUpByPaystack } from "@/app/pay/actions";
 
 export const metadata = { title: "Wallet" };
 
@@ -86,7 +87,7 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
     <>
       <Greeting name={me.full_name} description="Your payout float, payment methods and every shilling in and out.">
         <Link className="btn secondary" href="/finance/payouts">Payouts{approvals ? ` · ${approvals} to approve` : ""}</Link>
-        <a className="btn" href="#topup">Record top-up</a>
+        <a className="btn" href="#topup">Top up</a>
       </Greeting>
 
       <div className="wallet-grid">
@@ -182,7 +183,12 @@ export default async function Wallet({ searchParams }: { searchParams: Promise<{
 
       <div className="split even">
         <section className="card" id="topup">
-          <h2 style={{ marginTop: 0 }}>Record a float top-up</h2>
+          <h2 style={{ marginTop: 0 }}>Top up by card or mobile money</h2>
+          <p className="muted" style={{ marginTop: 0, fontSize: ".88rem" }}>Pay through Paystack and the money shows in your float as soon as it clears. Paystack&apos;s fee is shown as a separate line.</p>
+          <ActionForm action={topUpByPaystack} submit="Continue to payment" className="grid-form">
+            <label>Amount (KES)<input name="amount" inputMode="decimal" required placeholder="e.g. 50,000" /></label>
+          </ActionForm>
+          <h3 style={{ margin: "1.5rem 0 .5rem", fontSize: "1rem" }}>Already paid another way?</h3>
           <ActionForm action={topUp} submit="Record top-up" className="grid-form">
             <label>Into
               <select name="method" required>{ms.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select>

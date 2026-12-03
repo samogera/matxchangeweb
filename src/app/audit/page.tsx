@@ -58,40 +58,8 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <h1>Activity &amp; audit</h1>
-      <h2>Trace a batch</h2>
-      <form className="inline">
-        <input name="batch" defaultValue={batch} placeholder="Batch code, e.g. B-PET-2611-00001" style={{ minWidth: "min(280px, 100%)", flex: 1 }} />
-        <button>Trace</button>
-      </form>
-      {batch && !trace && <p className="msg err">No batch with that code that you can see.</p>}
-      {trace && (
-        <div className="card scroll" style={{ marginTop: "1rem" }}>
-          <p>
-            <b>{trace.b.code}</b> · {(trace.b.materials as unknown as { name: string })?.name} · {kg(trace.b.weight_kg)} in ·{" "}
-            <Status s={trace.b.status} /> {trace.b.verified_at && <>· {kg(trace.b.verified_kg)} verified {day(trace.b.verified_at)}</>}
-          </p>
-          {trace.b.evidence_hash && <p className="muted" style={{ fontSize: ".75rem" }}>hash {trace.b.evidence_hash}</p>}
-          <table>
-            <thead><tr><th>Receipt</th><th>Weighed</th><th>Collector</th><th className="num">kg</th><th>Source</th></tr></thead>
-            <tbody>
-              {trace.lines.map((l, i) => {
-                const c = l.collections as unknown as { receipt_no: string; posted_at: string; status: string; collectors: { full_name: string } };
-                return (
-                  <tr key={i}>
-                    <td>{c.receipt_no} {c.status === "reversed" && <Status s="reversed" />}</td>
-                    <td>{when(c.posted_at)}</td><td>{c.collectors.full_name}</td>
-                    <td className="num">{kg(l.weight_kg)}</td>
-                    <td>{l.manual ? <span className="pill warn">manual</span> : <span className="pill good">scale</span>}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="card-head" style={{ marginTop: "2rem" }}><h2>Activity</h2><span className="spacer" /><span className="muted" style={{ fontSize: ".85rem" }}>Every change, who made it and when. Nothing here can be edited or deleted.</span></div>
+      <h1>Activity</h1>
+      <p className="muted act-intro">Who did what, and when. Nothing here can be changed or deleted.</p>
       <form className="act-filters">
         <select name="table" defaultValue={table ?? ""} aria-label="Record type">
           <option value="">Everything</option>
@@ -154,6 +122,41 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
         {before && <a className="btn secondary" href={qs({ before: undefined })}>Newest</a>}
         {more && <a className="btn secondary" href={qs({ before: String(entries[entries.length - 1].id) })}>Older activity</a>}
       </div>
+      <section className="act-trace">
+      <h2>Trace a batch</h2>
+      <p className="muted">Follow a batch back to every weigh-in and collector.</p>
+      <form className="inline">
+        <input name="batch" defaultValue={batch} placeholder="Batch code, e.g. B-PET-2611-00001" style={{ minWidth: "min(280px, 100%)", flex: 1 }} />
+        <button>Trace</button>
+      </form>
+      {batch && !trace && <p className="msg err">No batch with that code that you can see.</p>}
+      {trace && (
+        <div className="card scroll" style={{ marginTop: "1rem" }}>
+          <p>
+            <b>{trace.b.code}</b> · {(trace.b.materials as unknown as { name: string })?.name} · {kg(trace.b.weight_kg)} in ·{" "}
+            <Status s={trace.b.status} /> {trace.b.verified_at && <>· {kg(trace.b.verified_kg)} verified {day(trace.b.verified_at)}</>}
+          </p>
+          {trace.b.evidence_hash && <p className="muted" style={{ fontSize: ".75rem" }}>hash {trace.b.evidence_hash}</p>}
+          <table>
+            <thead><tr><th>Receipt</th><th>Weighed</th><th>Collector</th><th className="num">kg</th><th>Source</th></tr></thead>
+            <tbody>
+              {trace.lines.map((l, i) => {
+                const c = l.collections as unknown as { receipt_no: string; posted_at: string; status: string; collectors: { full_name: string } };
+                return (
+                  <tr key={i}>
+                    <td>{c.receipt_no} {c.status === "reversed" && <Status s="reversed" />}</td>
+                    <td>{when(c.posted_at)}</td><td>{c.collectors.full_name}</td>
+                    <td className="num">{kg(l.weight_kg)}</td>
+                    <td>{l.manual ? <span className="pill warn">manual</span> : <span className="pill good">scale</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      </section>
     </>
   );
 }
