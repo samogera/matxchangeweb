@@ -2327,3 +2327,6 @@ img { height: auto; }
   .ivc-items tr.ivc-empty { display: none; }
   .ivc-foot { text-align: left; }
 }
+
+/* Light only: browsers that force dark mode leave the site as designed. */
+html { color-scheme: only light; }

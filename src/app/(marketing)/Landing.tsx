@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { readConsent } from "@/components/legal/CookieConsent";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import "./landing.css";
 import { FAQ } from "./faq";
@@ -178,7 +177,7 @@ function useCount(target: number, run: boolean) {
 const Arrow = ({ up }: { up?: boolean }) => <span aria-hidden="true" className={up ? "mx-arr up" : "mx-arr"}>&#8594;</span>;
 
 export default function Landing() {
-  const [dark, setDark] = useState(false);
+  const dark = false; // light only, even when the browser forces dark mode
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(1);
   const [heroRef, heroOn] = useReveal<HTMLDivElement>();
@@ -189,13 +188,11 @@ export default function Landing() {
   const waste = useCount(22000, oppOn), recycled = useCount(4, oppOn), biz = useCount(120, oppOn), value = useCount(700, oppOn);
 
   useEffect(() => {
-    try { setDark(localStorage.getItem("mx_theme") === "dark"); } catch {}
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const toggle = () => setDark((d) => { try { if (readConsent()?.preferences) localStorage.setItem("mx_theme", d ? "light" : "dark"); } catch {} return !d; });
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -230,11 +227,6 @@ export default function Landing() {
             <a href="#contact">Contact</a>
           </div>
           <div className="mx-actions">
-            <button type="button" className="mx-theme" onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
-              {dark
-                ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F0A940" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8" /></svg>
-                : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A5A2E" strokeWidth="1.8" strokeLinejoin="round"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.3 6.3 0 0 0 9.5 9.5z" /></svg>}
-            </button>
             <Link href="/login" className="mx-login">Log In</Link>
             <Link href="/signup" className="mx-btn sm"><span className="d-only">Get Started</span><span className="m-only">Join</span> <Arrow up /></Link>
           </div>
