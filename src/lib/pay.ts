@@ -1,4 +1,3 @@
-import "server-only";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 import { supabaseServer } from "@/lib/supabase/server";
 
