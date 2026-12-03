@@ -397,8 +397,8 @@ export default function Landing() {
               </div>
             </div>
             <div className="mx-foot-cols">
-              <div><h3>Platform</h3><Link href="/waste-management-platform-kenya">Platform overview</Link><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/login">Log In</Link></div>
-              <div><h3>Solutions</h3><a href="#solutions">Collectors</a><a href="#solutions">Aggregators</a><a href="#solutions">Recyclers</a><a href="#solutions">Organizations</a></div>
+              <div><h3>Platform</h3><Link href="/waste-management-platform-kenya">Platform overview</Link><Link href="/pricing">Pricing</Link><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/login">Log In</Link></div>
+              <div><h3>Solutions</h3><Link href="/collectors">Collectors</Link><Link href="/yards">Yards &amp; aggregators</Link><Link href="/recyclers">Recyclers</Link><Link href="/producers">Producers &amp; PROs</Link><Link href="/counties">Counties &amp; NEMA</Link></div>
               <div><h3>Get Started</h3><Link href="/signup">Sign Up</Link><a href="#contact">Contact Us</a><a href="mailto:hello@matxchange.co.ke">Email us</a></div>
               <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/refunds">Refund Policy</Link><Link href="/cookies">Cookie Policy</Link><a href="/status">System status</a><CookieSettingsLink className="mx-footbtn" /></div>
             </div>
