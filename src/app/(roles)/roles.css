@@ -1,20 +1,22 @@
 /* Public role pages and pricing. Scoped under .rp. Light only. */
-.rp { --ink: #1C1A17; --body: #4A453D; --muted: #6B655C; --line: rgba(28,26,23,.12); --sand: #F7F4EE; --copper: #8A5A2E; --green: #5F8A5A;
+.rolepg { width: 100%; min-height: 100dvh; --ink: #1C1A17; --body: #4A453D; --muted: #6B655C; --line: rgba(28,26,23,.12); --sand: #F7F4EE; --copper: #8A5A2E; --green: #5F8A5A;
   color-scheme: only light; background: #fff; color: var(--ink); font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-.rp a { color: var(--copper); }
-.rp h1, .rp h2, .rp h3 { font-family: inherit; color: inherit; }
-.rp :focus-visible { outline: 2.5px solid var(--green); outline-offset: 3px; }
+.rolepg a { color: var(--copper); }
+.rolepg h1, .rolepg h2, .rolepg h3 { font-family: inherit; color: inherit; }
+.rolepg :focus-visible { outline: 2.5px solid var(--green); outline-offset: 3px; }
 .rp-wrap { max-width: 1200px; margin: 0 auto; padding: 0 4vw; }
 
-.rp-head { position: sticky; top: 0; z-index: 20; padding: 14px 4vw 0; }
-.rp-nav { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px;
-  background: #fff; border: 1px solid rgba(28,26,23,.1); border-radius: 99px; box-shadow: 0 12px 30px -22px rgba(28,26,23,.45); }
-.rp-nav img { height: 25px; width: auto; display: block; }
+.rp-head { position: sticky; top: 0; z-index: 20; padding: 16px 4vw 0; }
+.rp-nav { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 9px 9px 20px;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(28,26,23,.08); border-radius: 100px; box-shadow: 0 12px 30px -22px rgba(28,26,23,.4); }
+.rp-nav .logo img { height: 25px; width: auto; display: block; }
 .rp-links { display: flex; gap: 2px; }
-.rp-links a { color: var(--body); text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 99px; }
+.rp-links a { color: var(--body); text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 100px; }
 .rp-links a:hover, .rp-links a[aria-current="page"] { background: var(--sand); color: var(--ink); }
-@media (max-width: 640px) { .rp-links a.hide-sm { display: none; } .rp-nav { padding-left: 14px; } .rp-links a { padding: 10px 10px; } }
-
+.rp-acts { display: flex; align-items: center; gap: 10px; }
+.rp-login { color: var(--ink) !important; text-decoration: none; font-size: 14px; font-weight: 600; padding: 0 8px; }
+@media (max-width: 960px) { .rp-links { display: none; } .rp-nav { padding-left: 16px; } }
 .rp-bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--ink); color: #FBF9F5 !important; text-decoration: none;
   font-weight: 700; font-size: 15px; padding: 15px 28px; border-radius: 99px; min-height: 48px; box-sizing: border-box; transition: transform .2s, box-shadow .2s; }
 .rp-bt:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -14px rgba(28,26,23,.5); }
@@ -101,3 +103,5 @@
 .rp-plan li { display: flex; gap: 10px; align-items: flex-start; }
 .rp-plan li svg { flex: none; margin-top: 3px; width: 16px; height: 16px; fill: none; stroke: var(--green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 900px) { .rp-plans { grid-template-columns: minmax(0,1fr); max-width: 460px; } .rp-plan.hot { transform: none; } }
+
+.rolepg-main { max-width: none; margin: 0; padding: 0; }
