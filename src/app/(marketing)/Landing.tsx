@@ -404,7 +404,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="mx-foot-bottom">
-            <span>&copy; {new Date().getFullYear()} MATXCHANGE LTD · Company No. PVT-J612D72O · All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} MATXCHANGE LTD · All rights reserved.</span>
             <span className="mx-foot-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link><CookieSettingsLink className="mx-footbtn inline" /></span>
           </div>
         </div>

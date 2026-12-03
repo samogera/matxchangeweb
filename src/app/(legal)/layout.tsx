@@ -15,7 +15,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       </header>
       <main className="legal-main">{children}</main>
       <footer className="legal-foot">
-        <span>© {new Date().getFullYear()} MATXCHANGE LTD · Company No. PVT-J612D72O · Kenya</span>
+        <span>© {new Date().getFullYear()} MATXCHANGE LTD · Kenya</span>
         <span><Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/refunds">Refunds</Link> · <a href="mailto:hello@matxchange.co.ke">hello@matxchange.co.ke</a> · <CookieSettingsLink /></span>
       </footer>
     </div>
