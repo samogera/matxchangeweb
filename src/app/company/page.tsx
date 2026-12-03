@@ -31,18 +31,19 @@ export default async function Company() {
   const vs = (vehicles ?? []) as { id: string; reg_no: string; kind: string; status: string; make: string | null; model: string | null; capacity_kg: number; driver_name: string | null }[];
   const initials = o.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   const phone = o.phone ? `+${o.phone.replace(/\D/g, "")}` : null;
-  const facts: [string, React.ReactNode][] = [
-    ["Type", KIND[o.kind] ?? o.kind],
-    ["County", o.county],
-    ["Phone", phone && <a href={`tel:${phone}`}>{phone}</a>],
-    ["Email", o.email && <a href={`mailto:${o.email}`}>{o.email}</a>],
-    ["Website", o.website && <a href={o.website.startsWith("http") ? o.website : `https://${o.website}`} target="_blank" rel="noreferrer">{o.website.replace(/^https?:\/\//, "")}</a>],
-    ["Address", o.address],
-    ["Contact person", o.contact_name],
-    ["Opening hours", o.open_hours],
-    ["Team", me.role === "driver" ? null : `${members ?? 0} ${members === 1 ? "person" : "people"}`],
-    ["On MatXchange since", new Date(o.created_at).toLocaleDateString("en-KE", { month: "long", year: "numeric" })],
-  ].filter((x): x is [string, React.ReactNode] => !!x[1]);
+  const f = (k: string, v: React.ReactNode): [string, React.ReactNode] => [k, v];
+  const facts = [
+    f("Type", KIND[o.kind] ?? o.kind),
+    f("County", o.county),
+    f("Phone", phone && <a href={`tel:${phone}`}>{phone}</a>),
+    f("Email", o.email && <a href={`mailto:${o.email}`}>{o.email}</a>),
+    f("Website", o.website && <a href={o.website.startsWith("http") ? o.website : `https://${o.website}`} target="_blank" rel="noreferrer">{o.website.replace(/^https?:\/\//, "")}</a>),
+    f("Address", o.address),
+    f("Contact person", o.contact_name),
+    f("Opening hours", o.open_hours),
+    f("Team", me.role === "driver" ? null : `${members ?? 0} ${members === 1 ? "person" : "people"}`),
+    f("On MatXchange since", new Date(o.created_at).toLocaleDateString("en-KE", { month: "long", year: "numeric" })),
+  ].filter((x) => !!x[1]);
 
   return (
     <div className="cp">
