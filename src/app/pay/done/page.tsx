@@ -15,7 +15,8 @@ const WHAT: Record<string, string> = {
 export default async function Done({ searchParams }: { searchParams: Promise<{ reference?: string; trxref?: string; t?: string; to?: string }> }) {
   const sp = await searchParams;
   const reference = sp.reference ?? sp.trxref ?? "";
-  const r = reference ? await paystack<{ status?: string; purpose?: string }>({ action: "verify", reference }) : { error: "No payment reference." };
+  type R = { status?: string; purpose?: string; error?: string };
+  const r: R = reference ? await paystack<R>({ action: "verify", reference }) : { error: "No payment reference." };
   const ok = r.status === "success";
   const back = sp.to && /^\/[a-z0-9/_-]*$/i.test(sp.to) ? sp.to : sp.t && /^[a-f0-9]{40,80}$/.test(sp.t) ? `/pay/${sp.t}` : "/";
   return (
