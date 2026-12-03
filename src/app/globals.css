@@ -2352,3 +2352,27 @@ html { color-scheme: only light; }
 .pev li { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--line); } .pev li:first-child { border-top: 0; padding-top: 0; }
 .pev-txt { display: grid; gap: .2rem; min-width: 0; font-size: .9rem; } .pev-txt a { color: var(--copper-deep, #6b3609); font-weight: 600; }
 .pev-ph { display: flex; gap: .5rem; flex-wrap: wrap; } .pev-ph img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }
+
+/* ───── sidebar: calm, compact; the menu scrolls on its own, logo and account stay put ───── */
+.side { overflow: hidden; padding: 1rem .7rem .7rem; gap: .25rem; }
+.side .brand { padding: .2rem .55rem .9rem; gap: .55rem; }
+.side .brand img { height: 24px; }
+.side .brand-name { font-size: 1rem; }
+.side .side-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; margin: 0 -.35rem; padding: 0 .35rem .5rem;
+  scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.side .side-nav:hover { scrollbar-color: #e4dfd9 transparent; }
+.side .nav-section { text-transform: none; letter-spacing: 0; font-size: .75rem; font-weight: 600; color: #a39d96; padding: 1rem .65rem .3rem; }
+.side .nav-section:first-child { padding-top: .2rem; }
+.side .side-nav a { font-size: .875rem; padding: .46rem .65rem; border-radius: 8px; color: #5d5852; }
+.side .side-nav a:hover { background: #f5f3f0; }
+.side .side-nav a[aria-current="page"] { background: #f4efe8; color: #1c1a17; font-weight: 600; }
+.side .side-nav a[aria-current="page"]::before { left: 0; top: 28%; bottom: 28%; width: 3px; border-radius: 0 3px 3px 0; }
+.side .side-foot { padding-top: .6rem; }
+.side .who { padding: .4rem .35rem; gap: .55rem; }
+.side .avatar { width: 30px; height: 30px; font-size: .72rem; }
+.side .who-name { font-size: .84rem; } .side .who-org { font-size: .7rem; }
+.side .side-legal { padding: .5rem .4rem 0; gap: .65rem; font-size: .7rem; }
+@media (max-width: 900px) {
+  .side { width: min(84vw, 300px); padding: calc(.9rem + env(safe-area-inset-top)) .7rem calc(.7rem + env(safe-area-inset-bottom)) calc(.7rem + env(safe-area-inset-left)); }
+  .side .side-nav a { padding: .62rem .65rem; font-size: .92rem; }
+}

@@ -1,4 +1,3 @@
-import { logoUrl } from "@/lib/logo";
 import Link from "next/link";
 import type { Me } from "@/lib/session";
 import { signOut } from "@/lib/actions";
@@ -30,12 +29,6 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
           <img src="/logo-sm.png" alt="" width={55} height={30} />
           <span className="brand-name">Mat<span>X</span>change</span>
         </Link>
-        <div className="side-org" title={me.org_name ?? "MatXchange"}>
-          {me.org_logo
-            ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="side-org-logo" src={logoUrl(me.org_logo)} alt="" />
-            : <span className="side-org-mark" aria-hidden="true">{initials(me.org_name ?? "MatXchange")}</span>}
-          <span className="side-org-text"><b>{me.org_name ?? (me.role === "super_admin" ? "MatXchange HQ" : "Personal account")}</b><em>{ROLE_LABEL[me.role]}</em></span>
-        </div>
         <SideNav links={me.has_fleet || me.role === "super_admin" ? links : withoutFleet(links)} />
         <div className="side-foot">
           <div className="who">
@@ -44,7 +37,7 @@ export default function Shell({ me, links, children }: { me: Me; links: NavItem[
               <div className="avatar" aria-hidden="true">{me.avatar_url ? <img src={me.avatar_url} alt="" /> : initials(me.full_name)}</div>
               <div className="who-text">
                 <div className="who-name">{me.full_name ?? "Signed in"}</div>
-                <div className="who-org">{me.email ?? ROLE_LABEL[me.role]}</div>
+                <div className="who-org">{me.org_name ? `${ROLE_LABEL[me.role]} · ${me.org_name}` : ROLE_LABEL[me.role]}</div>
               </div>
             </Link>
             <form action={signOut}>
