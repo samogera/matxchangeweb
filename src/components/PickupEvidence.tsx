@@ -10,7 +10,8 @@ export default async function PickupEvidence({ collectionId }: { collectionId: s
   if (!rows.length) return null;
   const paths = rows.flatMap((r) => r.photo_paths ?? []);
   const { data: signed } = paths.length ? await db.storage.from("pickup-photos").createSignedUrls(paths, 3600) : { data: [] };
-  const url = new Map((signed ?? []).map((s: { path: string | null; signedUrl: string }) => [s.path ?? "", s.signedUrl] as [string, string]));
+  const url = new Map<string, string>();
+  for (const x of (signed ?? []) as { path: string | null; signedUrl: string | null }[]) if (x.path && x.signedUrl) url.set(x.path, x.signedUrl);
   const at = (iso: string) => new Date(iso).toLocaleString("en-KE", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
   return (
     <section className="card no-print" style={{ marginTop: "1rem" }}>
