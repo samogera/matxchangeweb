@@ -1,3 +1,4 @@
+import RecordActivity from "@/components/RecordActivity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePortal } from "@/lib/session";
@@ -53,6 +54,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
+      <RecordActivity id={id} />
     </>
   );
 }

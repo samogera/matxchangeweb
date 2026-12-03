@@ -1,3 +1,4 @@
+import RecordActivity from "@/components/RecordActivity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePortal } from "@/lib/session";
@@ -112,6 +113,7 @@ export default async function TripDetail({ params }: { params: Promise<{ id: str
           </ActionForm>
         </section>
       </div>
+      <RecordActivity id={id} />
     </>
   );
 }

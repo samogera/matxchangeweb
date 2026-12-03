@@ -1,3 +1,4 @@
+import RecordActivity from "@/components/RecordActivity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -202,6 +203,7 @@ export default async function Vehicle({ params }: { params: Promise<{ id: string
           </ActionForm>
         </section>
       </div>
+      <RecordActivity id={id} />
     </>
   );
 }
