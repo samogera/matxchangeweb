@@ -57,13 +57,13 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
             </header>
             <section className="ivc-bill"><h3>Bill to</h3>{toLines.map((x) => <span key={x}>{x}</span>)}</section>
             <table className="ivc-items">
-              <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+              <thead><tr><th>Description</th><th className="ivc-c">Qty</th><th className="ivc-c">Price</th><th>Amount</th></tr></thead>
               <tbody>
-                {items.map((x, n) => <tr key={n}><td>{x.description}</td><td>{x.qty}</td><td>{money(x.unit_cents)}</td><td>{money(Math.round(x.qty * x.unit_cents))}</td></tr>)}
-                {Array.from({ length: Math.max(0, 6 - items.length) }, (_, n) => <tr key={`e${n}`} className="ivc-empty"><td /><td /><td /><td /></tr>)}
+                {items.map((x, n) => <tr key={n}><td>{x.description}<small className="ivc-qp">{x.qty} × {money(x.unit_cents)}</small></td><td className="ivc-c">{x.qty}</td><td className="ivc-c">{money(x.unit_cents)}</td><td>{money(Math.round(x.qty * x.unit_cents))}</td></tr>)}
+                {Array.from({ length: Math.max(0, 6 - items.length) }, (_, n) => <tr key={`e${n}`} className="ivc-empty"><td /><td className="ivc-c" /><td className="ivc-c" /><td /></tr>)}
               </tbody>
               <tfoot>
-                {Number(i.tax_pct) > 0 && <tr className="ivc-sub"><td colSpan={2} /><td>Tax ({Number(i.tax_pct)}%)</td><td>{money(i.tax_cents)}</td></tr>}
+                {Number(i.tax_pct) > 0 && <tr className="ivc-sub"><td colSpan={2} className="ivc-gap" /><td>Tax ({Number(i.tax_pct)}%)</td><td>{money(i.tax_cents)}</td></tr>}
                 <tr className="ivc-total"><td colSpan={2}><em>Thank you for your business!</em></td><td><b>TOTAL</b></td><td><b>{money(i.total_cents)}</b></td></tr>
               </tfoot>
             </table>

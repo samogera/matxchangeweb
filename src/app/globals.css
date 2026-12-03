@@ -2302,3 +2302,28 @@ img { height: auto; }
 .pr-notes { background: #faf9f7; padding: .6rem .75rem; border-radius: 10px; font-size: .88rem; }
 .pr-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .6rem; } .pr-form label { display: grid; gap: .25rem; flex: 1 1 160px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Invoice on phones: two columns, quantity under the description, nothing wider than the screen. */
+.ivc { min-width: 0; overflow-wrap: anywhere; }
+.ivc-qp { display: none; }
+.ivc-pay span { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .ivc { font-size: .82rem; gap: 1.1rem; padding: 1.1rem; }
+  .ivc-right { justify-items: start; } .ivc-right h1 { font-size: 1.7rem; }
+  .ivc-box { min-width: 0; width: 100%; }
+  .ivc-items .ivc-c { display: none; }
+  .ivc-items td:not(:first-child), .ivc-items th:not(:first-child) { width: auto; }
+  .ivc-qp { display: block; color: #777; font-size: .75rem; margin-top: .1rem; }
+  .ivc-empty { display: none; }
+  .ivc-items, .ivc-items thead, .ivc-items tbody, .ivc-items tfoot { display: block; width: 100%; }
+  .ivc-items tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .ivc-items thead th { border: 0; border-bottom: 1px solid #9a9a9a; }
+  .ivc-items td { border: 0 !important; }
+  .ivc-items tbody tr + tr { border-top: 1px dashed #d4d2cf; }
+  .ivc-items tfoot tr { border-top: 1px solid #9a9a9a; }
+  .ivc-items tfoot td { padding: .5rem .7rem; text-align: right; }
+  .ivc-items tfoot .ivc-gap { display: none; }
+  .ivc-total td:first-child { grid-column: 1 / -1; text-align: left; padding-bottom: 0; }
+  .ivc-items tr.ivc-empty { display: none; }
+  .ivc-foot { text-align: left; }
+}
