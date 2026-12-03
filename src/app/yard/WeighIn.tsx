@@ -29,6 +29,9 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
   const [found, setFound] = useState<Collector[]>([]);
   const [collector, setCollector] = useState<Collector | null>(null);
   const [adding, setAdding] = useState(false);
+  type OpenPickup = { id: string; material_text: string | null; est_kg: number; location_name: string | null; lat: number | null; lng: number | null; photo_paths: string[]; collected_at: string };
+  const [pickups, setPickups] = useState<OpenPickup[]>([]);
+  const [attach, setAttach] = useState<string[]>([]);
   const [newName, setNewName] = useState("");
   const [newGender, setNewGender] = useState("undisclosed");
   const [pinLoc, setPinLoc] = useState(false);
@@ -134,6 +137,16 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
     }
   }
 
+  // The collector's own logged pickups (with photo and place) that this weigh-in can carry onto the receipt.
+  useEffect(() => {
+    setPickups([]); setAttach([]);
+    if (!collector) return;
+    db.rpc("open_pickups_for", { p_collector: collector.id }).then(({ data }) => {
+      const list = (data ?? []) as OpenPickup[];
+      setPickups(list); setAttach(list.map((x) => x.id));
+    });
+  }, [collector?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit() {
     if (!collector || !lines.length) return;
     setBusy(true);
@@ -164,6 +177,7 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
       else {
         const r = data as Receipt;
         setReceipt({ ...r, id: p.id, slip: slip(r.receipt_no, r.total_cents, r.payout_status) });
+        if (attach.length) db.rpc("attach_pickups", { p_collection: p.id, p_ids: attach }).then(() => {}, () => {});
         db.functions.invoke("payouts-dispatch").catch(() => {});
       }
     }
@@ -216,7 +230,20 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
               <span className="spacer" />
               <button className="secondary" onClick={() => setCollector(null)}>Change</button>
             </div>
-          ) : (
+          ) : null}
+          {collector && pickups.length > 0 && (
+            <div className="wi-pk">
+              <p><b>Pickups {collector.full_name.split(" ")[0]} logged</b> <span className="muted">Ticked ones go on this receipt with their photos and places.</span></p>
+              {pickups.map((x) => (
+                <label key={x.id} className="wi-pk-row">
+                  <input type="checkbox" checked={attach.includes(x.id)} onChange={(e) => setAttach((a) => e.target.checked ? [...a, x.id] : a.filter((y) => y !== x.id))} />
+                  <span><b>{x.material_text ?? "Material"} · about {kg(x.est_kg)}</b>
+                    <span className="muted">{[x.location_name, x.lat != null ? "location on record" : "no location", x.photo_paths.length ? `${x.photo_paths.length} photo${x.photo_paths.length > 1 ? "s" : ""}` : null, new Date(x.collected_at).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></span>
+                </label>
+              ))}
+            </div>
+          )}
+          {!collector && (
             <>
               <input style={{ width: "100%" }} placeholder="Phone number or name" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
               {found.map((c) => (

@@ -2330,3 +2330,25 @@ img { height: auto; }
 
 /* Light only: browsers that force dark mode leave the site as designed. */
 html { color-scheme: only light; }
+
+/* Log a pickup: photos and automatic location */
+.lpk-photos { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .6rem; }
+.lpk-ph { position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.lpk-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lpk-ph button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(28,26,23,.75); color: #fff; border: 0; font-size: 1rem; line-height: 1; }
+.lpk-add { width: 84px; height: 84px; border-radius: 14px; border: 1.5px dashed var(--line-strong); display: grid; place-items: center; align-content: center; gap: .2rem; cursor: pointer; font-size: .72rem; color: var(--graphite-2); text-align: center; }
+.lpk-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.lpk-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.lpk-add:focus-within { outline: 2px solid var(--copper); outline-offset: 2px; }
+.lpk-geo { margin: 0 0 .6rem; font-size: .85rem; color: var(--muted); display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.lpk-geo.on { color: #1f6b4e; font-weight: 600; }
+.lpk-geo.on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1fa98a; }
+.wi-pk { margin-top: .9rem; padding: .9rem 1rem; border-radius: 14px; background: #f2faf7; border: 1px solid #cfe9df; display: grid; gap: .5rem; }
+.wi-pk p { margin: 0; font-size: .88rem; } .wi-pk p .muted { display: block; font-size: .8rem; }
+.wi-pk-row { display: flex !important; gap: .65rem; align-items: flex-start; font-size: .88rem; cursor: pointer; }
+.wi-pk-row input { width: 20px; height: 20px; margin-top: .1rem; flex: none; }
+.wi-pk-row > span { display: grid; gap: .1rem; } .wi-pk-row .muted { font-size: .78rem; }
+.pev { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.pev li { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--line); } .pev li:first-child { border-top: 0; padding-top: 0; }
+.pev-txt { display: grid; gap: .2rem; min-width: 0; font-size: .9rem; } .pev-txt a { color: var(--copper-deep, #6b3609); font-weight: 600; }
+.pev-ph { display: flex; gap: .5rem; flex-wrap: wrap; } .pev-ph img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }

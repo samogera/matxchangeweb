@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -18,7 +18,9 @@ export default function LogPickup({ materials, buyers, myYards }: { materials: {
   const [kgv, setKg] = useState("");
   const [place, setPlace] = useState("");
   const [yard, setYard] = useState("");
-  const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
+  const [geo, setGeo] = useState<{ lat: number; lng: number; acc: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [photos, setPhotos] = useState<{ file: Blob; url: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok?: string; err?: string } | null>(null);
   const quick = [5, 10, 25, 50, 100];
@@ -36,25 +38,57 @@ export default function LogPickup({ materials, buyers, myYards }: { materials: {
   }, [m, buyers, geo, myYards]);
   const best = Math.max(0, ...who.map((x) => Number(x.cents)));
 
-  function locate() {
-    if (!navigator.geolocation) return setMsg({ err: "This phone can't share location." });
-    navigator.geolocation.getCurrentPosition((p) => setGeo({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) }),
-      () => setMsg({ err: "Location is off. You can still type the place." }), { enableHighAccuracy: true, timeout: 10000 });
+  // The place is picked up automatically when the form opens, so every pickup has a location for the audit trail.
+  function locate(quiet = false) {
+    if (!navigator.geolocation) { if (!quiet) setMsg({ err: "This phone can't share location." }); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setGeo({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) }); setLocating(false); },
+      () => { setLocating(false); if (!quiet) setMsg({ err: "Location is off. Turn it on, or type the place." }); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  useEffect(() => { locate(true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Shrink photos on the phone before upload: quicker on mobile data and enough for an audit.
+  async function addPhotos(list: FileList | null) {
+    if (!list) return;
+    const out: { file: Blob; url: string }[] = [];
+    for (const f of Array.from(list).slice(0, 4 - photos.length)) {
+      try {
+        const bmp = await createImageBitmap(f);
+        const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/jpeg", 0.8));
+        if (blob) out.push({ file: blob, url: URL.createObjectURL(blob) });
+      } catch { out.push({ file: f, url: URL.createObjectURL(f) }); }
+    }
+    setPhotos((p) => [...p, ...out].slice(0, 4));
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!m) return setMsg({ err: "Choose what you collected." });
     if (!(n > 0)) return setMsg({ err: "Enter roughly how many kilos." });
     setBusy(true); setMsg(null);
-    const { error } = await supabaseBrowser().from("pickups").insert({
+    const db = supabaseBrowser();
+    const { data: auth } = await db.auth.getUser();
+    const paths: string[] = [];
+    for (const ph of photos) {
+      const path = `${auth.user?.id}/${crypto.randomUUID()}.jpg`;
+      const { error: upErr } = await db.storage.from("pickup-photos").upload(path, ph.file, { contentType: "image/jpeg" });
+      if (upErr) { setBusy(false); return setMsg({ err: "A photo didn't upload. Check your connection and try again." }); }
+      paths.push(path);
+    }
+    const { error } = await db.from("pickups").insert({
       material_id: m.id, material_text: m.name, est_kg: n, location_name: place || null,
-      org_id: yard || null, lat: geo?.lat ?? null, lng: geo?.lng ?? null,
+      org_id: yard || null, lat: geo?.lat ?? null, lng: geo?.lng ?? null, accuracy_m: geo?.acc ?? null,
+      photo_paths: paths, collected_at: new Date().toISOString(),
     });
     setBusy(false);
     if (error) return setMsg({ err: error.message });
     const to = buyers.find((b) => b.org_id === yard);
     setMsg({ ok: `Logged ${n} kg of ${m.name}.${to ? ` Take it to ${to.name} to get paid.` : " Sell it at a MatXchange yard to get paid."}` });
-    setKg(""); setMat(null); setPlace(""); setYard("");
+    setKg(""); setMat(null); setPlace(""); setYard(""); setPhotos([]);
     router.refresh();
   }
 
@@ -104,10 +138,30 @@ export default function LogPickup({ materials, buyers, myYards }: { materials: {
         </fieldset>
       )}
 
-      <div className="lpk-where">
-        <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Where you picked it up, e.g. Gikomba market" aria-label="Where" />
-        <button type="button" className="secondary" onClick={locate}>{geo ? "Location added" : "Use my location"}</button>
-      </div>
+      <fieldset>
+        <legend><span>{m ? 4 : 3}</span>Photo and place</legend>
+        <div className="lpk-photos">
+          {photos.map((ph, i) => (
+            <span key={ph.url} className="lpk-ph">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ph.url} alt={`Photo ${i + 1}`} />
+              <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}>×</button>
+            </span>
+          ))}
+          {photos.length < 4 && (
+            <label className="lpk-add">
+              <input type="file" accept="image/*" capture="environment" multiple onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+              <span>{photos.length ? "Add another" : "Take a photo"}</span>
+            </label>
+          )}
+        </div>
+        <p className={`lpk-geo${geo ? " on" : ""}`} role="status">
+          {geo ? `Location added (within about ${geo.acc} m)` : locating ? "Finding your location…" : "No location yet."}
+          {!geo && !locating && <button type="button" className="linklike" onClick={() => locate()}>Try again</button>}
+        </p>
+        <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place name, e.g. Gikomba market (optional)" aria-label="Place name" />
+      </fieldset>
       <button className="big lpk-save" disabled={busy}>{busy ? "Saving…" : m && n > 0 ? `Log ${n} kg of ${m.name.toLowerCase()}` : "Log pickup"}</button>
       {msg?.ok && <div className="msg ok" role="status">{msg.ok}</div>}
       {msg?.err && <div className="msg err" role="alert">{msg.err}</div>}

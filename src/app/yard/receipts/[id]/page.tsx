@@ -1,3 +1,4 @@
+import PickupEvidence from "@/components/PickupEvidence";
 import RecordActivity from "@/components/RecordActivity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,6 +55,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
+      <PickupEvidence collectionId={id} />
       <RecordActivity id={id} />
     </>
   );
