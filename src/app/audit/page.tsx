@@ -26,11 +26,12 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
   let people = db.from("profiles").select("id, full_name, avatar_url").order("full_name").limit(300);
   if (me.role !== "super_admin") people = people.eq("org_id", me.org_id!);
   const { data: ppl } = await people;
-  const names = new Map((ppl ?? []).map((p) => [p.id, p as { id: string; full_name: string | null; avatar_url: string | null }]));
+  type Person = { id: string; full_name: string | null; avatar_url: string | null };
+  const names = new Map<string, Person>(((ppl ?? []) as Person[]).map((p) => [p.id, p] as [string, Person]));
   const missing = [...new Set(entries.map((e) => e.actor).filter((a): a is string => !!a && !names.has(a)))];
   if (missing.length) {
     const { data: extra } = await db.from("profiles").select("id, full_name, avatar_url").in("id", missing);
-    (extra ?? []).forEach((p) => names.set(p.id, p));
+    ((extra ?? []) as Person[]).forEach((p) => names.set(p.id, p));
   }
   const groups = new Map<string, typeof entries>();
   for (const e of entries) {

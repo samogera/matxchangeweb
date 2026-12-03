@@ -9,7 +9,7 @@ export default async function RecordActivity({ id }: { id: string }) {
   if (!rows?.length) return null;
   const ids = [...new Set(rows.map((r) => r.actor).filter(Boolean))] as string[];
   const { data: ppl } = ids.length ? await db.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
-  const names = new Map((ppl ?? []).map((p: { id: string; full_name: string | null }) => [p.id, p.full_name ?? "A team member"]));
+  const names = new Map<string, string>((ppl ?? []).map((p: { id: string; full_name: string | null }) => [p.id, p.full_name ?? "A team member"] as [string, string]));
   const at = (iso: string) => new Date(iso).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" });
   return (
     <section className="card no-print" style={{ marginTop: "1rem" }}>
