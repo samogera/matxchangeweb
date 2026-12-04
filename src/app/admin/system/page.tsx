@@ -58,7 +58,7 @@ export default async function System() {
           </section>
         ))}
       </div>
-      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page: <a href="/status" target="_blank" rel="noreferrer">matxchange.co.ke/status</a> (updated every 10 minutes). Payment checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
+      <p className="muted" style={{ fontSize: "var(--step--1)", margin: ".25rem 0 1.25rem" }}>Public status page: <a href="https://samogera.github.io/matxchange_status/" target="_blank" rel="noreferrer">samogera.github.io/matxchange_status</a> (checked every 5 minutes from GitHub, so it works even when this site is down). Payment checks confirm the provider can be reached; whether payouts can actually run also depends on the keys below.</p>
       <div className="insights" style={{ marginBottom: "1rem" }}>
         <div className={`insight ${bad ? "bad" : "good"}`}><div className="k">Background jobs</div><div className="v">{ok} healthy calls, {bad} failed</div><p>in the last hour</p></div>
         <div className={`insight ${h.payouts_stuck ? "bad" : "good"}`}><div className="k">Payouts</div><div className="v">{h.payouts_stuck ?? 0} stuck</div><p>{h.payouts_queued ?? 0} queued, {h.payouts_failed ?? 0} failed</p></div>
