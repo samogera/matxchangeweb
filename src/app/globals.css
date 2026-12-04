@@ -876,6 +876,8 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .rolecard:hover { transform: translateY(-1px); border-color: #cfc9c3; background: #fff; }
 .rolecard[aria-checked="true"] { border-color: #232125; background: #fff; box-shadow: 0 10px 22px -16px rgba(35,33,37,.45); }
 .rolecard[aria-checked="true"] b::after { content: none; }
+.rolegrid .rolecard { align-content: start; gap: .35rem; padding: 1rem 1rem 1.05rem; min-height: 104px; }
+.rolegrid .rolecard b { padding-right: 1.9rem; font-size: var(--step-0); line-height: 1.25; }
 .rc-ic { width: 34px; height: 34px; border-radius: 10px; background: #f1ede8; color: #5a2c05; display: grid; place-items: center; margin-bottom: .35rem; }
 .rc-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .rc-ic.lg { width: 46px; height: 46px; border-radius: 14px; } .rc-ic.lg svg { width: 22px; height: 22px; }
@@ -919,7 +921,7 @@ button.linklike:hover { background: none; color: var(--copper-deep); border: 0; 
 .help-card dt { color: var(--muted); } .help-card dd { margin: 0; font-weight: 600; }
 .help-cta { justify-self: start; font-weight: 700; font-size: .9rem; color: var(--ink); text-decoration: none; padding: .55rem .95rem; border-radius: 99px; border: 1px solid var(--line-strong); }
 .help-cta:hover { background: var(--sunken); color: var(--ink); }
-@media (max-width: 560px) { .authx-card { padding: 1.35rem; border-radius: 18px; } .help-fab { right: 1rem; bottom: 1rem; } .help-panel, .help-hint { right: 1rem; } }
+@media (max-width: 560px) { .authx-card { padding: 1.35rem; border-radius: 18px; } .help-fab { right: 1rem; bottom: 1rem; } .help-panel, .help-hint { right: 1rem; } .help-hint { display: none; } }
 
 /* ───────── Fleet manager dashboard (bento) ───────── */
 .fx { display: grid; gap: 1rem; }
