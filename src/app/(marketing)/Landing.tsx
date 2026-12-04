@@ -145,6 +145,25 @@ const SOCIAL = [
 function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
+  // In-page links scroll smoothly and keep the address clean (matxchange.co.ke, not matxchange.co.ke/#how).
+  useEffect(() => {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const id = a.getAttribute("href")!.slice(1);
+      const el = id === "top" ? document.body : document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+      else el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (id === "main") (el as HTMLElement).focus?.({ preventScroll: true });
+      history.replaceState(null, "", location.pathname + location.search);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
