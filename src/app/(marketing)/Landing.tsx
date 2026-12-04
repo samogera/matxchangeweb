@@ -147,7 +147,13 @@ function useReveal<T extends HTMLElement>() {
   const [on, setOn] = useState(false);
   // In-page links scroll smoothly and keep the address clean (matxchange.co.ke, not matxchange.co.ke/#how).
   useEffect(() => {
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    // Arriving from another page as /#solutions: scroll there once the page has laid out, then tidy the address.
+    if (location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const go = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
+      requestAnimationFrame(go); setTimeout(go, 350);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest?.("a[href^='#']") as HTMLAnchorElement | null;
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
