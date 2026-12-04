@@ -59,7 +59,7 @@ export default function RolePage({ r }: { r: Role }) {
       <section className="rp-faq">
         <h2>{r.faqTitle}</h2>
         {r.faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
-        <div className="rp-ask"><div><b>Have another question?</b><span>Our team in Nairobi usually replies within a working day.</span></div><Link className="rp-bt sm" href="/#contact">Contact us</Link></div>
+        <div className="rp-ask"><div><b>Have another question?</b><span>Our team in Nairobi usually replies within a working day.</span></div><Link className="rp-bt sm lt" href="/#contact">Contact us <span aria-hidden="true">→</span></Link></div>
       </section>
       <RoleFooter line={r.endLine} cta={r.cta} href={r.signup} />
     </>

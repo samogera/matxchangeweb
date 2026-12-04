@@ -1,10 +1,13 @@
 import Link from "next/link";
 
-export default function RoleFooter({ line, cta, href }: { line: string; cta: string; href: string }) {
+export default function RoleFooter({ line, cta, href, sub = "Join the collectors, yards, recyclers and producers building Kenya's circular economy on MatXchange." }: { line: string; cta: string; href: string; sub?: string }) {
   return (
     <footer className="rp-foot">
       <div className="rp-wrap">
-        <div className="rp-foot-cta"><h2>{line}</h2><Link className="rp-bt lt" href={href}>{cta}</Link></div>
+        <div className="rp-foot-cta">
+          <div><h2>{line}</h2><p>{sub}</p></div>
+          <div className="rp-foot-ctas"><Link className="rp-bt lt" href={href}>{cta} <span aria-hidden="true">→</span></Link><Link className="rp-ghost" href="/#contact">Talk to our team</Link></div>
+        </div>
         <div className="rp-foot-cols">
           <div><b>Solutions</b><Link href="/collectors">Collectors</Link><Link href="/yards">Yards &amp; aggregators</Link><Link href="/recyclers">Recyclers</Link><Link href="/producers">Producers &amp; PROs</Link><Link href="/counties">Counties &amp; NEMA</Link></div>
           <div><b>Platform</b><Link href="/waste-management-platform-kenya">Platform overview</Link><Link href="/pricing">Pricing</Link><a href="/status">System status</a><Link href="/login">Log in</Link></div>
