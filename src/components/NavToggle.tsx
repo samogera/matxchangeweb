@@ -8,6 +8,8 @@ export default function NavToggle() {
   const path = usePathname();
 
   useEffect(() => setOpen(false), [path]);
+  // Never leave the page scroll-locked when this unmounts (e.g. leaving the app for the public site).
+  useEffect(() => () => document.documentElement.classList.remove("nav-open"), []);
   useEffect(() => {
     document.documentElement.classList.toggle("nav-open", open);
     if (!open) return;

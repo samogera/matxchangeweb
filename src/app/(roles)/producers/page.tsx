@@ -3,10 +3,11 @@ import RolePage from "../RolePage";
 import { ROLES } from "../content";
 
 export const metadata: Metadata = {
-  title: "Producers and PROs: EPR credits backed by delivered tonnage",
-  description: "EPR credits tied to material that was collected, weighed and delivered in Kenya, with certificates and impact data for reporting.",
+  title: "EPR compliance in Kenya: credits backed by real tonnage",
+  description: "Meet Extended Producer Responsibility (EPR) obligations in Kenya with credits and certificates traced to delivered, weighed material. For producers and PROs.",
   alternates: { canonical: "/producers" },
-  openGraph: { title: "Producers and PROs: EPR credits backed by delivered tonnage | MatXchange", description: "EPR credits tied to material that was collected, weighed and delivered in Kenya, with certificates and impact data for reporting.", url: "https://matxchange.co.ke/producers" },
+  openGraph: { type: "website", title: "EPR compliance in Kenya: credits backed by real tonnage | MatXchange", description: "Meet Extended Producer Responsibility (EPR) obligations in Kenya with credits and certificates traced to delivered, weighed material. For producers and PROs.", url: "https://matxchange.co.ke/producers", siteName: "MatXchange", locale: "en_KE" },
+  twitter: { card: "summary_large_image", title: "EPR compliance in Kenya: credits backed by real tonnage | MatXchange", description: "Meet Extended Producer Responsibility (EPR) obligations in Kenya with credits and certificates traced to delivered, weighed material. For producers and PROs." },
 };
 
 export default function Page() {

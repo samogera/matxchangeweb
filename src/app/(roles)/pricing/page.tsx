@@ -3,9 +3,11 @@ import Link from "next/link";
 import RoleFooter from "../Footer";
 
 export const metadata: Metadata = {
-  title: "Pricing: plans for yards, recyclers and producers",
+  title: "Pricing: MatXchange plans for yards, recyclers and producers",
   description: "Starter, Growth and Enterprise plans for MatXchange, quoted to your size and paid online by card or mobile money. Free for collectors.",
   alternates: { canonical: "/pricing" },
+  openGraph: { type: "website", title: "Pricing | MatXchange", description: "Starter, Growth and Enterprise plans for MatXchange, quoted to your size and paid online by card or mobile money. Free for collectors.", url: "https://matxchange.co.ke/pricing", siteName: "MatXchange", locale: "en_KE" },
+  twitter: { card: "summary_large_image", title: "Pricing | MatXchange", description: "Plans quoted to your size, paid by card or mobile money. Free for collectors." },
 };
 
 const Tick = () => <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
@@ -22,8 +24,18 @@ const FAQ: [string, string][] = [
 ];
 
 export default function Pricing() {
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://matxchange.co.ke/" },
+        { "@type": "ListItem", position: 2, name: "Pricing", item: "https://matxchange.co.ke/pricing" } ] },
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section className="rp-hero">
         <h1 style={{ fontWeight: 700 }}>Choose your plan</h1>
         <p>Tell us your size and we&apos;ll send a quote you can pay online by card or mobile money. Already on MatXchange? Request a plan under Plan &amp; billing in your account.</p>

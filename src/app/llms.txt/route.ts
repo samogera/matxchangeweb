@@ -1,4 +1,5 @@
 import { FAQ } from "../(marketing)/faq";
+import { ROLES } from "../(roles)/content";
 
 // A plain-text brief for AI assistants and answer engines (llmstxt.org).
 export const dynamic = "force-static";
@@ -23,6 +24,12 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 
 ## Key pages
 - [Home](${base}/): overview, how it works, contact form
+- [For collectors](${base}/collectors): sell recyclables to any yard and get paid to mobile money when weighed; free
+- [For yards and aggregators](${base}/yards): weigh-ins, receipts, collector payouts, stock and selling to recyclers
+- [For recyclers](${base}/recyclers): buy verified, sorted material with chain of custody to each weigh-in
+- [For producers and PROs](${base}/producers): EPR credits and certificates backed by delivered tonnage
+- [For counties and NEMA](${base}/counties): waste reports, network map and audit trails
+- [Pricing](${base}/pricing): Starter (up to 5 team members), Growth and Enterprise, quoted on request; free for collectors
 - [Waste management platform for Kenya](${base}/waste-management-platform-kenya): what MatXchange does for each role, how it works, FAQ
 - [Refund and Cancellation Policy](${base}/refunds)
 - [Choosing your role](${base}/help/roles)
@@ -34,6 +41,9 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 
 ## FAQ
 ${FAQ.map(([q, a]) => `### ${q}\n${a}`).join("\n\n")}
+
+## Questions by role
+${Object.values(ROLES).map((r) => `### ${r.tag}\n${r.faq.map(([q, a]) => `- **${q}** ${a}`).join("\n")}`).join("\n\n")}
 
 ## Contact
 hello@matxchange.co.ke · https://www.linkedin.com/company/matxchangeltd · https://x.com/matxchange

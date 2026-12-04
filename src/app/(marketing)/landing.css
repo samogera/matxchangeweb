@@ -91,7 +91,7 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 
 /* solutions */
 .mx-sol { display: flex; gap: 16px; }
-.mx-solcard { all: unset; box-sizing: border-box; position: relative; overflow: hidden; border-radius: 24px; cursor: pointer; height: 400px; flex: 1 1 0; min-width: 180px;
+.mx-solcard { display: block; box-sizing: border-box; color: inherit !important; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; position: relative; overflow: hidden; border-radius: 24px; cursor: pointer; height: 400px; flex: 1 1 0; min-width: 180px;
   border: 1.5px solid rgba(255,255,255,.08); box-shadow: 0 16px 40px -30px rgba(0,0,0,.45);
   transition: flex-grow .55s cubic-bezier(.4,0,.2,1), box-shadow .4s, border-color .4s; }
 .mx-solcard.open { flex-grow: 2.6; border-color: rgba(143,199,154,.55); box-shadow: 0 34px 70px -26px rgba(0,0,0,.55); }

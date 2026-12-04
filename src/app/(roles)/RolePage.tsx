@@ -11,7 +11,20 @@ const Arrow = () => <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 1
 
 /** A role's public page: hero, feature cards, the steps on a chalkboard, questions. */
 export default function RolePage({ r }: { r: Role }) {
-  const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const url = `https://matxchange.co.ke/${r.slug}`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url, url, name: r.h1, description: r.lede, inLanguage: "en-KE", isPartOf: { "@id": "https://matxchange.co.ke/#site" }, about: { "@id": "https://matxchange.co.ke/#org" } },
+      { "@type": "Service", name: `MatXchange for ${r.tag.replace(/^For /, "")}`, serviceType: "Waste traceability software", description: r.lede, url, areaServed: { "@type": "Country", name: "Kenya" },
+        provider: { "@type": "Organization", "@id": "https://matxchange.co.ke/#org", name: "MatXchange", url: "https://matxchange.co.ke" },
+        audience: { "@type": "BusinessAudience", audienceType: r.tag.replace(/^For /, "") } },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://matxchange.co.ke/" },
+        { "@type": "ListItem", position: 2, name: r.tag.replace(/^For /, "").replace(/^./, (c) => c.toUpperCase()), item: url } ] },
+      { "@type": "FAQPage", mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    ],
+  };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

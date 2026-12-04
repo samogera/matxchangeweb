@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Cabin_Sketch } from "next/font/google";
 import "./roles.css";
+import ScrollUnlock from "@/components/ScrollUnlock";
 
 const chalk = Cabin_Sketch({ subsets: ["latin"], weight: ["700"], variable: "--font-chalk", display: "swap" });
 

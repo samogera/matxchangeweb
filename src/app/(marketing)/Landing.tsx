@@ -9,13 +9,13 @@ import { FAQ } from "./faq";
 const SITE = "https://matxchange.co.ke";
 
 const SOLUTIONS = [
-  { title: "Collectors", img: "/brand/sol-collector.webp", alt: "Waste collector carrying bags of sorted recyclables through a city street",
+  { title: "Collectors", href: "/collectors", img: "/brand/sol-collector.webp", alt: "Waste collector carrying bags of sorted recyclables through a city street",
     text: "Log every kilogram you collect, build a verified track record, and get paid instantly by mobile money, no middlemen, no waiting." },
-  { title: "Aggregators", img: "/brand/sol-aggregator.webp", alt: "Aggregator moving a bulk bag of recyclables at night",
+  { title: "Aggregators", href: "/yards", img: "/brand/sol-aggregator.webp", alt: "Aggregator moving a bulk bag of recyclables at night",
     text: "Coordinate collection routes, consolidate volumes, and hand recyclers fully transparent, auditable records, every batch traceable to its source." },
-  { title: "Recyclers", img: "/brand/sol-recycler.webp", alt: "Sorted cardboard at a recycling-only collection point",
+  { title: "Recyclers", href: "/recyclers", img: "/brand/sol-recycler.webp", alt: "Sorted cardboard at a recycling-only collection point",
     text: "Secure a steady, verified supply of sorted material and follow every truck from the yard to your gate." },
-  { title: "Organizations", img: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=640&q=65", alt: "Team reviewing sustainability data together in a bright office",
+  { title: "Organizations", href: "/producers", img: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=640&q=65", alt: "Team reviewing sustainability data together in a bright office",
     text: "Make data-driven ESG decisions, meet EPR obligations, and demonstrate verified impact with audit-ready circular-economy data." },
 ];
 
@@ -188,6 +188,9 @@ export default function Landing() {
   const waste = useCount(22000, oppOn), recycled = useCount(4, oppOn), biz = useCount(120, oppOn), value = useCount(700, oppOn);
 
   useEffect(() => {
+    // A scroll lock left over from the app's phone menu must never freeze this page.
+    document.documentElement.classList.remove("nav-open");
+    document.documentElement.style.overflow = ""; document.body.style.overflow = "";
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -277,10 +280,15 @@ export default function Landing() {
 
         <section id="solutions" className="mx-section">
           <h2 className="mx-h2">Built for <span className="green">every stakeholder</span></h2>
-          <p className="mx-sub">Matxchange gives every player in Kenya&apos;s waste economy the tools to log, verify, and get paid. Tap a card to explore.</p>
+          <p className="mx-sub">Matxchange gives every player in Kenya&apos;s waste economy the tools to log, verify, and get paid. Tap a card to see how it works for you.</p>
           <div ref={solRef} className={`mx-sol reveal ${solOn ? "on" : ""}`}>
             {SOLUTIONS.map((s, i) => (
-              <button type="button" key={s.title} className={`mx-solcard ${open === i ? "open" : ""}`} onClick={() => setOpen(i)} aria-expanded={open === i}>
+              <Link href={s.href} key={s.title} className={`mx-solcard ${open === i ? "open" : ""}`}
+                onClick={(e) => {
+                  // Phones and touch screens go straight to the page; on a laptop the first click opens the card and the next one follows the link.
+                  const touch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 920px)").matches;
+                  if (!touch && open !== i) { e.preventDefault(); setOpen(i); }
+                }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.img} alt={s.alt} loading="lazy" />
                 <span className="shade" />
@@ -288,7 +296,7 @@ export default function Landing() {
                   <span className="head"><span className="t">{s.title}</span><span className="go" aria-hidden="true">&#8599;</span></span>
                   <span className="desc">{s.text}</span>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
