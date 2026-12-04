@@ -73,10 +73,11 @@ export default function Signup() {
           <div className="rolegrid" role="radiogroup" aria-label="What best describes you?">
             {ROLE_CHOICES.map((r) => (
               <button key={r.key} type="button" role="radio" aria-checked={who === r.key} className="rolecard" onClick={() => setWho(r.key)}>
-                <b>{r.label}</b><span>{r.blurb}</span><span className="rc-ck" aria-hidden="true" />
+                <b>{r.label}</b><span className="rc-ck" aria-hidden="true" />
               </button>
             ))}
           </div>
+          {(() => { const c = ROLE_CHOICES.find((x) => x.key === who); return c ? <p className="role-desc" aria-live="polite" key={c.key}><b>{c.label}:</b> {c.blurb}</p> : null; })()}
           <button className="big" onClick={() => { setMsg(null); setStep(1); }}>Continue</button>
         </div>
       ) : (
