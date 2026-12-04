@@ -54,7 +54,8 @@
   padding: clamp(20px,4vw,40px) clamp(16px,4vw,48px) clamp(64px,8vw,88px); }
 .rp-board-in { max-width: 1000px; margin: 0 auto; }
 .rp-chalkbit { position: absolute; right: clamp(16px,3vw,40px); bottom: 10px; width: clamp(80px,10vw,120px); height: auto; pointer-events: none; }
-.rp-doodle { position: absolute; top: clamp(18px,3vw,36px); right: clamp(18px,4vw,52px); width: clamp(60px,9vw,110px); height: auto; fill: none; stroke: rgba(244,242,236,.85); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; filter: url(#rp-chalky); opacity: .9; }
+.rp-doodle { position: absolute; top: clamp(18px,3vw,36px); right: clamp(18px,4vw,52px); width: clamp(60px,9vw,110px); height: auto; fill: none; stroke: rgba(244,242,236,.85); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; filter: url(#rp-chalky); opacity: .9; }
+.rp-doodle-t { fill: rgba(244,242,236,.85); stroke: none; font-family: var(--font-chalk), 'Cabin Sketch', cursive; font-size: 12.5px; letter-spacing: .5px; }
 @media (max-width: 600px) { .rp-doodle { width: 54px; top: 14px; right: 14px; } }
 .rolepg .rp-chalk { font-family: var(--font-chalk), "Plus Jakarta Sans", cursive; color: rgba(244,242,236,.92); text-shadow: 0 0 2px rgba(255,255,255,.35); }
 .rp-board h2 { margin: 0 0 40px; padding-right: 110px; font-size: clamp(32px,4.6vw,56px); line-height: 1.05; font-weight: 700; }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import RoleFooter from "./Footer";
-import { ROLE_ICON } from "@/lib/roles";
+import Doodle from "./doodles";
 
 export type Role = {
   slug: string; icon: string; tag: string; h1: string; lede: string; cta: string; signup: string; img?: string; alt?: string;
@@ -53,7 +53,7 @@ export default function RolePage({ r }: { r: Role }) {
           <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
             <filter id="rp-chalky"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" /></filter>
           </svg>
-          <svg className="rp-doodle" viewBox="0 0 24 24" aria-hidden="true"><path d={ROLE_ICON[r.icon]} /></svg>
+          <Doodle icon={r.icon} />
           <div className="rp-board-in">
             <h2 className="rp-chalk">{r.stepsTitle}</h2>
             <ol className={`rp-sn${r.steps.length === 3 ? " s3" : ""}`}>
