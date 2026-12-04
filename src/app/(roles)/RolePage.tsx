@@ -30,7 +30,7 @@ export default function RolePage({ r }: { r: Role }) {
 
       <section className="rp-feats rp-wrap">
         <h2 className="rp-h2">{r.featsTitle}</h2>
-        <ul className="rp-fc" style={{ "--c": r.feats.length === 4 ? 4 : 3 } as React.CSSProperties}>
+        <ul className={`rp-fc n${r.feats.length}`} style={{ "--c": r.feats.length === 4 ? 4 : 3 } as React.CSSProperties}>
           {r.feats.map(([t, p], i) => <li key={t} className={`c${i % 6}`}><Arrow /><h3>{t}</h3><p>{p}</p></li>)}
         </ul>
       </section>

@@ -44,8 +44,9 @@
 .rp-fc .c0 { background: #E9E4F5; } .rp-fc .c1 { background: #F1ECE4; } .rp-fc .c2 { background: #1C1A17; color: #FBF9F5; } .rp-fc .c2 p { color: #CFC8BB; }
 .rp-fc .c3 { background: #E7EEE3; } .rp-fc .c4 { background: #FBEFD9; } .rp-fc .c5 { background: #EEF0F3; }
 .rp-fc p { color: var(--body); }
-@media (max-width: 960px) { .rp-fc { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 600px) { .rp-fc { grid-template-columns: minmax(0,1fr); } .rp-fc li { min-height: 0; } .rp-fc li:nth-child(n) { transform: none; } }
+.rp-fc.n5 { grid-template-columns: repeat(6, minmax(0,1fr)); } .rp-fc.n5 li { grid-column: span 2; } .rp-fc.n5 li:nth-child(n+4) { grid-column: span 3; }
+@media (max-width: 960px) { .rp-fc, .rp-fc.n5 { grid-template-columns: repeat(2, minmax(0,1fr)); } .rp-fc.n5 li, .rp-fc.n5 li:nth-child(n+4) { grid-column: auto; } .rp-fc.n5 li:last-child { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .rp-fc, .rp-fc.n5 { grid-template-columns: minmax(0,1fr); } .rp-fc.n5 li:last-child { grid-column: auto; } .rp-fc li { min-height: 0; } .rp-fc li:nth-child(n) { transform: none; } }
 
 /* chalkboard steps: a real slate in a wooden frame */
 .rp-board { position: relative; margin-top: clamp(40px,6vw,60px); border-style: solid; border-width: 44px;
