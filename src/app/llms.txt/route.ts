@@ -29,6 +29,7 @@ Collectors, yards and aggregators, recyclers, producers and PROs, drivers, and c
 - [For recyclers](${base}/recyclers): buy verified, sorted material with chain of custody to each weigh-in
 - [For producers and PROs](${base}/producers): EPR credits and certificates backed by delivered tonnage
 - [For counties and NEMA](${base}/counties): waste reports, network map and audit trails
+- [Open source and open data](${base}/open-source): MatXchange is open source (AGPL-3.0, owned by Matxchange Ltd, code at https://github.com/samogera/matxchangeweb); free CSV/JSON open data at ${base}/api/open-data/tonnage.csv, materials.csv and epr-certificates.csv
 - [Pricing](${base}/pricing): Starter (up to 5 team members), Growth and Enterprise, quoted on request; free for collectors
 - [Waste management platform for Kenya](${base}/waste-management-platform-kenya): what MatXchange does for each role, how it works, FAQ
 - [Refund and Cancellation Policy](${base}/refunds)

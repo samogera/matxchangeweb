@@ -2,6 +2,13 @@
   "name": "matxchange-web",
   "private": true,
   "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "description": "Open-source waste traceability for Kenya's recycling chain",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/samogera/matxchangeweb.git"
+  },
+  "homepage": "https://matxchange.co.ke",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

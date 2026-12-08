@@ -1,96 +1,95 @@
 # MatXchange
 
-MatXchange records recyclables from the scale to the recycler. It weighs material on signed IoT scales and pays collectors on M-Pesa. It then batches, sells and verifies the stock, and issues EPR credits with a full evidence trail.
+**Open-source waste traceability for Kenya's recycling chain.** MatXchange records recyclables from the scale to the recycler: collectors are weighed and paid by mobile money, yards batch and sell verified stock, recyclers see where material came from, producers prove Extended Producer Responsibility (EPR) with evidence, and counties see what is collected and recovered.
 
-Stack: **Next.js 15** (this folder, deployed on Vercel) + **Supabase** (Postgres with row-level security, Auth, Edge Functions, Vault, Cron, Realtime). It replaces the earlier Frappe/ERPNext server.
+- Live service: https://matxchange.co.ke
+- Open source and open data: https://matxchange.co.ke/open-source
+- Status: https://matxchange.co.ke/status
+- Licence: [GNU AGPL-3.0-or-later](LICENSE) (code) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (documentation and open data)
+- Owner: **Matxchange Ltd**, Kenya. See [OWNERSHIP.md](OWNERSHIP.md).
 
-Design doc: https://claude.ai/artifact/A7JsTdJvyiL9qtEHWRYBLc
+## Why it exists
+
+Most of Kenya's recyclables are collected by informal waste pickers who sell by the kilo to scrap yards, with no receipt, no price record and no proof of where material went. That makes it hard for collectors to prove income, for yards to sell to formal recyclers, and for producers to meet EPR duties under the Sustainable Waste Management Act, 2022. MatXchange gives every kilogram a weighed, timestamped, photographed record that travels with it. See [docs/SDG.md](docs/SDG.md) for how this maps to the Sustainable Development Goals.
+
+## What it does
+
+| Who | Where | What they do |
+|---|---|---|
+| Collector | /me | Logs pickups with photo and location, sees receipts and earnings, gets paid to mobile money. Free. |
+| Yard or aggregator | /yard, /org | Weigh-in (signed scale or manual), receipts, collector payouts, stock, batches, trips, selling to recyclers |
+| Recycler | /buyer | Marketplace bids, inbound trucks, delivery confirmation, chain of custody to each weigh-in |
+| Producer or PRO | /producer | EPR credits and certificates traced to delivered, weighed material |
+| County or NEMA | /reports | Waste reports, network map, aggregate statistics |
+| Auditor | /audit | Trace any batch to every receipt; append-only activity log |
+| Anyone | /open-source, /api/open-data | Open data downloads (CSV, JSON) |
+
+## How it is built
 
 ```
-src/                 Next.js app (App Router, server actions, @supabase/ssr)
-supabase/
-  migrations/        1 schema · 2 functions · 3 RLS · 4 Vault/cron · 5 hardening · 6 admin · 7-8 fleet & trips · 9 wallet · 10-12 reports & map
-  functions/         payouts-dispatch · mpesa-result · scale-ingest · sms-dispatch · invite-member
-  seed.sql           material catalogue
-  tests/             flow_test.sql (13 checks) and logistics_test.sql (5 checks)
-bridge/              example scale-bridge signer (port to ESP32 / tablet)
+src/                  Next.js 15 app (App Router, React 19, server actions)
+supabase/migrations/  PostgreSQL schema, functions and row-level security, in order
+supabase/functions/   Edge functions (Deno): payments, payouts, scale readings, email, invites
+supabase/tests/       SQL tests for the money and logistics flows
+bridge/               Example scale bridge that signs readings (port to an ESP32 or tablet)
+docs/                 Architecture, self-hosting, data, standards, privacy and safety, SDGs
 ```
 
-## Live services
+Core stack, all open source: **Next.js** (MIT), **PostgreSQL** (PostgreSQL licence), **Supabase** (Apache-2.0, self-hostable), **Leaflet** (BSD-2) with **OpenStreetMap** data (ODbL). Optional services: Paystack (payments), Resend (email), Vercel (hosting). Each one can be replaced or switched off; see [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
 
-| Piece | Where | Status |
-|---|---|---|
-| Database | Supabase project `matxchange` (`mbmpayfkgkfutdpuwmyo`, eu-central-1) | Migrations 1–5 and seed applied |
-| Edge functions | same project | All 5 deployed |
-| Cron | `payouts-dispatch` and `sms-dispatch` every minute, `prune-readings` nightly | Running |
-| Web app | Vercel, imported from this repo | See *Deploy* |
-
-No tokens live in env vars or in this repo. The cron and Daraja-callback tokens are generated inside Supabase Vault and checked in the database.
-
-## Portals
-
-| Role | Home | What they do |
-|---|---|---|
-| super_admin | /admin | Platform overview, organizations, users & roles, collectors, live fleet, payouts, marketplace, EPR registry, materials, system health |
-| org_admin | /org | Dashboard, weigh-in, batches, fleet & trip tracking, prices, sales, EPR credits, wallet, performance report, team & sites |
-| yard_operator | /yard | Weigh-in (live scale or manual), receipts, collectors, batches, trips |
-| finance | /finance | Wallet (float, M-Pesa/bank/card methods, history), payout approvals, invoices |
-| driver | /drive | Current trip, one-tap status updates, GPS sharing from the phone |
-| collector | /me | Earnings wallet, receipts, M-Pesa refs, reports (phone OTP login) |
-| buyer | /buyer | Live inbound trucks, marketplace bids, orders, confirm delivery |
-| producer | /producer | EPR certificates with evidence, available verified supply |
-| regulator | /reports | Every waste report, network map (anonymous collector points) |
-| auditor | /audit | Trace a batch to every receipt, append-only audit log |
-
-Everyone can file a waste report at /reports/new (step-by-step, tap to answer). The public landing page is at / with SEO metadata, an Open Graph image, robots.txt and sitemap.xml.
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Rules the database enforces
 
 - Prices come from the server price list. The browser never sends an amount.
 - A scale reading must be HMAC-signed and under 30 minutes old, and can be used once. Manual weights are flagged.
 - A weigh-in is idempotent on a device-generated UUID, so an offline resend never creates a second receipt.
-- Each receipt gets one payout. Payouts above the org limit need a second person (maker-checker).
-- Posted lines cannot be edited. Corrections are reversals, allowed only before the money has gone.
+- Each receipt gets one payout. Payouts above the organization's limit need a second person (maker-checker).
+- Posted lines can't be edited. Corrections are reversals, allowed only before the money has gone.
 - A batch becomes an EPR credit only after delivery is confirmed, and only once. Each credit carries a SHA-256 evidence hash.
-- Org admins cannot switch on their own payouts or change their own plan.
-- The audit log is append-only.
+- Row-level security: every organization sees only its own records.
+- The activity (audit) log is append-only.
 
-## Deploy
+## Run it yourself
 
-### Vercel (one time)
-1. In Vercel, go to **Add New → Project** and import `samogera/matxchangeweb`. The framework is detected as Next.js and the root is this folder.
-2. Add the environment variables, or connect the Supabase integration to the project:
-   - `NEXT_PUBLIC_SUPABASE_URL=https://mbmpayfkgkfutdpuwmyo.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_3bsvg2-ijWCpSB4U7MiH2A_0GG40pKf`
-3. Deploy. Every push to `main` deploys again.
+Quick start against your own Supabase project (cloud or self-hosted):
 
-### Supabase Auth (one time, in the dashboard)
-- **URL configuration:** set Site URL to your Vercel URL, and add `https://<your-domain>/auth/callback` to the redirect URLs.
-- **Email templates, Invite user:** point the link to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite`.
-- **Phone provider:** turn on Phone auth with an SMS provider, needed for collector and operator OTP sign-in.
-- **Make yourself super admin:** sign up once, then run
-  `update profiles set role = 'super_admin' where id = (select id from auth.users where email = 'you@example.com');`
-
-### M-Pesa and SMS (when credentials are ready)
-Set these under **Edge Functions → Secrets**:
-```
-DARAJA_ENV=sandbox|production
-DARAJA_CONSUMER_KEY  DARAJA_CONSUMER_SECRET  DARAJA_B2C_SHORTCODE
-DARAJA_INITIATOR_NAME  DARAJA_SECURITY_CREDENTIAL   # initiator password encrypted with Safaricom's cert
-AT_USERNAME  AT_API_KEY  AT_SENDER_ID(optional)      # Africa's Talking
-```
-Until these are set, payouts and SMS wait in their queues and nothing is lost. Payouts also only go out for orgs a super admin has switched on in /admin.
-
-### Local development
-```
-cp .env.example .env.local
+```bash
+git clone https://github.com/samogera/matxchangeweb.git
+cd matxchangeweb
+cp .env.example .env.local        # set your Supabase URL and anon/publishable key
 npm install
-npm run dev
+npx supabase db push              # or run supabase/migrations/*.sql in order, then supabase/seed.sql
+npm run dev                       # http://localhost:3000
 ```
 
-## Not built yet
-- USSD balance check (Africa's Talking USSD → `v_collector_earnings`)
-- Nightly M-Pesa Transaction Status reconcile for payouts stuck in `processing`
-- Frappe import script (collectors, prices, opening stock)
-- Photo capture to Storage on weigh-in, plus a service worker for an offline app shell
-- Stellar anchoring of `batches.evidence_hash`
+Then make yourself super admin after signing up once:
+
+```sql
+update profiles set role = 'super_admin' where id = (select id from auth.users where email = 'you@example.com');
+```
+
+Full guide, including running everything on your own servers with no third-party services: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
+
+## Data out
+
+- **Open data** (no sign-in, CSV or JSON): `/api/open-data/materials`, `/api/open-data/tonnage`, `/api/open-data/epr-certificates`. Add `.csv` or `.json`.
+- **Your organization's records** (signed in): `/api/export?dataset=receipts|batches|epr-credits&format=csv|json`, plus the Excel report in Reports.
+
+See [docs/DATA.md](docs/DATA.md).
+
+## Contributing, conduct and security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose changes
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other, and how to report harassment
+- [SECURITY.md](SECURITY.md): report vulnerabilities privately
+- [docs/PRIVACY_AND_SAFETY.md](docs/PRIVACY_AND_SAFETY.md): what personal data is held and how it is protected
+- [docs/STANDARDS.md](docs/STANDARDS.md): standards and best practices followed
+
+## Licence
+
+Copyright © 2026 Matxchange Ltd.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE).
+
+If you run a modified version as a network service, the AGPL requires you to offer your users the source of your version. The MatXchange name and logo are trademarks of Matxchange Ltd and aren't covered by the licence.

@@ -17,7 +17,7 @@ export async function middleware(req: NextRequest) {
   });
   const path = req.nextUrl.pathname;
   const open = path === "/" || path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/signup") || path.startsWith("/forgot-password")
-    || path.startsWith("/privacy") || path.startsWith("/refunds") || path.startsWith("/help") || path.startsWith("/waste-management-platform-kenya") || ["/collectors", "/yards", "/recyclers", "/producers", "/counties", "/pricing"].includes(path) || path.startsWith("/terms") || path.startsWith("/cookies")
+    || path.startsWith("/privacy") || path.startsWith("/refunds") || path.startsWith("/help") || path.startsWith("/waste-management-platform-kenya") || ["/collectors", "/yards", "/recyclers", "/producers", "/counties", "/pricing"].includes(path) || path.startsWith("/terms") || path.startsWith("/cookies") || path === "/open-source" || path.startsWith("/api/open-data/")
     || path === "/robots.txt" || path === "/sitemap.xml" || path === "/llms.txt" || path === "/api/health" || path.startsWith("/pay/") || path === "/status" || path.startsWith("/status/") || path === "/0c648dfbe7ab4ed2bb7e5588bba7e3c0.txt" || path.startsWith("/opengraph-image");
   try {
     const { data } = await db.auth.getUser();

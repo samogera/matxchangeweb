@@ -1,0 +1,61 @@
+publiccodeYmlVersion: "0.4"
+name: MatXchange
+url: "https://github.com/samogera/matxchangeweb"
+landingURL: "https://matxchange.co.ke/open-source"
+releaseDate: "2026-12-08"
+softwareVersion: "0.1.0"
+platforms:
+  - web
+categories:
+  - data-collection
+  - accounting
+  - inventory-management
+  - document-management
+developmentStatus: beta
+softwareType: "standalone/web"
+organisation:
+  name: Matxchange Ltd
+description:
+  en:
+    localisedName: MatXchange
+    shortDescription: >-
+      Open-source waste traceability for Kenya's recycling chain: weighed receipts and mobile money
+      payouts for collectors, stock and sales for yards, chain of custody for recyclers, and EPR
+      evidence for producers.
+    longDescription: >-
+      MatXchange records recyclable material from the scale to the recycler. Informal waste
+      collectors get a free account with weighed, photographed receipts and payments straight to
+      mobile money. Scrap yards and aggregators run weigh-ins, payouts, stock, batches and trips,
+      and sell verified material to recyclers on a marketplace. Recyclers see every batch's chain
+      of custody back to each weigh-in. Producers and Producer Responsibility Organisations receive
+      EPR credits and certificates backed by delivered tonnage with tamper-evident evidence hashes.
+      County governments see collection and recovery by area. The platform publishes anonymous open
+      data on recyclables collected by month, county and material. It is built on Next.js and
+      Supabase (PostgreSQL with row-level security) and can be fully self-hosted.
+    features:
+      - Weigh-in with signed scale readings or manual entry, receipts with photos
+      - Mobile money payouts to collectors with maker-checker approval
+      - Stock, batches, marketplace and delivery tracking
+      - EPR credits and certificates with SHA-256 evidence hashes
+      - Append-only activity log and full batch trace
+      - Open data API (CSV and JSON) and per-organization exports
+legal:
+  license: AGPL-3.0-or-later
+  mainCopyrightOwner: Matxchange Ltd
+  repoOwner: Matxchange Ltd
+maintenance:
+  type: internal
+  contacts:
+    - name: Samuel Ogera
+      email: hello@matxchange.co.ke
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - en
+dependsOn:
+  open:
+    - name: PostgreSQL
+      versionMin: "15"
+    - name: Supabase
+    - name: Node.js
+      versionMin: "20"
