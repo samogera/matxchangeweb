@@ -61,21 +61,21 @@ flowchart TD
   Y -->|"pays to mobile money"| C
   R --> B["Batch of sorted stock"]
   B -->|"sold on the marketplace and delivered"| RC["Recycler"]
-  RC -->|"confirms delivery"| E["EPR credit with SHA-256 evidence hash"]
+  RC -->|"confirms delivery"| E["EPR credit with tamper-evident evidence"]
   E --> P["Producer or PRO"]
   R -.-> O[("Open data and impact")]
   B -.-> O
   E -.-> O
 ```
 
-Business rules live in the database, not just the UI:
+MatXchange doesn't use blockchain. Records are tamper-evident through the database itself. Business rules live in the database, not just the UI:
 
 - Prices come from the server price list; the browser never sends an amount.
 - Scale readings are HMAC-signed, under 30 minutes old and single-use; manual weights are flagged.
 - Weigh-ins are idempotent on a device UUID, so an offline resend never creates a second receipt.
 - One payout per receipt; payouts above an organization's limit need a second person.
 - Posted lines are never edited, only reversed, and only before money has moved.
-- A batch becomes an EPR credit once, only after delivery is confirmed.
+- A batch becomes an EPR credit once, only after delivery is confirmed, with a SHA-256 fingerprint of its evidence so any change shows.
 - Row-level security on every table; the activity log is append-only.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

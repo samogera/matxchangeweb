@@ -18,4 +18,3 @@ What we plan to build next. Priorities can change as we learn from collectors, y
 ## Later
 - Integration with Kenya's EPR reporting systems as they come online.
 - Interoperable data exchange with other waste and circular-economy platforms.
-- Optional public ledger anchoring of evidence hashes.
