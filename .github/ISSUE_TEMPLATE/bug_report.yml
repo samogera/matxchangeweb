@@ -1,0 +1,44 @@
+name: Bug report
+description: Something isn't working as it should
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. **Don't include real people's names, phone numbers or ID numbers.**
+        Security problems go to SECURITY.md, not here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options: [Weigh-in and receipts, Payouts and payments, Stock, batches and marketplace, Trips and fleet, EPR credits and certificates, Waste reports, Collector app, Admin, Public website, Open data or exports, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options: [Collector, Yard operator, Organization admin, Finance, Driver, Recycler or buyer, Producer or PRO, County or regulator, Platform admin, Self-hosting developer, Visitor]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Tap …
+        3. See …
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Tecno Spark 10, Chrome 131
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else

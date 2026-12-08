@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/samogera/matxchangeweb/security/advisories/new
+    about: Please report security problems privately.
+  - name: Question or help using MatXchange
+    url: https://matxchange.co.ke/help/roles
+    about: Guides for every role. You can also email hello@matxchange.co.ke.
+  - name: Service status
+    url: https://matxchange.co.ke/status
+    about: Check whether MatXchange is having a problem right now.

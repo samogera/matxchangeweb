@@ -1,20 +1,31 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Type-check and build
     runs-on: ubuntu-latest
     env:
+      # Public values: the publishable key is safe in the browser.
       NEXT_PUBLIC_SUPABASE_URL: https://mbmpayfkgkfutdpuwmyo.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_3bsvg2-ijWCpSB4U7MiH2A_0GG40pKf
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: npm install --no-audit --no-fund
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
       - run: npm run build

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use MatXchange in research, please cite it as below."
+title: "MatXchange: open-source waste traceability for Kenya's recycling chain"
+type: software
+authors:
+  - name: "Matxchange Ltd"
+  - family-names: Ogera
+    given-names: Samuel
+repository-code: "https://github.com/samogera/matxchangeweb"
+url: "https://matxchange.co.ke"
+license: AGPL-3.0-or-later
+version: 0.1.0
+date-released: "2026-11-29"
+keywords:
+  - waste management
+  - recycling
+  - traceability
+  - extended producer responsibility
+  - circular economy
+  - Kenya
+  - digital public good

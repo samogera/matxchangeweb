@@ -1,95 +1,182 @@
+<div align="center">
+
+<a href="https://matxchange.co.ke"><img src="public/brand/mx-logo.png" alt="MatXchange" height="72"></a>
+
 # MatXchange
 
-**Open-source waste traceability for Kenya's recycling chain.** MatXchange records recyclables from the scale to the recycler: collectors are weighed and paid by mobile money, yards batch and sell verified stock, recyclers see where material came from, producers prove Extended Producer Responsibility (EPR) with evidence, and counties see what is collected and recovered.
+**Open-source waste traceability for Kenya's recycling chain.**
+Every kilogram weighed, priced, paid for and traced, from the informal collector to the recycler.
 
-- Live service: https://matxchange.co.ke
-- Open source and open data: https://matxchange.co.ke/open-source
-- Status: https://matxchange.co.ke/status
-- Licence: [GNU AGPL-3.0-or-later](LICENSE) (code) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (documentation and open data)
-- Owner: **Matxchange Ltd**, Kenya. See [OWNERSHIP.md](OWNERSHIP.md).
+[![CI](https://github.com/samogera/matxchangeweb/actions/workflows/ci.yml/badge.svg)](https://github.com/samogera/matxchangeweb/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/samogera/matxchangeweb/actions/workflows/codeql.yml/badge.svg)](https://github.com/samogera/matxchangeweb/actions/workflows/codeql.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--or--later-1C1A17)](LICENSE)
+[![Open data: CC BY 4.0](https://img.shields.io/badge/open%20data-CC%20BY%204.0-2E9F5E)](docs/DATA.md)
+[![Status](https://img.shields.io/badge/status-live-2E9F5E)](https://matxchange.co.ke/status)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-8A5A2E)](CONTRIBUTING.md)
 
-## Why it exists
+[Website](https://matxchange.co.ke) · [Impact](https://matxchange.co.ke/impact) · [Open data](https://matxchange.co.ke/open-source#data) · [Docs](docs/README.md) · [Roadmap](ROADMAP.md) · [Report a bug](https://github.com/samogera/matxchangeweb/issues/new/choose)
 
-Most of Kenya's recyclables are collected by informal waste pickers who sell by the kilo to scrap yards, with no receipt, no price record and no proof of where material went. That makes it hard for collectors to prove income, for yards to sell to formal recyclers, and for producers to meet EPR duties under the Sustainable Waste Management Act, 2022. MatXchange gives every kilogram a weighed, timestamped, photographed record that travels with it. See [docs/SDG.md](docs/SDG.md) for how this maps to the Sustainable Development Goals.
+</div>
+
+---
+
+## Contents
+
+- [Why MatXchange](#why-matxchange)
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Data and APIs](#data-and-apis)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licence and ownership](#licence-and-ownership)
+
+## Why MatXchange
+
+Most of Kenya's recyclables are collected by informal waste pickers who sell by the kilo to scrap yards, with no receipt, no posted price and no proof of where material goes. Collectors can't prove their income, yards struggle to sell to formal recyclers, and producers can't show real evidence for their Extended Producer Responsibility (EPR) duties under the Sustainable Waste Management Act, 2022.
+
+MatXchange gives every kilogram a weighed, timestamped, photographed record that travels with it, and pays the collector straight to their phone. It serves [SDG 8, 12 and 13](docs/SDG.md).
 
 ## What it does
 
-| Who | Where | What they do |
+| | Who | What they get |
 |---|---|---|
-| Collector | /me | Logs pickups with photo and location, sees receipts and earnings, gets paid to mobile money. Free. |
-| Yard or aggregator | /yard, /org | Weigh-in (signed scale or manual), receipts, collector payouts, stock, batches, trips, selling to recyclers |
-| Recycler | /buyer | Marketplace bids, inbound trucks, delivery confirmation, chain of custody to each weigh-in |
-| Producer or PRO | /producer | EPR credits and certificates traced to delivered, weighed material |
-| County or NEMA | /reports | Waste reports, network map, aggregate statistics |
-| Auditor | /audit | Trace any batch to every receipt; append-only activity log |
-| Anyone | /open-source, /api/open-data | Open data downloads (CSV, JSON) |
+| ♻️ | **Collectors** | Free account. Log pickups with photo and location, weighed receipts at posted prices, payment to mobile money, a monthly earnings record |
+| 🏭 | **Yards and aggregators** | Weigh-in from a signed scale or by hand, receipts with photo and location, collector payouts with maker-checker approval, stock, batches, trips, selling to recyclers |
+| 🔁 | **Recyclers** | Marketplace bids, inbound trucks on a live map, delivery confirmation, chain of custody back to every weigh-in |
+| 🏷️ | **Producers and PROs** | EPR credits and certificates backed by delivered, verified tonnage, and a yearly EPR compliance report |
+| 🏛️ | **Counties** | Waste reports routed to the right handler by county, a network map and aggregate statistics |
+| 🔍 | **Auditors** | Trace any batch to every receipt; append-only activity log |
+| 🌍 | **Anyone** | Free open data in CSV and JSON |
 
-## How it is built
+## How it works
 
+```mermaid
+flowchart LR
+  C[Collector] -- sells by the kilo --> Y[Yard / aggregator]
+  Y -- signed scale reading, photo, location --> R[(Receipt)]
+  Y -- mobile money payout --> C
+  R --> B[Batch]
+  B -- marketplace sale + delivery --> RC[Recycler]
+  RC -- confirms delivery --> E[EPR credit + SHA-256 evidence hash]
+  E --> P[Producer / PRO]
+  R & B & E --> O[(Open data + impact)]
 ```
-src/                  Next.js 15 app (App Router, React 19, server actions)
-supabase/migrations/  PostgreSQL schema, functions and row-level security, in order
-supabase/functions/   Edge functions (Deno): payments, payouts, scale readings, email, invites
-supabase/tests/       SQL tests for the money and logistics flows
-bridge/               Example scale bridge that signs readings (port to an ESP32 or tablet)
-docs/                 Architecture, self-hosting, data, standards, privacy and safety, SDGs
-```
 
-Core stack, all open source: **Next.js** (MIT), **PostgreSQL** (PostgreSQL licence), **Supabase** (Apache-2.0, self-hostable), **Leaflet** (BSD-2) with **OpenStreetMap** data (ODbL). Optional services: Paystack (payments), Resend (email), Vercel (hosting). Each one can be replaced or switched off; see [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
+Business rules live in the database, not just the UI:
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Prices come from the server price list; the browser never sends an amount.
+- Scale readings are HMAC-signed, under 30 minutes old and single-use; manual weights are flagged.
+- Weigh-ins are idempotent on a device UUID, so an offline resend never creates a second receipt.
+- One payout per receipt; payouts above an organization's limit need a second person.
+- Posted lines are never edited, only reversed, and only before money has moved.
+- A batch becomes an EPR credit once, only after delivery is confirmed.
+- Row-level security on every table; the activity log is append-only.
 
-## Rules the database enforces
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- Prices come from the server price list. The browser never sends an amount.
-- A scale reading must be HMAC-signed and under 30 minutes old, and can be used once. Manual weights are flagged.
-- A weigh-in is idempotent on a device-generated UUID, so an offline resend never creates a second receipt.
-- Each receipt gets one payout. Payouts above the organization's limit need a second person (maker-checker).
-- Posted lines can't be edited. Corrections are reversals, allowed only before the money has gone.
-- A batch becomes an EPR credit only after delivery is confirmed, and only once. Each credit carries a SHA-256 evidence hash.
-- Row-level security: every organization sees only its own records.
-- The activity (audit) log is append-only.
+## Tech stack
 
-## Run it yourself
+| Layer | Technology |
+|---|---|
+| Web app | [Next.js 15](https://nextjs.org) (App Router, React 19, server actions), TypeScript, plain CSS |
+| Data | [PostgreSQL](https://www.postgresql.org) via [Supabase](https://supabase.com): row-level security, Auth, Storage, Realtime, Edge Functions (Deno), Cron |
+| Maps | [Leaflet](https://leafletjs.com) with [OpenStreetMap](https://www.openstreetmap.org) |
+| Optional services | Paystack (payments and payouts), Resend (email), Vercel (hosting) — all replaceable, see [self-hosting](docs/SELF_HOSTING.md) |
 
-Quick start against your own Supabase project (cloud or self-hosted):
+## Getting started
+
+**Requirements:** Node.js 20 or newer, and a Supabase project (cloud or [self-hosted](https://supabase.com/docs/guides/self-hosting)).
 
 ```bash
 git clone https://github.com/samogera/matxchangeweb.git
 cd matxchangeweb
-cp .env.example .env.local        # set your Supabase URL and anon/publishable key
+cp .env.example .env.local      # add your Supabase URL and anon/publishable key
 npm install
-npx supabase db push              # or run supabase/migrations/*.sql in order, then supabase/seed.sql
-npm run dev                       # http://localhost:3000
+npx supabase db push            # applies supabase/migrations in order (or run them by hand)
+psql "$DATABASE_URL" -f supabase/seed.sql   # material catalogue
+npm run dev                     # http://localhost:3000
 ```
 
-Then make yourself super admin after signing up once:
+Sign up once, then make yourself super admin:
 
 ```sql
-update profiles set role = 'super_admin' where id = (select id from auth.users where email = 'you@example.com');
+update profiles set role = 'super_admin'
+ where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-Full guide, including running everything on your own servers with no third-party services: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the app with hot reload |
+| `npm run typecheck` | Type-check the whole project |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
 
-## Data out
+Running it for a county, cooperative or NGO on your own servers: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
 
-- **Open data** (no sign-in, CSV or JSON): `/api/open-data/materials`, `/api/open-data/tonnage`, `/api/open-data/epr-certificates`. Add `.csv` or `.json`.
-- **Your organization's records** (signed in): `/api/export?dataset=receipts|batches|epr-credits&format=csv|json`, plus the Excel report in Reports.
+## Project structure
 
-See [docs/DATA.md](docs/DATA.md).
+```
+matxchangeweb/
+├── src/
+│   ├── app/                  # Routes: one folder per portal (yard, org, me, buyer, producer, admin, reports…)
+│   │   ├── (marketing)/      # Public home page
+│   │   ├── (roles)/          # Public role pages and pricing
+│   │   ├── (legal)/          # Privacy, terms, impact, open source, help
+│   │   └── api/              # open-data, export, health
+│   ├── components/           # Shared UI
+│   └── lib/                  # Supabase clients, formatting, navigation, data helpers
+├── supabase/
+│   ├── migrations/           # Schema, functions and row-level security, applied in order
+│   ├── functions/            # Edge functions: scale-ingest, paystack, payouts-dispatch, email
+│   ├── tests/                # SQL tests for money and logistics flows
+│   └── seed.sql              # Material catalogue
+├── bridge/                   # Example scale bridge that signs readings
+├── docs/                     # Architecture, self-hosting, data, standards, privacy, SDGs
+└── public/                   # Static assets and the mirrored status page
+```
 
-## Contributing, conduct and security
+## Data and APIs
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to propose changes
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other, and how to report harassment
-- [SECURITY.md](SECURITY.md): report vulnerabilities privately
-- [docs/PRIVACY_AND_SAFETY.md](docs/PRIVACY_AND_SAFETY.md): what personal data is held and how it is protected
-- [docs/STANDARDS.md](docs/STANDARDS.md): standards and best practices followed
+| What | Where | Format |
+|---|---|---|
+| Open data, no account | `/api/open-data/{materials,tonnage,totals,epr-certificates}` | CSV or JSON, CC BY 4.0 |
+| Your organization's records | `/api/export?dataset={receipts,batches,epr-credits}&format=csv` | CSV or JSON |
+| Full report | Reports → Download Excel | Office Open XML |
+| Everything you can see | Supabase PostgREST API, under row-level security | JSON |
 
-## Licence
+Open data never contains people, phone numbers, ID numbers or single transactions. See [docs/DATA.md](docs/DATA.md).
 
-Copyright © 2026 Matxchange Ltd.
+## Documentation
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE).
+| Guide | For |
+|---|---|
+| [Docs index](docs/README.md) | Start here |
+| [Architecture](docs/ARCHITECTURE.md) | How the pieces fit |
+| [Self-hosting](docs/SELF_HOSTING.md) | Running your own copy on open components |
+| [Data](docs/DATA.md) | Data model, open data, exports |
+| [Privacy and safety](docs/PRIVACY_AND_SAFETY.md) | Personal data, moderation, harm prevention |
+| [Standards](docs/STANDARDS.md) | Open standards and best practices |
+| [SDGs](docs/SDG.md) | Impact and the Sustainable Development Goals |
+| [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) | What's next and what changed |
 
-If you run a modified version as a network service, the AGPL requires you to offer your users the source of your version. The MatXchange name and logo are trademarks of Matxchange Ltd and aren't covered by the licence.
+## Contributing
+
+Contributions are welcome: bug reports, docs, translations and code. Read [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and see [SUPPORT.md](SUPPORT.md) for where to ask questions. Project decisions are explained in [GOVERNANCE.md](GOVERNANCE.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Licence and ownership
+
+Copyright © 2026 [Matxchange Ltd](OWNERSHIP.md), Kenya.
+
+Code: [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified version as a network service, you must offer your users its source. Documentation and open data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The MatXchange name and logo are trademarks of Matxchange Ltd and aren't covered by the licence.
+
+If you use MatXchange in research, please cite it ([CITATION.cff](CITATION.cff)).
+
+<div align="center"><sub>Built in Nairobi for the people who do Kenya's recycling.</sub></div>
