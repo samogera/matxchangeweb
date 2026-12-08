@@ -42,28 +42,30 @@ MatXchange gives every kilogram a weighed, timestamped, photographed record that
 
 ## What it does
 
-| | Who | What they get |
-|---|---|---|
-| ♻️ | **Collectors** | Free account. Log pickups with photo and location, weighed receipts at posted prices, payment to mobile money, a monthly earnings record |
-| 🏭 | **Yards and aggregators** | Weigh-in from a signed scale or by hand, receipts with photo and location, collector payouts with maker-checker approval, stock, batches, trips, selling to recyclers |
-| 🔁 | **Recyclers** | Marketplace bids, inbound trucks on a live map, delivery confirmation, chain of custody back to every weigh-in |
-| 🏷️ | **Producers and PROs** | EPR credits and certificates backed by delivered, verified tonnage, and a yearly EPR compliance report |
-| 🏛️ | **Counties** | Waste reports routed to the right handler by county, a network map and aggregate statistics |
-| 🔍 | **Auditors** | Trace any batch to every receipt; append-only activity log |
-| 🌍 | **Anyone** | Free open data in CSV and JSON |
+| Who | What they get |
+| --- | --- |
+| **Collectors** | Free account. Log pickups with photo and location, weighed receipts at posted prices, payment to mobile money, a monthly earnings record |
+| **Yards and aggregators** | Weigh-in from a signed scale or by hand, receipts with photo and location, collector payouts with maker-checker approval, stock, batches, trips, selling to recyclers |
+| **Recyclers** | Marketplace bids, inbound trucks on a live map, delivery confirmation, chain of custody back to every weigh-in |
+| **Producers and PROs** | EPR credits and certificates backed by delivered, verified tonnage, and a yearly EPR compliance report |
+| **Counties** | Waste reports routed to the right county, agency or waste company ([apply to receive reports](https://matxchange.co.ke/report-partners)), a network map and aggregate statistics |
+| **Auditors** | Trace any batch to every receipt; append-only activity log |
+| **Anyone** | Free open data in CSV and JSON |
 
 ## How it works
 
 ```mermaid
-flowchart LR
-  C[Collector] -- sells by the kilo --> Y[Yard / aggregator]
-  Y -- signed scale reading, photo, location --> R[(Receipt)]
-  Y -- mobile money payout --> C
-  R --> B[Batch]
-  B -- marketplace sale + delivery --> RC[Recycler]
-  RC -- confirms delivery --> E[EPR credit + SHA-256 evidence hash]
-  E --> P[Producer / PRO]
-  R & B & E --> O[(Open data + impact)]
+flowchart TD
+  C["Collector"] -->|"sells material by the kilo"| Y["Yard or aggregator"]
+  Y -->|"weighs it: signed scale, photo, location"| R[("Receipt")]
+  Y -->|"pays to mobile money"| C
+  R --> B["Batch of sorted stock"]
+  B -->|"sold on the marketplace and delivered"| RC["Recycler"]
+  RC -->|"confirms delivery"| E["EPR credit with SHA-256 evidence hash"]
+  E --> P["Producer or PRO"]
+  R -.-> O[("Open data and impact")]
+  B -.-> O
+  E -.-> O
 ```
 
 Business rules live in the database, not just the UI:

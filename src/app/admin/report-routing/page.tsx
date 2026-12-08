@@ -45,16 +45,39 @@ async function removeRoute(_: ActionState, f: FormData): Promise<ActionState> {
   return { ok: "Removed" };
 }
 
+async function decide(_: ActionState, f: FormData): Promise<ActionState> {
+  "use server";
+  const db = await supabaseServer();
+  const id = String(f.get("id"));
+  if (f.get("decision") === "approve") {
+    const org = String(f.get("org") ?? "") || null;
+    const { error } = await db.rpc("approve_report_partner", { p_id: id, p_org: org });
+    if (error) return { error: error.message };
+    revalidatePath("/admin/report-routing");
+    return { ok: `Approved. Now invite ${String(f.get("email"))} from Users & roles so they can sign in.` };
+  }
+  const { data: { user } } = await db.auth.getUser();
+  const { error } = await db.from("report_partner_applications").update({ status: "declined", decided_by: user?.id, decided_at: new Date().toISOString() }).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/admin/report-routing");
+  return { ok: "Declined" };
+}
+
+type App = { id: string; org_name: string; partner_type: string; country: string; areas: string[]; waste_types: string[] | null; contact_name: string; contact_email: string; contact_phone: string | null; message: string | null; created_at: string };
+const PTYPE: Record<string, string> = { county: "County government", national_agency: "National agency", waste_company: "Waste company", ngo: "NGO or community group", other: "Other" };
+
 type Route = { id: string; county: string; waste_types: string[] | null; note: string | null; active: boolean; organizations: { name: string; kind: string } | null };
 
 export default async function ReportRouting() {
   await requirePortal("/admin");
   const db = await supabaseServer();
-  const [{ data: routes }, { data: orgs }, { data: unassigned }] = await Promise.all([
+  const [{ data: routes }, { data: orgs }, { data: unassigned }, { data: apps }] = await Promise.all([
     db.from("report_routes").select("id, county, waste_types, note, active, organizations(name, kind)").order("county"),
     db.from("organizations").select("id, name, kind").not("is_demo", "is", true).neq("kind", "platform").order("name"),
     db.from("waste_reports").select("county").is("assigned_org_id", null).neq("status", "closed"),
+    db.from("report_partner_applications").select("*").eq("status", "pending").order("created_at"),
   ]);
+  const pending = (apps ?? []) as App[];
   const rs = (routes ?? []) as unknown as Route[];
   const covered = new Set(rs.filter((r) => r.active).map((r) => r.county));
   const waiting = new Map<string, number>();
@@ -68,6 +91,32 @@ export default async function ReportRouting() {
         update the report, and the reporter is told. MatXchange only steps in when a county has nobody set up.
         To add a handler, first create them as an organization (kind &ldquo;County government&rdquo; for a county, any kind for a contractor) and invite their staff.
       </p>
+
+      <p className="muted">Partners apply at <a href="/report-partners" target="_blank">matxchange.co.ke/report-partners</a>. Share that link with counties, agencies, waste companies and NGOs.</p>
+
+      {pending.length > 0 && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Applications waiting ({pending.length})</h2>
+          {pending.map((a) => (
+            <div key={a.id} style={{ borderTop: "1px solid var(--line)", padding: ".8rem 0" }}>
+              <b>{a.org_name}</b> <span className="muted">· {PTYPE[a.partner_type] ?? a.partner_type} · {a.country}</span>
+              <div className="cell-sub">Covers {a.areas.join(", ")} · {a.waste_types?.join(", ") ?? "all waste"}</div>
+              <div className="cell-sub">{a.contact_name} · {a.contact_email}{a.contact_phone ? ` · ${a.contact_phone}` : ""}</div>
+              {a.message && <p style={{ margin: ".4rem 0" }}>{a.message}</p>}
+              <ActionForm action={decide} submit="Approve">
+                <input type="hidden" name="id" value={a.id} /><input type="hidden" name="decision" value="approve" /><input type="hidden" name="email" value={a.contact_email} />
+                <label>Organization
+                  <select name="org" defaultValue="">
+                    <option value="">Create a new one</option>
+                    {(orgs ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                </label>
+              </ActionForm>
+              <ActionForm action={decide} submit="Decline" variant="danger"><input type="hidden" name="id" value={a.id} /><input type="hidden" name="decision" value="decline" /></ActionForm>
+            </div>
+          ))}
+        </div>
+      )}
 
       {waiting.size > 0 && (
         <div className="card" role="status">

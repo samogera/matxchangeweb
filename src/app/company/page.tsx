@@ -8,7 +8,7 @@ import Plate from "@/components/Plate";
 
 export const metadata = { title: "Organization profile" };
 
-const KIND: Record<string, string> = { yard: "Recovery yard", aggregator: "Aggregator", recycler: "Recycler", producer: "Producer or PRO", county: "County government", regulator: "Regulator" };
+const KIND: Record<string, string> = { yard: "Recovery yard", aggregator: "Aggregator", recycler: "Recycler", producer: "Producer or PRO", county: "County government", waste_partner: "Waste partner", regulator: "Regulator" };
 
 type Org = { id: string; name: string; kind: string; county: string | null; phone: string | null; email: string | null; website: string | null; address: string | null;
   contact_name: string | null; logo_path: string | null; open_hours: string | null; created_at: string; has_fleet: boolean };

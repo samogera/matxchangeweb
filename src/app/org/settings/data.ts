@@ -1,7 +1,7 @@
 import { requirePortal } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export const KIND: Record<string, string> = { yard: "Recovery yard", aggregator: "Aggregator", recycler: "Recycler", producer: "Producer or PRO", county: "County government", regulator: "Regulator" };
+export const KIND: Record<string, string> = { yard: "Recovery yard", aggregator: "Aggregator", recycler: "Recycler", producer: "Producer or PRO", county: "County government", waste_partner: "Waste partner", regulator: "Regulator" };
 export const COUNTIES = ["Nairobi", "Kiambu", "Machakos", "Kajiado", "Mombasa", "Kisumu", "Nakuru", "Uasin Gishu", "Kilifi", "Kwale", "Nyeri", "Murang'a", "Meru", "Embu", "Kakamega", "Bungoma", "Kericho", "Kisii", "Laikipia", "Narok", "Other"];
 export const ROLES = ["org_admin", "yard_operator", "fleet_manager", "finance", "auditor", "driver"];
 export const ROLE: Record<string, [string, string]> = {
