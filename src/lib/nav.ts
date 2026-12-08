@@ -33,7 +33,7 @@ export const ADMIN_NAV: NavItem[] = [
   ["/admin/fleet", "Live fleet", "market"], ["/admin/payouts", "Payouts", "payouts"],
   ["/admin/marketplace", "Marketplace", "sales"], ["/admin/epr", "EPR registry", "epr"], ["/admin/carbon", "Carbon credits", "epr"],
   ["#", "Platform"],
-  ["/reports", "Waste reports", "epr"], ["/map", "Network map", "orgs"], ["/admin/materials", "Materials", "materials"],
+  ["/reports", "Waste reports", "epr"], ["/admin/report-routing", "Report routing", "orgs"], ["/map", "Network map", "orgs"], ["/admin/materials", "Materials", "materials"],
   ["/admin/system", "System health", "system"], ["/audit", "Activity", "receipts"],
 ];
 

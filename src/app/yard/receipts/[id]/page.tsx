@@ -1,4 +1,5 @@
 import PickupEvidence from "@/components/PickupEvidence";
+import WeighInEvidence from "@/components/WeighInEvidence";
 import RecordActivity from "@/components/RecordActivity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,6 +56,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
+      <WeighInEvidence collectionId={id} />
       <PickupEvidence collectionId={id} />
       <RecordActivity id={id} />
     </>

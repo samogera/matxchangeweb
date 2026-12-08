@@ -2381,3 +2381,19 @@ html { color-scheme: only light; }
 
 .role-desc { margin: .25rem 0 0; padding: .8rem 1rem; border-radius: 14px; background: #f6f3ef; color: var(--graphite-2, #4a453d); font-size: var(--step--1); line-height: 1.45; animation: rise .3s ease both; }
 .role-desc b { color: var(--ink); font-weight: 700; }
+
+/* Checkbox grids (report routing) */
+.chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin-top: 6px; }
+.chk { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: .95em; }
+.chk input { width: 18px; height: 18px; margin: 0; flex: none; }
+fieldset { border: 1px solid var(--line, #E7E2DA); border-radius: 12px; padding: 12px 14px 14px; margin: 0; }
+fieldset legend { font-weight: 600; padding: 0 6px; }
+
+/* Impact page live numbers */
+.impact-nums { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.impact-nums li { border: 1px solid var(--line, #E7E2DA); border-radius: 14px; padding: 14px 16px; background: #fff; }
+.impact-nums b { display: block; font-size: 1.5em; line-height: 1.2; }
+.impact-nums span { color: var(--muted, #6f685d); font-size: .92em; }
+.wi-evidence { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, #FBFAF7); }
+.wi-evidence > b { display: block; margin-bottom: .6rem; }
+.wi-evidence .lpk-geo { margin: 0; }

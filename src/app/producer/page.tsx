@@ -42,6 +42,7 @@ export default async function Producer() {
         </section>
       </div>
 
+      <p><a className="btn secondary" href="/producer/epr-report">EPR compliance report (PDF)</a></p>
       <h2>Your certificates</h2>
       <div className="card scroll">
         <table>

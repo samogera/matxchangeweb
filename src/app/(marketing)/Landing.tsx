@@ -26,7 +26,7 @@ const STEPS = [
     icon: <><circle cx="6" cy="7" r="2.4" /><circle cx="18" cy="7" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8 8.2l3 8M16 8.2l-3 8M8.4 7h7.2" /></> },
   { n: "03", t: "Verify", d: "Every kilo keeps its weigh-in, photo and location on record, so anyone can audit it.", tone: "amber",
     icon: <><path d="M12 3l6 2.5v5c0 3.5-2.5 5.8-6 7-3.5-1.2-6-3.5-6-7v-5z" /><path d="M12 8v4l2.5 1.5" /></> },
-  { n: "04", t: "Measure", d: "Real-time dashboards show kilograms collected, payouts made, and tokens minted, live impact data.", tone: "mint",
+  { n: "04", t: "Measure", d: "Live dashboards show kilograms by material, collectors paid, money paid out and CO₂e avoided.", tone: "mint",
     icon: <path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7" /> },
 ];
 
@@ -42,7 +42,6 @@ const PARTNERS = [
   { k: "gallant" },
   { k: "tef", src: "/brand/partner-tef.webp", alt: "The Tony Elumelu Foundation", h: 44, w: 84 },
   { k: "kawr", src: "/brand/partner-kawr.webp", alt: "KAWR", h: 50, w: 56 },
-  { k: "frappe", src: "/brand/partner-frappe.webp", alt: "Frappe", h: 28, w: 52 },
 ];
 
 // Hand-drawn style scenes for mission, problem and vision. A turbulence filter gives the ink a sketched wobble.
@@ -145,31 +144,6 @@ const SOCIAL = [
 function useReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
-  // In-page links scroll smoothly and keep the address clean (matxchange.co.ke, not matxchange.co.ke/#how).
-  useEffect(() => {
-    // Arriving from another page as /#solutions: scroll there once the page has laid out, then tidy the address.
-    if (location.hash) {
-      const id = decodeURIComponent(location.hash.slice(1));
-      const go = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
-      requestAnimationFrame(go); setTimeout(go, 350);
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest?.("a[href^='#']") as HTMLAnchorElement | null;
-      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const id = a.getAttribute("href")!.slice(1);
-      const el = id === "top" ? document.body : document.getElementById(id);
-      if (!el) return;
-      e.preventDefault();
-      if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
-      else el.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (id === "main") (el as HTMLElement).focus?.({ preventScroll: true });
-      history.replaceState(null, "", location.pathname + location.search);
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
-
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -202,6 +176,37 @@ function useCount(target: number, run: boolean) {
 const Arrow = ({ up }: { up?: boolean }) => <span aria-hidden="true" className={up ? "mx-arr up" : "mx-arr"}>&#8594;</span>;
 
 export default function Landing() {
+  // Live impact totals: shown only once real (non-demo) weigh-ins exist.
+  const [live, setLive] = useState<{ kg: number; collectors: number; kes_paid: number; co2e_avoided_kg: number } | null>(null);
+  useEffect(() => {
+    fetch("/api/open-data/totals.json").then((r) => (r.ok ? r.json() : null)).then((j) => { const t = j?.data?.[0]; if (t && Number(t.kg) > 0) setLive(t); }).catch(() => {});
+  }, []);
+
+  // In-page links scroll smoothly and keep the address clean (matxchange.co.ke, not matxchange.co.ke/#how).
+  useEffect(() => {
+    // Arriving from another page as /#solutions: scroll there once the page has laid out, then tidy the address.
+    if (location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const go = () => document.getElementById(id)?.scrollIntoView({ block: "start" });
+      requestAnimationFrame(go); setTimeout(go, 350);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const id = a.getAttribute("href")!.slice(1);
+      const el = id === "top" ? document.body : document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+      else el.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (id === "main") (el as HTMLElement).focus?.({ preventScroll: true });
+      history.replaceState(null, "", location.pathname + location.search);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   const dark = false; // light only, even when the browser forces dark mode
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(1);
@@ -274,7 +279,7 @@ export default function Landing() {
             <img src="/brand/hero-planetb.webp" srcSet="/brand/hero-planetb-640.webp 640w, /brand/hero-planetb.webp 1125w" sizes="(max-width: 900px) 92vw, 560px" alt="Protester holding a hand-painted sign reading There is No Planet B" fetchPriority="high" width={1125} height={750} />
             <div className="mx-banner-shade" />
             <ul className="mx-banner-tags">
-              <li><span style={{ background: "#5FBF7A" }} />Verified on-chain</li>
+              <li><span style={{ background: "#5FBF7A" }} />Tamper-evident records</li>
               <li><span style={{ background: "#F0A940" }} />Instant mobile money payouts</li>
               <li><span style={{ background: "#7FB0E8" }} />Full material traceability</li>
             </ul>
@@ -340,6 +345,9 @@ export default function Landing() {
               <div className="tile full"><div className="num mint">${value}M+</div><p>In unlockable circular-economy value by 2030, the prize Matxchange is built to capture.</p></div>
             </div>
             <p className="mx-source">Source: Kenya Investment Authority, Waste Management &amp; Circular Economy Investment Prospectus, 2026</p>
+            {live && (
+              <p className="mx-live"><span className="dot" aria-hidden="true" />So far on MatXchange: <b>{Number(live.kg).toLocaleString("en-KE")} kg</b> recorded · <b>{Number(live.collectors).toLocaleString("en-KE")}</b> collectors paid · <b>KES {Number(live.kes_paid).toLocaleString("en-KE")}</b> paid to collectors · <b>{Number(live.co2e_avoided_kg).toLocaleString("en-KE")} kg</b> CO₂e avoided. <Link href="/impact">How we measure</Link></p>
+            )}
           </div>
         </section>
 
@@ -380,6 +388,14 @@ export default function Landing() {
                   <p>{d}</p>
                 </article>
               ))}
+            </div>
+            <div className="mx-founder">
+              <div className="mx-founder-pic" aria-hidden="true">SO</div>
+              <div>
+                <h3>Founded by Samuel Ogera</h3>
+                <p>Software engineer and climate entrepreneur in Nairobi. Tony Elumelu Foundation Entrepreneur (2025), student at African Leadership University, and former Stellar East Africa community manager. He built MatXchange to give informal collectors a record of every kilo they sell.</p>
+                <p className="mx-recog">Backed by the Tony Elumelu Foundation and the Stellar Community Fund · <Link href="/impact">How we measure impact</Link> · <Link href="/open-source">Open source</Link></p>
+              </div>
             </div>
           </div>
         </section>
@@ -433,7 +449,7 @@ export default function Landing() {
               <div><h3>Platform</h3><Link href="/waste-management-platform-kenya">Platform overview</Link><Link href="/pricing">Pricing</Link><a href="#how">How It Works</a><a href="#solutions">Solutions</a><a href="#about">About</a><Link href="/login">Log In</Link></div>
               <div><h3>Solutions</h3><Link href="/collectors">Collectors</Link><Link href="/yards">Yards &amp; aggregators</Link><Link href="/recyclers">Recyclers</Link><Link href="/producers">Producers &amp; PROs</Link><Link href="/counties">Counties &amp; NEMA</Link></div>
               <div><h3>Get Started</h3><Link href="/signup">Sign Up</Link><a href="#contact">Contact Us</a><a href="mailto:hello@matxchange.co.ke">Email us</a></div>
-              <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/refunds">Refund Policy</Link><Link href="/open-source">Open source and open data</Link><Link href="/cookies">Cookie Policy</Link><a href="/status">System status</a><CookieSettingsLink className="mx-footbtn" /></div>
+              <div><h3>Legal</h3><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/refunds">Refund Policy</Link><Link href="/open-source">Open source and open data</Link><Link href="/impact">Impact</Link><Link href="/cookies">Cookie Policy</Link><a href="/status">System status</a><CookieSettingsLink className="mx-footbtn" /></div>
             </div>
           </div>
           <div className="mx-foot-bottom">

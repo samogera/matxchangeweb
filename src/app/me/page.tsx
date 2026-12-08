@@ -42,6 +42,12 @@ export default async function MyEarnings() {
     byMat.set(k, { kg: v.kg + Number(l.weight_kg), cents: v.cents + Number(l.amount_cents) });
   }));
   const mats = [...byMat.entries()].sort((a, b) => b[1].cents - a[1].cents);
+  // Earnings month by month (last 6 months), so a collector can see their income change over time.
+  const monthKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" }).slice(0, 7);
+  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i)); return d.toLocaleDateString("en-CA").slice(0, 7); });
+  const byMonth = new Map<string, number>(months.map((m) => [m, 0]));
+  posted.forEach((r) => { const k = monthKey(r.posted_at); if (byMonth.has(k)) byMonth.set(k, byMonth.get(k)! + Number(r.total_cents)); });
+  const maxM = Math.max(1, ...byMonth.values());
   const maxC = Math.max(1, ...mats.map(([, v]) => v.cents));
   const totalKg = posted.reduce((a, r) => a + Number(r.total_kg), 0);
   type CP = { id: string; payout_method: string; mpesa_phone: string | null; phone: string; bank_name: string | null; bank_account_last4: string | null; card_brand: string | null };
@@ -96,6 +102,18 @@ export default async function MyEarnings() {
             ))}
             {!mats.length && <p className="muted">Sell at a MatXchange yard and your earnings by material show here.</p>}
           </div>
+        </section>
+        <section className="card">
+          <h2 style={{ marginTop: 0 }}>Your earnings by month</h2>
+          <div className="bars">
+            {[...byMonth.entries()].map(([m, c]) => (
+              <div key={m} className="b">
+                <div className="row1"><span>{new Date(m + "-15").toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</span><b>{kes(c)}</b></div>
+                <div className="rail"><span style={{ width: `${(100 * c) / maxM}%` }} /></div>
+              </div>
+            ))}
+          </div>
+          <p className="muted" style={{ marginBottom: 0 }}>A record of your income you can show a bank, a SACCO or a lender.</p>
         </section>
       </div>
       <div className="split">

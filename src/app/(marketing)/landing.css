@@ -413,3 +413,17 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-faq summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .mx-faq details p { margin: 0 0 1.2rem; max-width: 68ch; opacity: .8; line-height: 1.6; }
 .mx-foot-brand .mx-foot-addr a { color: inherit; text-decoration: none; } .mx-foot-brand .mx-foot-addr a:hover { text-decoration: underline; }
+
+/* Founder */
+.mx-founder { display: grid; grid-template-columns: auto 1fr; gap: clamp(18px,3vw,32px); align-items: center; max-width: 860px; margin: clamp(32px,5vw,56px) auto 0;
+  background: var(--L1); border: 1px solid var(--border); border-radius: 26px; padding: clamp(22px,3vw,34px); }
+.mx-founder-pic { width: clamp(84px,10vw,112px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg,#2a2620,#5a4a35); color: #F4EFE6; font-weight: 700; font-size: clamp(26px,3vw,34px); letter-spacing: .02em; overflow: hidden; }
+.mx-founder-pic img { width: 100%; height: 100%; object-fit: cover; }
+.mx-founder h3 { margin: 0 0 8px; font-size: clamp(20px,2.2vw,24px); }
+.mx-founder p { margin: 0; color: var(--body); line-height: 1.65; }
+.mx-founder .mx-recog { margin-top: 12px; font-size: 14.5px; color: var(--muted, #6f685d); }
+.mx-founder .mx-recog a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .mx-founder { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+.mx-live { margin: 18px auto 0; max-width: 860px; text-align: center; font-size: 15px; line-height: 1.6; color: var(--body); }
+.mx-live .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3FAE6A; margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 0 4px rgba(63,174,106,.18); }
+.mx-live a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

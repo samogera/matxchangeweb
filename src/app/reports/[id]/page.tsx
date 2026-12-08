@@ -26,11 +26,12 @@ export default async function ReportDetail({ params }: { params: Promise<{ id: s
   if (!r) notFound();
   const [{ data: events }, { data: orgs }] = await Promise.all([
     db.from("report_events").select("id, status, label, at").eq("report_id", id).order("at"),
-    db.from("organizations").select("id, name").in("kind", ["yard", "aggregator", "recycler", "county"]).order("name"),
+    db.from("organizations").select("id, name, kind").not("is_demo", "is", true).neq("kind", "platform").order("name"),
   ]);
   const idx = REPORT_STEPS.findIndex((s) => s[0] === r.status);
   const ev = (events ?? []) as { id: number; status: string | null; label: string; at: string }[];
-  const reviewer = ["super_admin", "regulator"].includes(me.role) || (r.assigned_org_id && r.assigned_org_id === me.org_id && me.role === "org_admin");
+  const canAssign = ["super_admin", "regulator"].includes(me.role);
+  const reviewer = canAssign || (r.assigned_org_id && r.assigned_org_id === me.org_id);
 
   return (
     <>
@@ -90,12 +91,14 @@ export default async function ReportDetail({ params }: { params: Promise<{ id: s
                     {REPORT_STEPS.slice(1).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                   </select>
                 </label>
-                <label>Assign to
-                  <select name="assign" defaultValue={r.assigned_org_id ?? ""}>
-                    <option value="">Keep as is</option>
-                    {(orgs ?? []).map((o: { id: string; name: string }) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                  </select>
-                </label>
+                {canAssign && (
+                  <label>Assign to
+                    <select name="assign" defaultValue={r.assigned_org_id ?? ""}>
+                      <option value="">Keep as is</option>
+                      {(orgs ?? []).map((o: { id: string; name: string }) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <label>Note for the timeline<input name="note" placeholder="e.g. County crew cleared the site" /></label>
               </ActionForm>
             </section>

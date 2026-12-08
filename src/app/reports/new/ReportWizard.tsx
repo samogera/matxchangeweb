@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { COUNTIES_AZ } from "@/lib/counties";
 
 const KINDS: [string, string, string][] = [
   ["illegal_dumping", "Illegal dumping", "Waste left where it shouldn't be"],
@@ -14,7 +15,7 @@ const KINDS: [string, string, string][] = [
 const TYPES = ["Plastics", "Paper & cardboard", "Metals", "Glass", "E-waste", "Organics", "Textiles", "Rubble", "Mixed"];
 const AMOUNTS = ["A few bags", "A handcart", "A pickup load", "A truckload", "More than a truck"];
 const URGENCY: [string, string][] = [["low", "Can wait"], ["normal", "This week"], ["high", "Urgent"]];
-const COUNTIES = ["Nairobi", "Kiambu", "Machakos", "Kajiado", "Mombasa", "Kisumu", "Nakuru", "Other"];
+const COUNTIES = COUNTIES_AZ;
 
 type S = { kind: string; types: string[]; amount: string; urgency: string; county: string; place: string; lat: number | null; lng: number | null; note: string };
 
@@ -100,7 +101,10 @@ export default function ReportWizard() {
             {locating ? "Finding you…" : s.lat != null ? `Location captured (${s.lat.toFixed(4)}, ${s.lng?.toFixed(4)})` : "Use my current location"}
           </button>
           <div className="q">County</div>
-          <div className="choice">{COUNTIES.map((c) => <button key={c} type="button" aria-pressed={s.county === c} onClick={() => up({ county: c })}>{c}</button>)}</div>
+          <select aria-label="County" style={{ width: "100%" }} value={s.county} onChange={(e) => up({ county: e.target.value })}>
+            {COUNTIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9em" }}>We send your report to whoever handles waste in this county.</p>
           <div className="q">Place name (optional)</div>
           <input style={{ width: "100%" }} value={s.place} onChange={(e) => up({ place: e.target.value })} placeholder="e.g. Behind Dandora stage, near the market" />
         </>

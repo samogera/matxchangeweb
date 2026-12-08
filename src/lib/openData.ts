@@ -10,9 +10,17 @@ export const DATASETS: Record<string, { fn: string; title: string; about: string
     about: "Kilograms bought from collectors, per month, county and material, with the number of collections and CO2e avoided. Cells built from fewer than 3 collections are withheld. Optional ?from=YYYY-MM-DD&to=YYYY-MM-DD.",
     columns: ["month", "county", "material_code", "material", "kg", "collections", "co2e_avoided_kg"],
   },
+  totals: {
+    fn: "open_data_totals", title: "Impact totals",
+    about: "Running totals across MatXchange: kilograms collected, collections, collectors paid, materials, counties, KES paid to collectors, CO2e avoided and the average a collector earns per month.",
+    columns: ["kg", "collections", "collectors", "materials", "counties", "kes_paid", "co2e_avoided_kg", "avg_monthly_kes_per_collector", "since", "updated_at"],
+  },
   "epr-certificates": {
     fn: "open_data_epr_certificates", title: "Issued EPR certificates",
     about: "Certificate number, issue date, total kilograms and the evidence hash, so anyone can check a certificate is genuine.",
     columns: ["certificate_no", "issued_at", "total_kg", "evidence_hash"],
   },
 };
+
+export type Totals = { kg: number; collections: number; collectors: number; materials: number; counties: number; kes_paid: number;
+  co2e_avoided_kg: number; avg_monthly_kes_per_collector: number | null; since: string | null; updated_at: string };

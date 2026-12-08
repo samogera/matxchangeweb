@@ -44,6 +44,33 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
   const [err, setErr] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [queued, setQueued] = useState(0);
+  // Evidence for the receipt: photos of the load on the scale and where the weigh-in happened.
+  const [shots, setShots] = useState<{ file: Blob; url: string }[]>([]);
+  const [geo, setGeo] = useState<{ lat: number; lng: number; acc: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const locate = useCallback(() => {
+    if (!("geolocation" in navigator)) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setGeo({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) }); setLocating(false); },
+      () => setLocating(false), { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 });
+  }, []);
+  useEffect(() => { locate(); }, [locate]);
+  async function addShots(list: FileList | null) {
+    if (!list) return;
+    const out: { file: Blob; url: string }[] = [];
+    for (const f of Array.from(list).slice(0, 3 - shots.length)) {
+      try {
+        const bmp = await createImageBitmap(f);
+        const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/jpeg", 0.8));
+        if (blob) out.push({ file: blob, url: URL.createObjectURL(blob) });
+      } catch { out.push({ file: f, url: URL.createObjectURL(f) }); }
+    }
+    setShots((p) => [...p, ...out].slice(0, 3));
+  }
 
   const price = useMemo(() => new Map<string, PricedMaterial>(materials.map((m) => [m.id, m] as const)), [materials]);
   const estimate = lines.reduce((s, l) => s + Math.round(l.weight_kg * (price.get(l.material_id)?.buy_cents_per_kg ?? 0)), 0);
@@ -149,6 +176,7 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
 
   async function submit() {
     if (!collector || !lines.length) return;
+    if (!shots.length && navigator.onLine) { setErr("Add a photo of the load on the scale. It goes on the receipt as evidence."); return; }
     setBusy(true);
     setErr(null);
     const p = {
@@ -178,11 +206,20 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
         const r = data as Receipt;
         setReceipt({ ...r, id: p.id, slip: slip(r.receipt_no, r.total_cents, r.payout_status) });
         if (attach.length) db.rpc("attach_pickups", { p_collection: p.id, p_ids: attach }).then(() => {}, () => {});
+        // Photos and location go on the receipt as its audit trail.
+        const paths: string[] = [];
+        for (const [i, sh] of shots.entries()) {
+          const path = `${orgId}/${p.id}/${i + 1}.jpg`;
+          const { error: upErr } = await db.storage.from("weighin-photos").upload(path, sh.file, { contentType: "image/jpeg", upsert: false });
+          if (!upErr) paths.push(path);
+        }
+        await db.rpc("attach_weighin_evidence", { p_collection: p.id, p_photo_paths: paths, p_lat: geo?.lat ?? null, p_lng: geo?.lng ?? null, p_accuracy_m: geo?.acc ?? null });
         db.functions.invoke("payouts-dispatch").catch(() => {});
       }
     }
     setLines([]);
     setReading(null);
+    setShots([]);
     setBusy(false);
   }
 
@@ -341,6 +378,29 @@ export default function WeighIn({ orgId, siteId, materials, scales, orgName, sit
               <tr className="receipt-total"><th>Total to pay</th><th className="num">{kg(lines.reduce((s, l) => s + l.weight_kg, 0))}</th><th className="num">{kes(estimate)}</th><th /></tr>
             </tbody>
           </table>
+          </div>
+          <div className="wi-evidence">
+            <b>Evidence for this receipt</b>
+            <div className="lpk-photos">
+              {shots.map((ph, i) => (
+                <span key={ph.url} className="lpk-ph">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={ph.url} alt={`Load photo ${i + 1}`} />
+                  <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => setShots((p) => p.filter((_, j) => j !== i))}>×</button>
+                </span>
+              ))}
+              {shots.length < 3 && (
+                <label className="lpk-add">
+                  <input type="file" accept="image/*" capture="environment" multiple onChange={(e) => { addShots(e.target.files); e.target.value = ""; }} />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+                  <span>{shots.length ? "Add another" : "Photo of the load"}</span>
+                </label>
+              )}
+            </div>
+            <p className={`lpk-geo${geo ? " on" : ""}`} role="status">
+              {geo ? `Location added (within about ${geo.acc} m)` : locating ? "Finding the location…" : "No location yet. The yard's address is used."}
+              {!geo && !locating && <button type="button" className="linklike" onClick={locate}>Try again</button>}
+            </p>
           </div>
           {err && <div className="msg err" role="alert">{err}</div>}
           <button className="big" style={{ marginTop: "1rem" }} disabled={!collector || !lines.length || busy} onClick={submit}>
