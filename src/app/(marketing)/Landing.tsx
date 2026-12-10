@@ -232,6 +232,10 @@ export default function Landing() {
     "@graph": [
       { "@type": "Organization", "@id": `${SITE}/#org`, name: "Matxchange Ltd", alternateName: "MatXchange", url: SITE, logo: `${SITE}/brand/mx-logo.webp`,
         legalName: "MATXCHANGE LTD", identifier: "PVT-J612D72O", foundingDate: "2025-06-03", email: "hello@matxchange.co.ke", telephone: "+254794984941", areaServed: "KE", address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+        founder: { "@type": "Person", name: "Samuel Ogera", jobTitle: "Founder and CEO", sameAs: ["https://www.linkedin.com/in/samuelogera/"] },
+        memberOf: { "@type": "Organization", name: "Kenya Association of Waste Recyclers (KAWR)" },
+        funder: { "@type": "Organization", name: "Tony Elumelu Foundation" },
+        knowsAbout: ["Waste traceability", "Recycling in Kenya", "Extended Producer Responsibility (EPR)", "Circular economy", "Scrap yard management", "Mobile money payouts to waste collectors", "Kenya Sustainable Waste Management Act 2022"],
         sameAs: ["https://www.linkedin.com/company/matxchangeltd", "https://x.com/matxchange", "https://www.instagram.com/matxchange/", "https://www.producthunt.com/products/matxchange", "https://peerpush.com/p/matxchange"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: SITE, name: "MatXchange", publisher: { "@id": `${SITE}/#org` }, inLanguage: "en-KE" },
       { "@type": "SoftwareApplication", name: "MatXchange", applicationCategory: "BusinessApplication", operatingSystem: "Web, Android, iOS",

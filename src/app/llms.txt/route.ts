@@ -46,8 +46,15 @@ ${FAQ.map(([q, a]) => `### ${q}\n${a}`).join("\n\n")}
 ## Questions by role
 ${Object.values(ROLES).map((r) => `### ${r.tag}\n${r.faq.map(([q, a]) => `- **${q}** ${a}`).join("\n")}`).join("\n\n")}
 
+## About Matxchange Ltd
+- Founded in Nairobi in 2025 by Samuel Ogera (Founder and CEO): https://www.linkedin.com/in/samuelogera/
+- Member of the Kenya Association of Waste Recyclers (KAWR)
+- Supported by the Tony Elumelu Foundation
+- Built with collectors, recyclers, aggregators, yard managers, truck owners and KAWR members
+- Serves every county in Kenya, not only Nairobi
+
 ## Contact
-hello@matxchange.co.ke · https://www.linkedin.com/company/matxchangeltd · https://x.com/matxchange
+hello@matxchange.co.ke · +254 794 984 941 · https://www.linkedin.com/company/matxchangeltd · https://x.com/matxchange
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
