@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import LegalDoc from "@/components/legal/LegalDoc";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 import type { Totals } from "@/lib/openData";
+import { PILOT } from "@/lib/pilot";
 
 export const revalidate = 600;
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default async function Impact() {
   const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
   const [{ data: t }, { data: mats }] = await Promise.all([db.rpc("open_data_totals"), db.rpc("open_data_materials")]);
   const tot = ((t ?? []) as Totals[])[0];
-  const live = tot && Number(tot.kg) > 0;
+  const live = !PILOT && tot && Number(tot.kg) > 0;
   const ms = (mats ?? []) as Mat[];
 
   return (
@@ -39,7 +40,7 @@ export default async function Impact() {
             <p className="muted">Live from real organizations only (demonstration accounts are excluded), {tot.since ? `since ${new Date(tot.since).toLocaleDateString("en-KE", { month: "long", year: "numeric" })}` : ""}. Download: <a href="/api/open-data/totals.csv">totals CSV</a> · <a href="/api/open-data/tonnage.csv">tonnage by month, county and material</a>.</p>
           </>
         ) : (
-          <p>We are at the start of our pilot, so there are no MatXchange figures to report yet. Live totals will appear here automatically as soon as real weigh-ins are recorded, with no editing by us. Until then, the context is national: Kenya generates around 22,000 tonnes of waste a day and recycles only about 4% of it (Kenya Investment Authority, Waste Management &amp; Circular Economy Investment Prospectus, 2026).</p>
+          <p>MatXchange is in a demo and pilot stage and not live yet, so there are no MatXchange figures to report. Any numbers you see in a demo are examples. Real totals will be published here once real weigh-ins are recorded. Until then, the context is national: Kenya generates around 22,000 tonnes of waste a day and recycles only about 4% of it (Kenya Investment Authority, Waste Management &amp; Circular Economy Investment Prospectus, 2026).</p>
         ) },
         { id: "problem", h: "The problem", body: (
           <>

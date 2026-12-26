@@ -23,7 +23,7 @@ export default function RolesLayout({ children }: { children: React.ReactNode })
           </div>
           <div className="rp-acts">
             <Link href="/login" className="rp-login">Log In</Link>
-            <Link className="rp-bt sm" href="/signup">Get Started <span aria-hidden="true">↗</span></Link>
+            <Link className="rp-bt sm" href="/signup">Join the pilot <span aria-hidden="true">↗</span></Link>
           </div>
         </nav>
       </header>

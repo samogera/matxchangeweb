@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 const plate = Barlow_Condensed({ subsets: ["latin"], variable: "--font-plate", display: "swap", weight: ["600"] });
 
 const SITE = "https://matxchange.co.ke";
-const DESCRIPTION = "MatXchange weighs, pays and tracks recyclables across Kenya: mobile money payouts to collectors, live truck tracking and verified EPR credits.";
+const DESCRIPTION = "MatXchange is a waste traceability platform for Kenya, in a demo and pilot stage: weighed receipts, mobile money payouts to collectors, truck tracking and EPR evidence.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

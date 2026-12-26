@@ -5,6 +5,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import CookieSettingsLink from "@/components/legal/CookieSettingsLink";
 import "./landing.css";
 import { FAQ } from "./faq";
+import { PILOT } from "@/lib/pilot";
 
 const SITE = "https://matxchange.co.ke";
 
@@ -26,7 +27,7 @@ const STEPS = [
     icon: <><circle cx="6" cy="7" r="2.4" /><circle cx="18" cy="7" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8 8.2l3 8M16 8.2l-3 8M8.4 7h7.2" /></> },
   { n: "03", t: "Verify", d: "Every kilo keeps its weigh-in, photo and location on record, so anyone can audit it.", tone: "amber",
     icon: <><path d="M12 3l6 2.5v5c0 3.5-2.5 5.8-6 7-3.5-1.2-6-3.5-6-7v-5z" /><path d="M12 8v4l2.5 1.5" /></> },
-  { n: "04", t: "Measure", d: "Live dashboards show kilograms by material, collectors paid, money paid out and CO₂e avoided.", tone: "mint",
+  { n: "04", t: "Measure", d: "Dashboards show kilograms by material, collectors paid, money paid out and CO₂e avoided.", tone: "mint",
     icon: <path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 7" /> },
 ];
 
@@ -265,17 +266,18 @@ export default function Landing() {
           </div>
           <div className="mx-actions">
             <Link href="/login" className="mx-login">Log In</Link>
-            <Link href="/signup" className="mx-btn sm"><span className="d-only">Get Started</span><span className="m-only">Join</span> <Arrow up /></Link>
+            <Link href="/signup" className="mx-btn sm"><span className="d-only">Join the pilot</span><span className="m-only">Join</span> <Arrow up /></Link>
           </div>
         </nav>
       </div>
 
       <main id="main">
         <section id="top" className="mx-hero">
+          {PILOT && <p className="mx-pilot"><b>Pilot</b>Demo stage, not live yet</p>}
           <h1>Traceability for Kenya&apos;s circular economy.</h1>
-          <p className="mx-lede">Matxchange connects waste collectors, aggregators, and recyclers on one verifiable system, every kilogram logged, priced, and paid for.</p>
+          <p className="mx-lede">Matxchange is building one verifiable system for waste collectors, aggregators and recyclers, where every kilogram is logged, priced and paid for. It is in a demo and pilot stage, and not live yet.</p>
           <div className="mx-ctas">
-            <Link href="/signup" className="mx-btn">Get started free <Arrow /></Link>
+            <Link href="/signup" className="mx-btn">Join the pilot <Arrow /></Link>
             <a href="#how" className="mx-textlink">See how it works <Arrow /></a>
           </div>
           <div ref={heroRef} className={`mx-banner reveal ${heroOn ? "on" : ""}`}>
@@ -284,7 +286,7 @@ export default function Landing() {
             <div className="mx-banner-shade" />
             <ul className="mx-banner-tags">
               <li><span style={{ background: "#5FBF7A" }} />Tamper-evident records</li>
-              <li><span style={{ background: "#F0A940" }} />Instant mobile money payouts</li>
+              <li><span style={{ background: "#F0A940" }} />Mobile money payouts</li>
               <li><span style={{ background: "#7FB0E8" }} />Full material traceability</li>
             </ul>
           </div>
@@ -343,11 +345,11 @@ export default function Landing() {
                 <div><div className="num amber">{waste.toLocaleString()}t</div><p>Waste generated across Kenya, only a fraction captured through any traceable system today.</p></div>
               </div>
               <div className="tile half"><div className="num sm">~{recycled}%</div><p>Currently recycled nationwide</p></div>
-              <div className="tile half"><div className="num sm">{biz}+</div><p>Circular businesses already active</p></div>
-              <div className="tile full"><div className="num mint">${value}M+</div><p>In unlockable circular-economy value by 2030, the prize Matxchange is built to capture.</p></div>
+              <div className="tile half"><div className="num sm">{biz}+</div><p>Circular businesses already active in Kenya</p></div>
+              <div className="tile full"><div className="num mint">${value}M+</div><p>In circular-economy value Kenya could unlock by 2030</p></div>
             </div>
-            <p className="mx-source">Source: Kenya Investment Authority, Waste Management &amp; Circular Economy Investment Prospectus, 2026</p>
-            {live && (
+            <p className="mx-source">Kenya-wide figures, not MatXchange results. Source: Kenya Investment Authority, Waste Management &amp; Circular Economy Investment Prospectus, 2026</p>
+            {!PILOT && live && (
               <p className="mx-live"><span className="dot" aria-hidden="true" />So far on MatXchange: <b>{Number(live.kg).toLocaleString("en-KE")} kg</b> recorded · <b>{Number(live.collectors).toLocaleString("en-KE")}</b> collectors paid · <b>KES {Number(live.kes_paid).toLocaleString("en-KE")}</b> paid to collectors · <b>{Number(live.co2e_avoided_kg).toLocaleString("en-KE")} kg</b> CO₂e avoided. <Link href="/impact">How we measure</Link></p>
             )}
           </div>
@@ -416,10 +418,10 @@ export default function Landing() {
           <div className="mx-foot-cta">
             <div>
               <h2>Every kilo, traced.</h2>
-              <p>Join the collectors, yards, recyclers and producers building Kenya&apos;s circular economy on MatXchange.</p>
+              <p>Be among the first collectors, yards, recyclers and producers to try MatXchange in the pilot.</p>
             </div>
             <div className="mx-foot-ctas">
-              <Link href="/signup" className="mx-btn light">Get started free <Arrow /></Link>
+              <Link href="/signup" className="mx-btn light">Join the pilot <Arrow /></Link>
               <a href="#contact" className="mx-foot-ghost">Talk to our team</a>
             </div>
           </div>

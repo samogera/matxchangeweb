@@ -11,7 +11,7 @@ Every kilogram weighed, priced, paid for and traced, from the informal collector
 [![CodeQL](https://github.com/samogera/matxchangeweb/actions/workflows/codeql.yml/badge.svg)](https://github.com/samogera/matxchangeweb/actions/workflows/codeql.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--or--later-1C1A17)](LICENSE)
 [![Open data: CC BY 4.0](https://img.shields.io/badge/open%20data-CC%20BY%204.0-2E9F5E)](docs/DATA.md)
-[![Status](https://img.shields.io/badge/status-live-2E9F5E)](https://matxchange.co.ke/status)
+[![Stage](https://img.shields.io/badge/stage-pilot%2C%20not%20live%20yet-F0A940)](https://matxchange.co.ke/impact)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-8A5A2E)](CONTRIBUTING.md)
 
 [Website](https://matxchange.co.ke) · [Impact](https://matxchange.co.ke/impact) · [Open data](https://matxchange.co.ke/open-source#data) · [Docs](docs/README.md) · [Roadmap](ROADMAP.md) · [Report a bug](https://github.com/samogera/matxchangeweb/issues/new/choose)

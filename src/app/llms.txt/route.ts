@@ -8,11 +8,11 @@ export function GET() {
   const base = "https://matxchange.co.ke";
   const body = `# MatXchange
 
-> MatXchange (Matxchange Ltd, Nairobi) is a waste traceability platform for Kenya's circular economy. It connects waste collectors, aggregators (yards), recyclers, producers and regulators on one verifiable system: every kilogram is weighed on a signed scale, priced, paid for by mobile money, tracked by truck to the recycler, and turned into auditable EPR credits.
+> MatXchange (Matxchange Ltd, Nairobi) is a waste traceability platform for Kenya's circular economy. It is in a demo and pilot stage and not live yet; figures in demos are examples, not results. It connects waste collectors, aggregators (yards), recyclers, producers and regulators on one verifiable system: every kilogram is weighed on a signed scale, priced, paid for by mobile money, tracked by truck to the recycler, and turned into auditable EPR credits.
 
 ## What it does
 - Weigh-in and receipts at yards, including offline, with signed IoT scale readings
-- Instant mobile money payouts to collectors through Paystack, with receipts and maker-checker approval
+- Mobile money payouts to collectors through Paystack, with receipts and maker-checker approval
 - Stock, batches and a marketplace where recyclers bid on verified material
 - Live fleet tracking: trucks on a map, load, trip timeline and a driver app
 - Extended Producer Responsibility (EPR) credits with evidence back to each receipt

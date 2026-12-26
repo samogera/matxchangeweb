@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function RoleFooter({ line, cta, href, sub = "Join the collectors, yards, recyclers and producers building Kenya's circular economy on MatXchange." }: { line: string; cta: string; href: string; sub?: string }) {
+export default function RoleFooter({ line, cta, href, sub = "MatXchange is in a demo and pilot stage, not live yet. Be among the first to try it." }: { line: string; cta: string; href: string; sub?: string }) {
   return (
     <footer className="rp-foot">
       <div className="rp-wrap">
