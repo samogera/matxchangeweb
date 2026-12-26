@@ -292,23 +292,21 @@ export default function Landing() {
 
         <section className="mx-partners" aria-label="Partners">
           <p className="mx-partners-label"><span aria-hidden="true" />Part of Kenya&apos;s circular-economy ecosystem<span aria-hidden="true" /></p>
-          <div className="mx-marquee">
-            <div className="mx-track">
-              {[0, 1].map((r) => PARTNERS.map((p) => (
-                <div key={`${r}-${p.k}`} className="mx-partner" aria-hidden={r === 1}>
+          <div className="mx-partner-row">
+              {PARTNERS.map((p) => (
+                <div key={p.k} className="mx-partner">
                   {p.k === "gallant" ? (
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/brand/gallant-lion.webp" alt={r ? "" : "Gallant"} width={35} height={38} style={{ height: 38, width: "auto" }} />
+                      <img src="/brand/gallant-lion.webp" alt="" width={35} height={38} style={{ height: 38, width: "auto" }} />
                       <span className="mx-gallant"><b>Gallant</b><small>Corporate services</small></span>
                     </>
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={p.src} alt={r ? "" : p.alt} width={p.w} height={p.h} style={{ height: p.h, width: "auto" }} loading="lazy" decoding="async" />
+                    <img src={p.src} alt={p.alt} width={p.w} height={p.h} style={{ height: p.h, width: "auto" }} loading="lazy" decoding="async" />
                   )}
                 </div>
-              )))}
-            </div>
+              ))}
           </div>
         </section>
 

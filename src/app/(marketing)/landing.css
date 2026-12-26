@@ -71,15 +71,12 @@ html:has(.mx) { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .mx-partners { max-width: 1320px; margin: 0 auto; padding: clamp(24px,4vw,44px) 4vw clamp(36px,5vw,56px); }
 .mx-partners-label { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 24px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .mx-partners-label span { width: 20px; height: 1.5px; background: var(--muted); opacity: .5; }
-.mx-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.mx-track { display: flex; gap: 14px; width: max-content; animation: mxMarquee 26s linear infinite; }
-.mx-marquee:hover .mx-track { animation-play-state: paused; }
+.mx-partner-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .mx-partner { flex-shrink: 0; height: 76px; min-width: 190px; display: flex; align-items: center; justify-content: center; gap: 11px; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 0 30px; }
 .mx-partner img { width: auto; display: block; }
 .mx-gallant { display: flex; flex-direction: column; line-height: 1; color: #1C1A17; }
 .mx-gallant b { font-weight: 800; font-size: 14px; }
 .mx-gallant small { font-weight: 600; font-size: 8.5px; color: #6B655C; margin-top: 3px; }
-@keyframes mxMarquee { to { transform: translateX(calc(-50% - 7px)); } }
 
 /* section heads */
 .mx-section { max-width: 1320px; margin: 0 auto; padding: clamp(50px,7vw,90px) 4vw; }
