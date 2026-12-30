@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Type-check and build
+    name: Type-check, test and build
     runs-on: ubuntu-latest
     env:
       # Public values: the publishable key is safe in the browser.
@@ -28,4 +28,5 @@ jobs:
           node-version-file: .nvmrc
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
