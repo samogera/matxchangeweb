@@ -25,6 +25,7 @@ Every kilogram weighed, priced, paid for and traced, from the informal collector
 - [Why MatXchange](#why-matxchange)
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
+- [How it was built](#how-it-was-built)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Project structure](#project-structure)
@@ -80,6 +81,23 @@ MatXchange doesn't use blockchain. Records are tamper-evident through the databa
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## How it was built
+
+Samuel Ogera designed MatXchange: who it serves, how a sale is recorded and paid, and the business rules above. He built it by directing Claude, an AI coding assistant, which wrote most of the code. That is why most commits are signed by Claude.
+
+The first version ran on the Stellar blockchain. Collectors found it too complex and weren't using it, so this version was rebuilt collectors-first as a plain web app that records every sale, paid by mobile money or cash.
+
+### Where to start reading
+
+| File | What it shows |
+|---|---|
+| [`src/lib/format.ts`](src/lib/format.ts) | Kenyan phone numbers, shillings to cents, receipt formatting |
+| [`src/lib/tabular.ts`](src/lib/tabular.ts) | The CSV writer behind open data downloads |
+| [`src/lib/cards.ts`](src/lib/cards.ts) | Card network detection and the Luhn check on the payment form |
+| [`src/lib/fleet.ts`](src/lib/fleet.ts) | Truck fuel use and document expiry |
+| [`supabase/migrations/`](supabase/migrations) | The database rules: prices, single payouts, append-only records |
+| [`tests/`](tests) | Unit tests for the helpers above, plus SQL tests in [`supabase/tests/`](supabase/tests) |
+
 ## Tech stack
 
 | Layer | Technology |
@@ -114,6 +132,7 @@ update profiles set role = 'super_admin'
 |---|---|
 | `npm run dev` | Start the app with hot reload |
 | `npm run typecheck` | Type-check the whole project |
+| `npm test` | Run the unit tests in `tests/` (Node.js 22 or newer, no extra packages) |
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
 
@@ -137,6 +156,7 @@ matxchangeweb/
 │   ├── tests/                # SQL tests for money and logistics flows
 │   └── seed.sql              # Material catalogue
 ├── bridge/                   # Example scale bridge that signs readings
+├── tests/                    # Unit tests for money, phone, CSV, card and fleet helpers
 ├── docs/                     # Architecture, self-hosting, data, standards, privacy, SDGs
 └── public/                   # Static assets and the mirrored status page
 ```
